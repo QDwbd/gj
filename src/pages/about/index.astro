@@ -4,7 +4,7 @@ import { tools } from '../../data/tools';
 ---
 <BaseLayout title="关于本站 - 工具箱">
   <section class="simple-page"><span class="eyebrow">ABOUT</span><h1>关于工具箱</h1>
-  <p>工具箱现在只有 {tools.length} 个单独工具，不再是 100 多个简陋单页，也不再设智能工作台。打开即用，搜索直达，每个工具页都量身定做。</p>
+  <p>工具箱现在只有 {tools.length} 个单独工具，不再是 100 多个简陋单页，也不再设智能工作台。搜索直达，每个工具页都量身定做。</p>
   <h2>{tools.length} 个单独工具</h2>
   <ul>
     {tools.map(t => <li><strong>{t.name}</strong>（{t.category}）：{t.description}</li>)}
@@ -20,7 +20,7 @@ import { tools } from '../../data/tools';
     <li><strong>表格工具（5 个）</strong>：Excel 转 JSON、Excel 转 HTML 表格、JSON 转 Excel，以及新增的 CSV 转 Excel、Excel 转 CSV。</li>
     <li><strong>数据库工具（1 个）</strong>：SQLite 数据库。</li>
   </ul>
-  <h2>打开即用</h2>
+  <h2>搜索直达</h2>
   <p>首页打开就是全部工具：搜索框输入关键词直达目标工具；也可以用 ?q= 参数把内容带进工具页，打开后直接处理。</p>
   <h2>隐私与安全</h2>
   <p>全部本地处理，不上传。文本、图片、PDF、Excel、SQLite 都在你的浏览器里完成；密码与哈希用本地 Web Crypto 计算。请勿把工具结果当作专业法律、医疗、财务或安全审计建议，也不要把密码、私钥粘贴到不可信的网页。</p>
