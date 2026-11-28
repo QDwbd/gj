@@ -1,4 +1,4 @@
-// 文件阅读器：只读文本文件（YAML / JSON / TOML / INI / XML / TXT / Markdown / CSV / 日志 / 代码）。
+// 文件阅读器：只读文本文件。常见文本后缀都认，未列出的后缀只要内容是纯文本也能打开（不按后缀拒绝）。
 // 纯函数不依赖 DOM（可在 Node 里单独验证）；DOM 接线在下方的 if (root) 块里。
 const escapeHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -9,8 +9,20 @@ const FILE_TYPES = {
   ini: { label: 'INI 配置', lang: 'ini', exts: ['ini', 'cfg', 'conf'] },
   xml: { label: 'XML', lang: 'xml', exts: ['xml'] },
   md: { label: 'Markdown', lang: 'md', exts: ['md', 'markdown'] },
-  txt: { label: '纯文本', lang: 'plain', exts: ['txt', 'log'] },
+  txt: { label: '纯文本', lang: 'plain', exts: ['txt', 'text', 'log'] },
   csv: { label: 'CSV 表格', lang: 'plain', exts: ['csv'] },
+  env: { label: '环境变量', lang: 'ini', exts: ['env'] },
+  properties: { label: '属性配置', lang: 'ini', exts: ['properties'] },
+  rst: { label: 'reStructuredText', lang: 'plain', exts: ['rst'] },
+  tex: { label: 'LaTeX', lang: 'plain', exts: ['tex'] },
+  adoc: { label: 'AsciiDoc', lang: 'plain', exts: ['adoc', 'asciidoc'] },
+  srt: { label: '字幕文件', lang: 'plain', exts: ['srt', 'vtt'] },
+  diff: { label: '差异补丁', lang: 'plain', exts: ['diff', 'patch'] },
+  gradle: { label: 'Gradle', lang: 'code', exts: ['gradle'] },
+  gitignore: { label: '忽略规则', lang: 'plain', exts: ['gitignore'] },
+  editorconfig: { label: 'EditorConfig', lang: 'ini', exts: ['editorconfig'] },
+  nfo: { label: 'NFO 信息', lang: 'plain', exts: ['nfo'] },
+  asc: { label: 'ASCII 文本', lang: 'plain', exts: ['asc'] },
   js: { label: 'JavaScript', lang: 'code', exts: ['js', 'mjs', 'cjs'] },
   ts: { label: 'TypeScript', lang: 'code', exts: ['ts'] },
   py: { label: 'Python', lang: 'script', exts: ['py'] },
@@ -171,7 +183,7 @@ if (root) {
     if (!file) return;
     if (file.size > MAX_FILE_SIZE) { setStatus('文件不能超过 20 MB'); return; }
     const { ext, type } = detectFileType(file.name);
-    if (KNOWN_BINARY.has(ext)) { setStatus('不是文本文件，无法打开阅读：仅支持 YAML、JSON、TOML、INI、XML、TXT、Markdown、CSV、日志与代码文件。'); return; }
+    if (KNOWN_BINARY.has(ext)) { setStatus('不是文本文件，无法打开阅读：这是已知二进制文件。常见文本文件都能打开，未列出的后缀只要是纯文本也能打开。'); return; }
     setStatus('正在读取文件…');
     let text;
     try {

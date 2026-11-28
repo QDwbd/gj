@@ -7,7 +7,7 @@ export function getStaticPaths() {
 const { tool } = Astro.props;
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
 // 文件类工具（原工作台内功能独立成页）：不走通用输入/输出引擎，各自用专属脚本。
-const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','images-to-pdf','pdf-to-text','pdf-split','excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser','file-reader'];
+const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','images-to-pdf','pdf-to-text','pdf-split','excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser','file-reader','file-editor'];
 const isFileTool = FILE_OPS.includes(tool.operation);
 const showGeneric = !isBarcode && !isFileTool;
 const op = tool.operation;
@@ -33,7 +33,8 @@ const HINTS: Record<string, string> = {
   'docx-to-text': '选一个 .docx 文件，提取纯文本，可复制或下载 .txt。',
   'markdown-to-html': '粘贴或上传 Markdown，左侧源码、右侧渲染预览，可复制 HTML 或下载 .html。',
   'txt-to-pdf': '粘贴或上传纯文本，生成 A4 PDF 下载，中文正常显示，单次最多 200 页。',
-  'file-reader': '选一个文本文件（YAML、JSON、TOML、INI、XML、TXT、Markdown、CSV、日志或代码文件），按行查看并高亮显示，可复制全文。',
+  'file-reader': '选一个文本文件直接阅读，按行查看并高亮显示，可复制全文；常见文本文件都能打开，未列出的后缀只要是纯文本也能打开。',
+  'file-editor': '打开文本文件直接编辑，改完点保存下载；未列出的后缀只要是纯文本也能打开。',
   'csv-to-excel': '选 CSV 文件，选分隔符与表头，生成 XLSX 下载。',
   'excel-to-csv': '选 XLSX 文件，选工作表后转 CSV，可复制或下载。',
   'excel-to-json': '选 XLSX 文件，选工作表后转 JSON。',
@@ -317,12 +318,24 @@ const CODEC_INFO: Record<string, string> = {
     {op === 'file-reader' && <section id="file-reader-workbench" class="workbench file-reader-workbench" data-file-operation="file-reader" style="display:block">
       <div class="bp-section-head"><span class="bp-section-icon">▤</span><div><strong>文件阅读器</strong><small>打开文本文件直接阅读，带行号与语法高亮，浏览器本地处理</small></div></div>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>文件阅读器</strong></div><span class="privacy-label">文件在浏览器本地处理</span></div>
-      <div id="file-reader-dropzone" class="file-reader-dropzone" role="button" tabindex="0"><strong>点击选择文件，或把文件拖到这里</strong><span>支持 YAML、JSON、TOML、INI、XML、TXT、Markdown、CSV、日志与代码文件（最大 20 MB）</span></div>
-      <label class="field-label" for="file-reader-file">选择文件（最大 20 MB）</label><input id="file-reader-file" type="file" accept=".yaml,.yml,.json,.toml,.ini,.cfg,.conf,.xml,.txt,.md,.markdown,.csv,.log,.js,.mjs,.cjs,.ts,.py,.html,.htm,.css,.sh,.bash,.sql" />
+      <div id="file-reader-dropzone" class="file-reader-dropzone" role="button" tabindex="0"><strong>点击选择文件，或把文件拖到这里</strong><span>常见文本文件都能打开：YAML、JSON、TOML、INI、XML、TXT、Markdown、CSV、日志、代码文件等；未列出的后缀只要是纯文本也能打开（最大 20 MB）</span></div>
+      <label class="field-label" for="file-reader-file">选择文件（最大 20 MB）</label><input id="file-reader-file" type="file" />
       <div id="file-reader-info" class="file-reader-info" hidden></div>
       <div class="action-row"><button id="file-reader-copy" class="secondary-button" type="button" disabled>复制全文</button></div>
       <div id="file-reader-view" class="file-reader-view" hidden><div id="file-reader-gutter" class="file-reader-gutter" aria-hidden="true"></div><pre id="file-reader-code" class="file-reader-code"></pre></div>
       <p id="file-reader-status" role="status">请选择一个文本文件开始阅读。文件内容不会主动上传到服务器。</p>
+    </section>}
+
+    {op === 'file-editor' && <section id="file-editor-workbench" class="workbench file-editor-workbench" data-file-operation="file-editor" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">✎</span><div><strong>文件编辑器</strong><small>打开文本文件直接编辑，改完保存下载，浏览器本地处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>文件编辑器</strong></div><span class="privacy-label">文件在浏览器本地处理</span></div>
+      <div id="file-editor-dropzone" class="file-editor-dropzone" role="button" tabindex="0"><strong>点击选择文件，或把文件拖到这里</strong><span>常见文本文件都能打开：YAML、JSON、TOML、INI、XML、TXT、Markdown、CSV、日志、代码文件等；未列出的后缀只要是纯文本也能打开（最大 20 MB）</span></div>
+      <div class="action-row"><label class="field-label" for="file-editor-file" style="margin:0">选择文件（最大 20 MB）</label><input id="file-editor-file" type="file" /><button id="file-editor-new" class="secondary-button" type="button">新建空白文件</button></div>
+      <div id="file-editor-info" class="file-editor-info" hidden></div>
+      <div id="file-editor-view" class="file-editor-view" hidden><div id="file-editor-gutter" class="file-editor-gutter" aria-hidden="true"></div><textarea id="file-editor-textarea" class="file-editor-textarea" rows="18" spellcheck="false" wrap="off" placeholder="文件内容会显示在这里，直接编辑…"></textarea></div>
+      <label class="field-label" for="file-editor-filename">保存文件名（可改名，默认原文件名）</label><input id="file-editor-filename" type="text" placeholder="未命名.txt" />
+      <div class="action-row"><button id="file-editor-save" class="primary-button" type="button" disabled>保存并下载</button><button id="file-editor-copy" class="secondary-button" type="button" disabled>复制全文</button></div>
+      <p id="file-editor-status" role="status">请选择一个文本文件开始编辑，或点“新建空白文件”。改完点“保存并下载”，浏览器会下载改好的文件。文件内容不会主动上传到服务器。</p>
     </section>}
 
     {showGeneric && <section class={`workbench${hideControls ? ' hide-controls' : ''}`} data-operation={tool.operation} data-tool-name={tool.name}>
@@ -811,6 +824,7 @@ const CODEC_INFO: Record<string, string> = {
   {['images-to-pdf','pdf-to-text','pdf-split'].includes(op) && <script src="../../scripts/pdf-convert.js"></script>}
   {['docx-to-text','markdown-to-html','txt-to-pdf'].includes(op) && <script src="../../scripts/doc-convert.js"></script>}
   {op === 'file-reader' && <script src="../../scripts/file-reader.js"></script>}
+  {op === 'file-editor' && <script src="../../scripts/file-editor.js"></script>}
   {op === 'sqlite-browser' && <script src="../../scripts/sqlite-browser.js"></script>}
   {['excel-to-json','excel-to-html','json-to-excel'].includes(op) && <script src="../../scripts/excel-tools.js"></script>}
   <script src="../../scripts/barcode-tools.js"></script>
