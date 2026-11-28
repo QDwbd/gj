@@ -1,12 +1,10 @@
 const root = document.querySelector('.workbench');
 if (root) {
   let op = root.dataset.operation;
-  const textOperation = document.querySelector('#text-operation');
   const jsonOperation = document.querySelector('#json-operation');
   const codecOperation = document.querySelector('#codec-operation');
   const securityOperation = document.querySelector('#security-operation');
   if (op === 'json-workbench') op = jsonOperation?.value || 'json-format';
-  if (op === 'text-workbench') op = textOperation?.value || 'text-count';
   if (op === 'smart-codec') op = codecOperation?.value || 'auto';
   if (op === 'smart-security') op = securityOperation?.value || 'password-gen';
   const codecOps = ['auto','url-encode','url-decode','base64-encode','base64-decode','base64url-encode','base64url-decode','hex-encode','hex-decode','binary-encode','binary-decode','unicode-inspect','unicode-escape','unicode-unescape','jwt-decode','url-parse','querystring-parse','querystring-build','html-encode','html-decode'];
@@ -26,7 +24,7 @@ if (root) {
     if (/^(?:[A-Za-z0-9+/]{4})+(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(s) && s.length >= 8) return 'base64-decode';
     if (/^[01 ]+$/.test(s) && s.replace(/ /g,'').length % 8 === 0) return 'binary-decode';
     if (/^[0-9a-fA-F ]+$/.test(s) && s.replace(/ /g,'').length >= 4) return 'hex-decode';
-    return 'text-count';
+    return '';
   };
   globalThis.__detectSmart = detectSmart;
   globalThis.__codecOps = codecOps; globalThis.__securityOps = securityOps;
@@ -43,25 +41,6 @@ if (root) {
     const el = document.createElement('input'); el.id=id; el.type=type; el.value=value; wrap.appendChild(el); controls.appendChild(wrap); return el;
   };
   const addTextArea = (id, label, value='') => { const existing = document.querySelector('#' + id); if (existing) return existing; const wrap=document.createElement('label'); wrap.textContent=label; const el=document.createElement('textarea'); el.id=id; el.value=value; el.rows=4; wrap.appendChild(el); controls.appendChild(wrap); return el; };
-  const renderTextControls = () => {
-    if (!textOperation) return;
-    op = textOperation.value;
-    controls.innerHTML = '';
-    if (op === 'text-diff') addTextArea('diff-second','对比文本（第二份）','');
-    if (op === 'text-filter') { addInput('filter-pattern','正则表达式','error|warn'); addInput('filter-flags','正则标志','i'); }
-    if (op === 'text-prefix') addInput('line-prefix','添加的前缀','');
-    if (op === 'text-suffix') addInput('line-suffix','添加的后缀','');
-    if (op === 'text-wrap-quotes') addInput('line-quote','每行使用的引号','"');
-    if (op === 'substring-extract') { addInput('substring-start','开始标记','<title>'); addInput('substring-end','结束标记','</title>'); }
-    if (op === 'text-replace') { addInput('find-text','查找内容'); addInput('replace-text','替换为'); }
-    if (op === 'list-chunk') addInput('chunk-size','每组数量','5','number');
-    if (op === 'list-random-pick') addInput('pick-count','抽取数量','1','number');
-    if (op === 'list-group-random') addInput('group-count','分组数量','3','number');
-    const label = textOperation.options[textOperation.selectedIndex]?.textContent || '文本处理';
-    root.querySelector('.workbench-head strong').textContent = label + '工作台';
-    input.placeholder = op === 'text-count' ? '粘贴需要统计的文本…' : '输入或粘贴需要处理的文本…';
-  };
-  if (textOperation) { textOperation.addEventListener('change',renderTextControls); renderTextControls(); }
   const renderJsonControls = () => {
     if (!jsonOperation) return;
     op = jsonOperation.value;
@@ -101,22 +80,11 @@ if (root) {
 
   if (op === 'json-pick-fields') addInput('json-fields','要提取的字段（逗号分隔）','id,name');
   if (op === 'json-merge') addTextArea('json-second','第二份 JSON（合并到第一份）','{}');
-  if (op === 'text-diff') addTextArea('diff-second','对比文本（第二份）','');
-  if (op === 'text-filter') { addInput('filter-pattern','正则表达式','error|warn'); addInput('filter-flags','正则标志','i'); }
-  if (op === 'text-prefix') addInput('line-prefix','添加的前缀','');
-  if (op === 'text-suffix') addInput('line-suffix','添加的后缀','');
-  if (op === 'text-wrap-quotes') addInput('line-quote','每行使用的引号','"');
-  if (op === 'substring-extract') { addInput('substring-start','开始标记','<title>'); addInput('substring-end','结束标记','</title>'); }
-  if (['text-replace'].includes(op)) { addInput('find-text','查找内容'); addInput('replace-text','替换为'); }
   if (op === 'json-to-xml') addInput('xml-root-name','XML 根节点名称','root');
   if (op === 'json-to-typescript') addInput('ts-interface-name','根接口名称','Root');
   if (op === 'uuid-bulk') addInput('uuid-count','生成数量','10','number');
-  if (op === 'list-chunk') addInput('chunk-size','每组数量','5','number');
   if (['json-to-go','json-to-kotlin','json-to-rust','json-to-cpp'].includes(op)) addInput('model-name','类型名称','Root');
-  if (op === 'list-random-pick') addInput('pick-count','抽取数量','1','number');
-  if (op === 'list-group-random') addInput('group-count','分组数量','3','number');
   if (op === 'json-to-sql-table') addInput('sql-table-name','表名','items');
-  const words = s => s.trim() ? s.trim().split(/\s+/) : [];
   const b64encode = s => btoa(unescape(encodeURIComponent(s)));
   const b64decode = s => decodeURIComponent(escape(atob(s.trim())));
   const toHex = s => [...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join(' ');
@@ -139,29 +107,14 @@ if (root) {
   };
   const csvCell = value => {const text=value==null?'':typeof value==='object'?JSON.stringify(value):String(value);return /[\",\r\n]/.test(text)?'"'+text.replace(/"/g,'""')+'"':text;};
   const htmlUnescape = s => { const d=document.createElement('textarea'); d.innerHTML=s; return d.value; };
-  const slug = s => s.normalize('NFKC').toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu,'').replace(/[\s_-]+/g,'-').replace(/^-+|-+$/g,'');
 ;
   async function run(s) {
     const v = id => document.querySelector('#'+id)?.value ?? '';
     const n = id => Number(v(id));
     switch(op) {
-      case 'text-workbench': return `字符数：${[...s].length}\n行数：${s ? s.split(/\r?\n/).length : 0}`;
-      case 'text-count': return `字符数（含空格）：${[...s].length}\n字符数（不含空白）：${[...s.replace(/\s/g,'')].length}\n单词数：${words(s).length}\n行数：${s ? s.split(/\r?\n/).length : 0}\n段落数：${s.trim() ? s.trim().split(/\n\s*\n/).length : 0}`;
-      case 'line-dedupe': return [...new Set(s.split(/\r?\n/))].join('\n');
-      case 'trim-lines': return s.split(/\r?\n/).map(x=>x.trim()).join('\n');
-      case 'blank-lines': return s.split(/\r?\n/).filter(x=>x.trim()).join('\n');
-      case 'case-title': return s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
-      case 'case-sentence': return s.toLowerCase().replace(/(^\s*\w|[.!?]\s+\w)/g,c=>c.toUpperCase());
-      case 'text-replace': { const f=v('find-text'); if(!f) throw Error('请填写查找内容'); return s.split(f).join(v('replace-text')); }
-      case 'text-to-slug': return slug(s);
-      case 'comma-to-lines': return s.split(',').map(x=>x.trim()).join('\n');
-      case 'lines-to-comma': return s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join(', ');
-      case 'text-clean': return s.replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
       case 'xml-escape': return htmlEscape(s);
       case 'html-encode': return htmlEscape(s);
       case 'html-decode': return htmlUnescape(s);
-      case 'text-escape-regex': return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      case 'text-unique-words': return [...new Set(s.match(/[\p{L}\p{N}_]+/gu)||[])].join('\n');
       case 'json-format': return JSON.stringify(JSON.parse(s),null,2);
       case 'json-minify': return JSON.stringify(JSON.parse(s));
       case 'json-validate': JSON.parse(s); return 'JSON 有效 ✓';
@@ -261,12 +214,6 @@ if (root) {
       case 'json-merge': {const a=JSON.parse(s),b=JSON.parse(v('json-second'));if(!a||Array.isArray(a)||typeof a!=='object'||!b||Array.isArray(b)||typeof b!=='object')throw Error('两份输入都必须是 JSON 对象');const merge=(x,y)=>{const o={...x};for(const [k,z] of Object.entries(y))o[k]=z&&typeof z==='object'&&!Array.isArray(z)&&x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k])?merge(x[k],z):z;return o;};return JSON.stringify(merge(a,b),null,2);}
       case 'json-lines-merge': {const lines=s.split(/\r?\n/).filter(x=>x.trim()),out=[];for(let i=0;i<lines.length;i++){try{out.push(JSON.parse(lines[i]));}catch{throw Error('第 '+(i+1)+' 行不是有效 JSON');}}return JSON.stringify(out,null,2);}
       case 'json-to-array': {const x=JSON.parse(s);if(Array.isArray(x))return JSON.stringify(x,null,2);if(!x||typeof x!=='object')throw Error('请输入 JSON 对象或数组');return JSON.stringify(Object.values(x),null,2);}
-      case 'text-filter': {const p=v('filter-pattern');if(!p)throw Error('请输入筛选正则表达式');let re;try{re=new RegExp(p,v('filter-flags').replace(/[^dgimsuvy]/g,''));}catch(e){throw Error('正则表达式无效：'+e.message);}return s.split(/\r?\n/).filter(line=>{re.lastIndex=0;return re.test(line);}).join('\n');}
-      case 'text-prefix': return s.split(/\r?\n/).map(line=>v('line-prefix')+line).join('\n');
-      case 'text-suffix': return s.split(/\r?\n/).map(line=>line+v('line-suffix')).join('\n');
-      case 'text-wrap-quotes': {const q=v('line-quote');if(!q)throw Error('请输入要使用的引号');return s.split(/\r?\n/).map(line=>q+line.replace(/\\/g,'\\\\').split(q).join('\\'+q)+q).join('\n');}
-      case 'substring-extract': {const a=v('substring-start'),b=v('substring-end');if(!a||!b)throw Error('请填写开始和结束标记');const i=s.indexOf(a);if(i<0)throw Error('未找到开始标记：'+a);const j=s.indexOf(b,i+a.length);if(j<0)throw Error('未找到结束标记：'+b);return s.slice(i+a.length,j);}
-      case 'text-diff': {const a=s.split(/\r?\n/),b=v('diff-second').split(/\r?\n/);if(a.length*b.length>1000000)throw Error('文本过大，请将每份文本控制在约 1000 行以内');const dp=Array.from({length:a.length+1},()=>new Uint32Array(b.length+1));for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);const out=[];let i=0,j=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){out.push('  '+a[i]);i++;j++;}else if(dp[i+1][j]>=dp[i][j+1])out.push('- '+a[i++]);else out.push('+ '+b[j++]);}while(i<a.length)out.push('- '+a[i++]);while(j<b.length)out.push('+ '+b[j++]);return out.join('\n');}
 
       case 'base64url-encode': {
         const bytes = new TextEncoder().encode(s);
@@ -337,15 +284,6 @@ if (root) {
           }
           return entities[entity.toLowerCase()] ?? match;
         });
-      }
-      case 'list-duplicates': {
-        const counts = new Map();
-        for (const line of s.split(/\r?\n/)) {
-          const item = line.trim();
-          if (item) counts.set(item, (counts.get(item) || 0) + 1);
-        }
-        const duplicates = [...counts].filter(([, count]) => count > 1).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-        return duplicates.length ? '重复项目（项目\t出现次数）\n' + duplicates.map(([item, count]) => item + '\t' + count).join('\n') : '未发现重复项目';
       }
       case 'json-to-xml': {
         const value = JSON.parse(s);
@@ -535,14 +473,6 @@ if (root) {
         const stable = value => Array.isArray(value) ? '[' + value.map(stable).join(',') + ']' : value && typeof value === 'object' ? '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + stable(value[k])).join(',') + '}' : JSON.stringify(value);
         return JSON.stringify(data.filter(item => { const key = stable(item); if (seen.has(key)) return false; seen.add(key); return true; }), null, 2);
       }
-      case 'list-chunk': {
-        const size = Number(v('chunk-size') || 5);
-        if (!Number.isInteger(size) || size < 1 || size > 10000) throw Error('每组数量必须是 1 到 10000 的整数');
-        const lines = s.split(/\r?\n/).filter(line => line.length > 0);
-        const groups = [];
-        for (let i = 0; i < lines.length; i += size) groups.push(lines.slice(i, i + size).join('\n'));
-        return groups.join('\n\n');
-      }
       case 'json-to-go': {
         const data = JSON.parse(s), rootName = (v('model-name') || 'Root').trim();
         if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(rootName)) throw Error('类型名称必须以字母或下划线开头');
@@ -592,24 +522,6 @@ if (root) {
 
       case 'unicode-escape': return [...s].map(ch => [...ch].map(unit => '\\u' + unit.charCodeAt(0).toString(16).padStart(4,'0')).join('')).join('');
       case 'unicode-unescape': return s.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex,16)));
-      case 'list-random-pick': {
-        const lines=s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-        if(!lines.length) throw Error('请输入名单，每行一个项目');
-        const count=Number(v('pick-count')||1);
-        if(!Number.isInteger(count)||count<1||count>lines.length) throw Error('抽取数量必须在 1 到名单行数之间');
-        for(let i=lines.length-1;i>0;i--){const r=new Uint32Array(1);crypto.getRandomValues(r);const j=r[0]%(i+1);[lines[i],lines[j]]=[lines[j],lines[i]];}
-        return lines.slice(0,count).join('\n');
-      }
-      case 'list-group-random': {
-        const lines=s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-        if(!lines.length) throw Error('请输入名单，每行一个项目');
-        const count=Number(v('group-count')||3);
-        if(!Number.isInteger(count)||count<1||count>lines.length) throw Error('分组数量必须在 1 到名单行数之间');
-        for(let i=lines.length-1;i>0;i--){const r=new Uint32Array(1);crypto.getRandomValues(r);const j=r[0]%(i+1);[lines[i],lines[j]]=[lines[j],lines[i]];}
-        const groups=Array.from({length:count},()=>[]);
-        lines.forEach((line,i)=>groups[i%count].push(line));
-        return groups.map((g,i)=>'第 '+(i+1)+' 组（'+g.length+' 项）\n'+g.join('\n')).join('\n\n');
-      }
       case 'json-to-rust': {
         const data=JSON.parse(s), name=(v('model-name')||'Root').trim();
         if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw Error('类型名称必须以字母或下划线开头');
@@ -639,15 +551,6 @@ if (root) {
     "json-merge":"{\"a\":1,\"nested\":{\"x\":1}}",
     "json-lines-merge":"{\"id\":1}\n{\"id\":2}",
     "json-to-array":"{\"a\":1,\"b\":2}",
-    "text-filter":"INFO startup\nERROR request failed\nWARN slow response",
-    "text-prefix":"apple\nbanana",
-    "text-suffix":"apple\nbanana",
-    "text-wrap-quotes":"apple\nbanana",
-    "substring-extract":"<title>Example Page</title>",
-    "text-diff":"apple\nbanana\norange",
-    'text-count':'粘贴要统计的文本…',
-    'text-escape-regex':'a+b?',
-    'text-unique-words':'输入要提取唯一单词的文本…',
     'xml-escape':'<root>文本</root>',
     'html-encode':'需要编码的 HTML 文本',
     'html-decode':'&lt;div&gt;文本&lt;/div&gt;',
@@ -724,9 +627,9 @@ if (root) {
   document.querySelector('#smart-detect')?.addEventListener('click', () => {
     const detected = detectSmart(input.value);
     const banner = document.querySelector('#smart-result');
-    const target = {'json-format':'smart-data','json-minify':'smart-data','csv-to-json':'smart-data','text-count':'smart-text'}[detected];
+    const target = {'json-format':'smart-data','json-minify':'smart-data','csv-to-json':'smart-data'}[detected];
     if (banner) banner.textContent = detected ? `识别结果：${detected}${target && !location.pathname.includes(target) ? ' → 建议前往 ' + target + ' 工作台' : ''}` : '请先粘贴内容';
-    const selects = [codecOperation, securityOperation, jsonOperation, textOperation].filter(Boolean);
+    const selects = [codecOperation, securityOperation, jsonOperation].filter(Boolean);
     for (const sel of selects) {
       if ([...sel.options].some(o => o.value === detected)) { sel.value = detected; sel.dispatchEvent(new Event('change')); document.querySelector('#run-tool')?.click(); return; }
     }
@@ -740,7 +643,7 @@ if (root) {
     const params = new URLSearchParams(location.search);
     const opParam = params.get('op');
     if (opParam) {
-      const selects = [[codecOperation, renderCodecControls], [securityOperation, renderSecurityControls], [jsonOperation, renderJsonControls], [textOperation, renderTextControls]].filter(([sel]) => sel);
+      const selects = [[codecOperation, renderCodecControls], [securityOperation, renderSecurityControls], [jsonOperation, renderJsonControls]].filter(([sel]) => sel);
       for (const [sel, render] of selects) { if ([...sel.options].some(o => o.value === opParam)) { sel.value = opParam; render(); break; } }
     }
     const carried = params.get('q') || sessionStorage.getItem('gj-smart-paste') || '';

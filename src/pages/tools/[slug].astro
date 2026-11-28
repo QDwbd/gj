@@ -5,7 +5,7 @@ export function getStaticPaths() {
   return tools.map(tool => ({ params: { slug: tool.slug }, props: { tool } }));
 }
 const { tool } = Astro.props;
-const HUB_OPS = ['text-workbench','json-workbench','smart-codec','smart-security'];
+const HUB_OPS = ['json-workbench','smart-codec','smart-security'];
 const isGeneric = HUB_OPS.includes(tool.operation);
 const isFileTool = ['smart-image','smart-pdf','smart-file','smart-db'].includes(tool.slug);
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
@@ -15,10 +15,7 @@ const children = isGeneric ? tools.filter(t => t.category === tool.category && t
 const sameCat = tools.filter(t => t.slug !== tool.slug && t.category === tool.category);
 const related = [...sameCat.filter(t => !HUB_OPS.includes(t.operation)), ...sameCat.filter(t => HUB_OPS.includes(t.operation)), ...tools.filter(t => t.slug !== tool.slug && t.category !== tool.category)].slice(0, 3);
 // 这些页的参数输入框放在量身区域顶部，隐藏引擎的通用 #tool-controls 区（引擎去重后仍能读到量身输入框）。
-const hideControls = ['text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract','text-replace','uuid-bulk','json-pick-fields','json-merge','json-to-xml','json-to-typescript','json-to-go','json-to-kotlin','json-to-rust','json-to-cpp','json-to-sql-table','hmac-sha256'].includes(op);
-const LINE_OPS = ['line-dedupe','trim-lines','blank-lines','text-clean'];
-const CONVERT_OPS = ['case-title','case-sentence','comma-to-lines','lines-to-comma','text-escape-regex','text-unique-words','text-to-slug'];
-const LIST_OPS = ['list-chunk','list-random-pick','list-group-random'];
+const hideControls = ['uuid-bulk','json-pick-fields','json-merge','json-to-xml','json-to-typescript','json-to-go','json-to-kotlin','json-to-rust','json-to-cpp','json-to-sql-table','hmac-sha256'].includes(op);
 const INTERCHANGE_OPS = ['csv-to-json','json-to-csv','json-to-yaml','yaml-to-json','json-to-xml','xml-to-json','ini-to-json','json-to-ini','list-to-json','json-to-list'];
 const CODEGEN: Record<string, { lang: string; ext: string }> = {
   'json-to-js-object': { lang: 'JavaScript', ext: '.js' },
@@ -36,8 +33,6 @@ const CODEGEN: Record<string, { lang: string; ext: string }> = {
 const isCodegen = Object.prototype.hasOwnProperty.call(CODEGEN, op);
 const CODEC_SWAP: Record<string, string> = { 'url-encode': 'url-decode', 'url-decode': 'url-encode', 'base64-encode': 'base64-decode', 'base64-decode': 'base64-encode', 'base64url-encode': 'base64url-decode', 'base64url-decode': 'base64url-encode', 'hex-encode': 'hex-decode', 'hex-decode': 'hex-encode', 'binary-encode': 'binary-decode', 'binary-decode': 'binary-encode', 'unicode-escape': 'unicode-unescape', 'unicode-unescape': 'unicode-escape', 'html-encode': 'html-decode', 'html-decode': 'html-encode' };
 const HINTS: Record<string, string> = {
-  'text-count': '输入即实时统计字符、单词、行、段落、字节与中文字符。',
-  'text-diff': '左右各贴一份文本，逐行对比：新增为绿、删除为红、相同为灰。',
   'json-validate': '粘贴 JSON，立即校验是否有效，并显示错误原因。',
   'jwt-decode': '粘贴 JWT（eyJ 开头），解码 Header 与 Payload；不验证签名。',
   'url-parse': '粘贴完整 URL，拆解协议、主机、路径与参数。',
@@ -261,13 +256,6 @@ const HINTS: Record<string, string> = {
 
     {showGeneric && <section class={`workbench${hideControls ? ' hide-controls' : ''}`} data-operation={tool.operation} data-tool-name={tool.name}>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>{isGeneric ? '在线工作台' : tool.name}</strong></div><span class="privacy-label">在浏览器中处理</span></div>
-      {tool.operation === 'text-workbench' && <div class="text-tool-intro"><div><span class="text-tool-kicker">TEXT WORKSPACE</span><strong>简洁、高效的文本处理空间</strong><small>输入内容后运行工具，结果可直接复制或继续编辑</small></div><span class="text-local-badge">本地处理 · 不上传文本</span></div>}
-      {tool.operation === 'text-workbench' && <label class="field-label" for="text-operation">选择文本功能</label>}
-      {tool.operation === 'text-workbench' && <select id="text-operation" class="text-operation-select">
-        <optgroup label="文本分析"><option value="text-count">字数统计</option><option value="text-diff">文本差异对比</option><option value="text-filter">正则文本过滤</option></optgroup>
-        <optgroup label="文本整理"><option value="line-dedupe">文本行去重</option><option value="trim-lines">清理行首尾空格</option><option value="blank-lines">删除空白行</option><option value="text-clean">文本清理</option><option value="list-duplicates">列表重复项分析</option><option value="list-chunk">列表分组切片</option><option value="list-random-pick">名单随机抽取</option><option value="list-group-random">名单随机分组</option></optgroup>
-        <optgroup label="文本转换"><option value="case-title">标题格式转换</option><option value="case-sentence">句首大写</option><option value="text-replace">查找替换</option><option value="text-to-slug">Slug 生成器</option><option value="comma-to-lines">逗号转行</option><option value="lines-to-comma">行转逗号</option><option value="text-escape-regex">正则转义</option><option value="text-unique-words">唯一单词</option><option value="text-prefix">批量添加前缀</option><option value="text-suffix">批量添加后缀</option><option value="text-wrap-quotes">逐行添加引号</option><option value="substring-extract">子字符串提取</option></optgroup>
-      </select>}
       {tool.operation === 'json-workbench' && <div class="text-tool-intro"><div><span class="text-tool-kicker">JSON & DATA WORKSPACE</span><strong>JSON 与数据格式处理中心</strong><small>格式整理、结构转换、字段处理和代码模型生成集中完成</small></div><span class="text-local-badge">本地处理 · 不上传数据</span></div>}
       {tool.operation === 'json-workbench' && <label class="field-label" for="json-operation">选择处理功能</label>}
       {tool.operation === 'smart-codec' && <div class="text-tool-intro"><div><span class="text-tool-kicker">SMART CODEC</span><strong>粘贴即识别的编解码中心</strong><small>自动识别 Base64、URL、JWT、十六进制等格式，也可以手动选择</small></div><span class="text-local-badge">本地处理 · 不上传数据</span></div>}
@@ -292,48 +280,10 @@ const HINTS: Record<string, string> = {
 
       {!isGeneric && HINTS[op] && <p class="bespoke-hint">{HINTS[op]}</p>}
 
-      {op === 'text-count' && <div>
-        <div class="stat-cards" id="stat-cards">
-          <div class="stat-card"><span>字符（含空格）</span><strong id="stat-chars">0</strong></div>
-          <div class="stat-card"><span>单词</span><strong id="stat-words">0</strong></div>
-          <div class="stat-card"><span>行</span><strong id="stat-lines">0</strong></div>
-          <div class="stat-card"><span>段落</span><strong id="stat-paragraphs">0</strong></div>
-          <div class="stat-card"><span>字节</span><strong id="stat-bytes">0</strong></div>
-          <div class="stat-card"><span>中文字符</span><strong id="stat-cjk">0</strong></div>
-        </div>
-        <div class="bespoke-actions"><button id="copy-stats" class="secondary-button" type="button">复制统计结果</button><span class="muted">输入即实时统计</span></div>
-      </div>}
 
-      {LINE_OPS.includes(op) && <div class="bespoke-actions">
-        <button id="bespoke-sample" class="secondary-button" type="button">✦ 填入示例</button>
-        <button id="swap-io" class="secondary-button" type="button">⇄ 交换输入输出</button>
-        <span id="line-count-card" class="line-count-card">处理前 0 行 → 处理后 —</span>
-      </div>}
 
-      {op === 'text-replace' && <div>
-        <div class="param-row">
-          <label class="param-field">查找内容<input id="find-text" type="text" placeholder="例如 hello" /></label>
-          <label class="param-field">替换为<input id="replace-text" type="text" placeholder="例如 你好" /></label>
-          <label class="param-check"><input id="replace-case" type="checkbox" /> 区分大小写</label>
-          <label class="param-check"><input id="replace-all" type="checkbox" checked /> 全部替换</label>
-        </div>
-        <p class="muted">开关仅作展示说明：替换由引擎按查找内容执行。</p>
-      </div>}
 
-      {['text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract'].includes(op) && <div class="param-row">
-        {op === 'text-filter' && <><label class="param-field">正则表达式<input id="filter-pattern" type="text" value="error|warn" placeholder="例如 error|warn" /></label><label class="param-field">正则标志<input id="filter-flags" type="text" value="i" placeholder="例如 i" /></label></>}
-        {op === 'text-prefix' && <label class="param-field">添加的前缀<input id="line-prefix" type="text" placeholder="例如 >> " /></label>}
-        {op === 'text-suffix' && <label class="param-field">添加的后缀<input id="line-suffix" type="text" placeholder="例如 ;" /></label>}
-        {op === 'text-wrap-quotes' && <label class="param-field">每行使用的引号<input id="line-quote" type="text" value={'"'} placeholder='"' /></label>}
-        {op === 'substring-extract' && <><label class="param-field">开始标记<input id="substring-start" type="text" value="<title>" placeholder="例如 <title>" /></label><label class="param-field">结束标记<input id="substring-end" type="text" value="</title>" placeholder="例如 </title>" /></label></>}
-      </div>}
 
-      {LIST_OPS.includes(op) && <div class="param-row">
-        {op === 'list-chunk' && <label class="param-field">每组数量<input id="chunk-size" type="number" min="1" max="10000" value="5" /></label>}
-        {op === 'list-random-pick' && <label class="param-field">抽取数量<input id="pick-count" type="number" min="1" value="1" /></label>}
-        {op === 'list-group-random' && <label class="param-field">分组数量<input id="group-count" type="number" min="1" value="3" /></label>}
-        <span class="muted">结果按组分块展示，可再抽一次。</span>
-      </div>}
 
       {['json-format','json-minify','json-validate'].includes(op) && <div id="json-status-bar" class="json-status-bar" role="status">等待输入</div>}
       {['json-format','json-minify'].includes(op) && <div class="bespoke-actions"><button id="download-json" class="secondary-button" type="button">下载 .json</button></div>}
@@ -373,24 +323,7 @@ const HINTS: Record<string, string> = {
 
       <div id="tool-controls" class="tool-controls"></div>
 
-      {op === 'text-diff' ? <div>
-        <div class="bespoke-dual diff-layout">
-          <div class="text-editor-panel">
-            <div class="text-editor-heading"><label class="field-label" for="tool-input">第一份文本</label><span id="text-input-stats">0 字符 · 0 行</span></div>
-            <textarea id="tool-input" rows="12" spellcheck="false" placeholder="粘贴第一份文本…"></textarea>
-            <div class="text-editor-footer"><span>与第二份逐行对比</span><button id="clear-tool" class="text-quiet-button" type="button">清空输入</button></div>
-          </div>
-          <div class="text-editor-panel">
-            <div class="text-editor-heading"><label class="field-label" for="diff-second">第二份文本</label><span>对比文本</span></div>
-            <textarea id="diff-second" rows="12" spellcheck="false" placeholder="粘贴第二份文本…"></textarea>
-            <div class="text-editor-footer"><span>修改后自动重新对比</span><span></span></div>
-          </div>
-        </div>
-        <div id="diff-view" class="diff-view" aria-live="polite"></div>
-        <label class="field-label output-label" for="tool-output">对比结果（文本）</label>
-        <textarea id="tool-output" rows="9" readonly spellcheck="false" placeholder="对比结果会显示在这里…"></textarea>
-        <div class="text-editor-footer"><span id="output-meta">结果仅在本页显示</span><button id="copy-tool" class="text-quiet-button" type="button">复制结果</button></div>
-      </div> : <div class="text-tool-editor">
+      <div class="text-tool-editor">
         <div class="text-editor-panel">
           <div class="text-editor-heading"><label class="field-label" for="tool-input">输入文本</label><span id="text-input-stats">0 字符 · 0 行</span></div>
           <textarea id="tool-input" rows="14" spellcheck="false" placeholder="在这里输入或粘贴文本…"></textarea>
@@ -401,12 +334,10 @@ const HINTS: Record<string, string> = {
           <textarea id="tool-output" rows="14" readonly spellcheck="false" placeholder="处理结果会显示在这里…"></textarea>
           <div class="text-editor-footer"><span id="output-meta">结果仅在本页显示</span><button id="copy-tool" class="text-quiet-button" type="button">复制结果</button></div>
         </div>
-      </div>}
+      </div>
 
       <div class="text-tool-actions"><button id="run-tool" class="primary-button" type="button">运行工具 <span>→</span></button><span id="tool-status" role="status">等待输入</span></div>
 
-      {op === 'text-to-slug' && <div id="slug-preview" class="slug-preview">https://example.com/…</div>}
-      {LIST_OPS.includes(op) && <div><div id="list-view" class="group-list"></div><div class="bespoke-actions"><button id="rerun-tool" class="secondary-button" type="button">再抽一次</button></div></div>}
       {op === 'json-validate' && <div id="validate-card" class="validate-card"><span class="validate-mark">?</span><strong>等待校验</strong></div>}
       {INTERCHANGE_OPS.includes(op) && <div id="table-preview" class="table-preview" hidden></div>}
       {op === 'jwt-decode' && <div id="jwt-cards" class="jwt-cards"><div class="jwt-card"><h3>Header</h3><pre id="jwt-header"></pre></div><div class="jwt-card"><h3>Payload</h3><pre id="jwt-payload"></pre></div></div>}
@@ -467,13 +398,7 @@ const HINTS: Record<string, string> = {
         if (!input) { fill.hidden = true; }
         else fill.addEventListener('click', function () {
           var op = (document.querySelector('.workbench') || {}).dataset ? document.querySelector('.workbench').dataset.operation : '';
-          var samples = { 'text-workbench': 'Hello World\nhello world\nHello World', 'json-workbench': '{\n  "name": "Alice",\n  "count": 3\n}', 'smart-codec': 'aGVsbG8=', 'smart-security': 'generate',
-            'text-count': 'Hello World\n你好，世界\nHello World', 'text-diff': 'apple\nbanana\norange', 'text-filter': 'INFO startup\nERROR request failed\nWARN slow response',
-            'line-dedupe': 'apple\nbanana\napple\norange', 'trim-lines': '  apple  \n  banana  ', 'blank-lines': 'apple\n\nbanana\n\norange', 'text-clean': 'hello   world',
-            'case-title': 'hello world from muse', 'case-sentence': 'hello world. this is a test.', 'text-replace': 'foo foo foo', 'text-to-slug': 'Hello World 你好世界',
-            'comma-to-lines': 'apple, banana, orange', 'lines-to-comma': 'apple\nbanana\norange', 'text-escape-regex': 'a+b?c*d', 'text-unique-words': 'one two one three two',
-            'text-prefix': 'apple\nbanana', 'text-suffix': 'apple\nbanana', 'text-wrap-quotes': 'apple\nbanana', 'substring-extract': '<title>Example Page</title>',
-            'list-chunk': 'a\nb\nc\nd\ne', 'list-random-pick': '张三\n李四\n王五\n赵六', 'list-group-random': '张三\n李四\n王五\n赵六\n钱七\n孙八',
+          var samples = { 'json-workbench': '{\n  "name": "Alice",\n  "count": 3\n}', 'smart-codec': 'aGVsbG8=', 'smart-security': 'generate',
             'json-format': '{\n  "name": "Alice",\n  "count": 3\n}', 'json-minify': '{\n  "name": "Alice",\n  "count": 3\n}', 'json-validate': '{\n  "ok": true\n}',
             'json-to-yaml': '{\n  "site": "demo",\n  "enabled": true\n}', 'yaml-to-json': 'site: demo\nenabled: true', 'json-to-csv': '[{"name":"Alice","age":30},{"name":"Bob","age":28}]',
             'csv-to-json': 'name,age\nAlice,30\nBob,28', 'json-to-typescript': '{\n  "name": "Alice",\n  "age": 30\n}', 'json-to-go': '{\n  "name": "Ada",\n  "age": 30\n}',
@@ -490,7 +415,6 @@ const HINTS: Record<string, string> = {
             'password-gen': 'generate', 'password-strength': 'Tr0ub4dor&3x', 'uuid-bulk': 'generate',
             'hash-sha256': 'hello', 'hash-sha1': 'hello', 'hash-sha512': 'hello', 'hmac-sha256': 'hello' };
           input.value = samples[op] || 'Hello, world!';
-          if (op === 'text-diff') { var second = document.getElementById('diff-second'); if (second) second.value = 'apple\nbanana\ngrape'; }
           if (op === 'json-merge') { var js = document.getElementById('json-second'); if (js) js.value = '{"b":2,"nested":{"y":2}}'; }
           input.dispatchEvent(new Event('input', { bubbles: true }));
           input.focus();
@@ -530,55 +454,11 @@ const HINTS: Record<string, string> = {
         a.href = URL.createObjectURL(blob); a.download = name; a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
       }
-      var AUTO_RUN = ['text-count','case-title','case-sentence','comma-to-lines','lines-to-comma','text-escape-regex','text-unique-words','text-to-slug','line-dedupe','trim-lines','blank-lines','text-clean','text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract','text-replace','password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256'];
-      function updateStats() {
-        if (!$('stat-chars')) return;
-        var v = input.value;
-        $('stat-chars').textContent = [...v].length;
-        $('stat-words').textContent = v.trim() ? v.trim().split(/\s+/).length : 0;
-        $('stat-lines').textContent = v ? v.split(/\r?\n/).length : 0;
-        $('stat-paragraphs').textContent = v.trim() ? v.trim().split(/\n\s*\n/).length : 0;
-        $('stat-bytes').textContent = new TextEncoder().encode(v).length;
-        $('stat-cjk').textContent = (v.match(/[\u3400-\u9fff\uf900-\ufaff]/g) || []).length;
-      }
+      var AUTO_RUN = ['password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256'];
       function renderBespoke() {
         var inVal = input.value, outVal = output.value;
         var done = status.textContent === '处理完成';
         var failed = status.textContent === '处理失败';
-        updateStats();
-        var lc = $('line-count-card');
-        if (lc) {
-          var before = inVal ? inVal.split(/\r?\n/).length : 0;
-          var after = done && outVal ? outVal.split(/\r?\n/).length : 0;
-          lc.textContent = '处理前 ' + before + ' 行 → 处理后 ' + (done ? after + ' 行' : '—');
-        }
-        var diffView = $('diff-view');
-        if (diffView) {
-          if (!done || !outVal) diffView.innerHTML = '';
-          else diffView.innerHTML = outVal.split(/\r?\n/).map(function (line) {
-            var cls = 'diff-same', text = line;
-            if (line.indexOf('- ') === 0) { cls = 'diff-del'; text = line.slice(2); }
-            else if (line.indexOf('+ ') === 0) { cls = 'diff-add'; text = line.slice(2); }
-            else if (line.indexOf('  ') === 0) text = line.slice(2);
-            return '<div class="' + cls + '">' + esc(text) + '</div>';
-          }).join('');
-        }
-        var slugPrev = $('slug-preview');
-        if (slugPrev) slugPrev.textContent = 'https://example.com/' + (outVal ? outVal.trim() : '…');
-        var listView = $('list-view');
-        if (listView) {
-          if (!done || !outVal) listView.innerHTML = '';
-          else {
-            var groups = outVal.split(/\n\s*\n/).filter(function (g) { return g.trim(); });
-            listView.innerHTML = groups.map(function (g, gi) {
-              var lines = g.split(/\r?\n/);
-              var hasHead = lines[0].indexOf('第 ') === 0;
-              var title = hasHead ? lines[0] : '第 ' + (gi + 1) + ' 组（' + lines.length + ' 项）';
-              var items = hasHead ? lines.slice(1) : lines;
-              return '<div class="group-card"><strong>' + esc(title) + '</strong><ul>' + items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') + '</ul></div>';
-            }).join('');
-          }
-        }
         var jsonBar = $('json-status-bar');
         if (jsonBar) {
           if (done) {
@@ -686,16 +566,12 @@ const HINTS: Record<string, string> = {
         mo.observe(status, { childList: true, characterData: true, subtree: true });
       }
       input.addEventListener('input', function () {
-        updateStats();
         if (AUTO_RUN.indexOf(op) >= 0) debounceRun();
-        if (op === 'text-diff') { var dv = $('diff-view'); if (dv) dv.innerHTML = ''; debounceRun(); }
       });
-      ['filter-pattern','filter-flags','line-prefix','line-suffix','line-quote','substring-start','substring-end','find-text','replace-text','chunk-size','pick-count','group-count','json-fields','secret-key','model-name','ts-interface-name','xml-root-name','sql-table-name'].forEach(function (id) {
+      ['json-fields','secret-key','model-name','ts-interface-name','xml-root-name','sql-table-name'].forEach(function (id) {
         var el = $(id);
         if (el) el.addEventListener('input', function () { debounceRun(); });
       });
-      var diffSecond = $('diff-second');
-      if (diffSecond) diffSecond.addEventListener('input', function () { debounceRun(); });
       var jsonSecond = $('json-second');
       if (jsonSecond) jsonSecond.addEventListener('input', function () { debounceRun(600); });
       var uuidCount = $('uuid-count');
@@ -707,15 +583,6 @@ const HINTS: Record<string, string> = {
       if (swapCodec) swapCodec.addEventListener('click', function () {
         location.href = '/tools/' + swapCodec.dataset.sibling + '/?q=' + encodeURIComponent(input.value);
       });
-      var swapIo = $('swap-io');
-      if (swapIo) swapIo.addEventListener('click', function () {
-        var t = input.value; input.value = output.value; output.value = t;
-        updateStats(); run();
-      });
-      var bespokeSample = $('bespoke-sample');
-      if (bespokeSample) bespokeSample.addEventListener('click', function () { var f = $('example-fill'); if (f) f.click(); });
-      var rerun = $('rerun-tool');
-      if (rerun) rerun.addEventListener('click', run);
       var dlJson = $('download-json');
       if (dlJson) dlJson.addEventListener('click', function () { downloadFile('result.json', output.value); });
       var dlCode = $('download-code');
@@ -727,7 +594,6 @@ const HINTS: Record<string, string> = {
         if (b) b.addEventListener('click', function () { copyText(getText(), b, b.textContent); });
       }
       bindCopyBtn('copy-uuids', function () { return output.value; });
-      bindCopyBtn('copy-stats', function () { return output.value; });
       bindCopyBtn('copy-hash', function () { return output.value; });
       root.addEventListener('click', function (e) {
         var t = e.target && e.target.closest ? e.target.closest('[data-copy],[data-hex]') : null;
@@ -737,11 +603,8 @@ const HINTS: Record<string, string> = {
       });
       var clearBtn = $('clear-tool');
       if (clearBtn) clearBtn.addEventListener('click', function () {
-        var ds = $('diff-second'); if (ds) ds.value = '';
-        var dv = $('diff-view'); if (dv) dv.innerHTML = '';
         setTimeout(renderBespoke, 50);
       });
-      updateStats();
       renderBespoke();
       try {
         var qp = new URLSearchParams(location.search);
