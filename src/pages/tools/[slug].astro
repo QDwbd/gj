@@ -458,7 +458,7 @@ const CODEC_INFO: Record<string, string> = {
         }
       } catch (e) {}
       var params = new URLSearchParams(location.search);
-      // 专业图片处理：模式切换后整页重载（image-lab.js 按 data-image-slug 决定处理模式与参数区）。
+      // 专业图片处理：模式切换不重载页面，只更新 ?labmode= 并通知 image-lab.js 刷新参数区，已上传的图片保留。
       (function () {
         var sel = document.getElementById('lab-smart-mode');
         if (!sel) return;
@@ -468,7 +468,7 @@ const CODEC_INFO: Record<string, string> = {
         if (valid.indexOf(v) < 0) v = sel.value;
         sel.value = v;
         if (root) root.dataset.imageSlug = v;
-        sel.addEventListener('change', function () { var p = new URLSearchParams(location.search); p.set('labmode', sel.value); location.search = p.toString(); });
+        sel.addEventListener('change', function () { var p = new URLSearchParams(location.search); p.set('labmode', sel.value); history.replaceState(null, '', location.pathname + '?' + p.toString()); if (root) root.dataset.imageSlug = sel.value; window.dispatchEvent(new CustomEvent('lab-mode-change', { detail: sel.value })); });
       })();
       var fill = document.getElementById('example-fill');
       if (fill) {

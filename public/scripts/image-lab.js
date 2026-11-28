@@ -1,6 +1,6 @@
 const root = document.querySelector('#image-lab-workbench');
 if (root) {
-  const slug = root.dataset.imageSlug;
+  let slug = root.dataset.imageSlug;
   const filesInput = root.querySelector('#lab-files');
   const status = root.querySelector('#lab-status');
   const preview = root.querySelector('#lab-preview');
@@ -10,40 +10,28 @@ if (root) {
   const countLabel = root.querySelector('#lab-preview-count');
   const dropzone = root.querySelector('#lab-dropzone');
   let selectedFiles = [];
-  const settings = {
-    amount: slug==='image-size' || ['grayscale','sharpen','emboss','engrave','blur','pixelate','brightness','watermark','noise','sepia','contrast','saturation','vignette','scale-up','scale-down','quality','tint'].some(k=>slug.includes(k)),
-    threshold: slug.includes('remove-background') || slug.includes('replace-color'),
-    feather: slug.includes('remove-background') || slug.includes('cutout'),
-    color: ['remove-background','replace-color','tint','watermark','border','background','rectangle-fit'].some(k=>slug.includes(k)),
-    color2: slug.includes('replace-color'),
-    angle: slug.includes('rotate') || slug==='image-transform',
-    'transform-mode': slug==='image-transform',
-    'size-mode': slug==='image-size',
-    radius: slug.includes('round') || slug.includes('border'),
-    text: slug.includes('watermark') || slug.includes('corner-mark'),
-    opacity: slug==='image-watermark-tile',
-    count: slug.includes('copy') || slug.includes('duplicate'),
-    dimensions: slug==='image-size' || ['resize','icon','background','rectangle-fit','crop'].some(k=>slug.includes(k)),
-    'crop-region': slug.includes('crop') || slug==='image-size',
-    'ratio-lock': slug==='image-size' || ['resize','icon','crop'].some(k=>slug.includes(k)),
-    'fit-mode': slug==='image-size' || ['resize','icon','rectangle-fit','background'].some(k=>slug.includes(k)),
-    'source-info': slug==='image-size' || ['resize','icon','crop','rectangle-fit','background'].some(k=>slug.includes(k)),
-    mode: slug.includes('grayscale') || slug.includes('copy'),
-    format: slug.includes('format') || slug.includes('convert') || slug.includes('quality')
-  };
-  root.querySelectorAll('[data-setting]').forEach(el => { el.hidden = !settings[el.dataset.setting]; });
+  const computeSettings = s => ({
+    amount: s==='image-size' || ['grayscale','sharpen','emboss','engrave','blur','pixelate','brightness','watermark','noise','sepia','contrast','saturation','vignette','scale-up','scale-down','quality','tint'].some(k=>s.includes(k)),
+    threshold: s.includes('remove-background') || s.includes('replace-color'),
+    feather: s.includes('remove-background') || s.includes('cutout'),
+    color: ['remove-background','replace-color','tint','watermark','border','background','rectangle-fit'].some(k=>s.includes(k)),
+    color2: s.includes('replace-color'),
+    angle: s.includes('rotate') || s==='image-transform',
+    'transform-mode': s==='image-transform',
+    'size-mode': s==='image-size',
+    radius: s.includes('round') || s.includes('border'),
+    text: s.includes('watermark') || s.includes('corner-mark'),
+    opacity: s==='image-watermark-tile',
+    count: s.includes('copy') || s.includes('duplicate'),
+    dimensions: s==='image-size' || ['resize','icon','background','rectangle-fit','crop'].some(k=>s.includes(k)),
+    'crop-region': s.includes('crop') || s==='image-size',
+    'ratio-lock': s==='image-size' || ['resize','icon','crop'].some(k=>s.includes(k)),
+    'fit-mode': s==='image-size' || ['resize','icon','rectangle-fit','background'].some(k=>s.includes(k)),
+    'source-info': s==='image-size' || ['resize','icon','crop','rectangle-fit','background'].some(k=>s.includes(k)),
+    mode: s.includes('grayscale') || s.includes('copy'),
+    format: s.includes('format') || s.includes('convert') || s.includes('quality')
+  });
   const amountLabel = root.querySelector('#lab-amount-label');
-  if (slug.includes('brightness')) amountLabel.textContent='亮度';
-  else if (slug.includes('contrast')) amountLabel.textContent='对比度';
-  else if (slug.includes('saturation')) amountLabel.textContent='饱和度';
-  else if (slug.includes('tint')) amountLabel.textContent='颜色深浅';
-  else if (slug.includes('quality')) amountLabel.textContent='导出质量';
-  else if (slug.includes('scale-')) amountLabel.textContent='缩放百分比';
-  else if (slug.includes('vignette')) amountLabel.textContent='暗角强度';
-  else if (slug.includes('watermark')) amountLabel.textContent='水印字号';
-  else if (slug.includes('grayscale')) amountLabel.textContent='灰度级数';
-  else if (slug.includes('sepia')) amountLabel.textContent='棕褐色强度';
-  else amountLabel.textContent='处理强度';
   const amountInput=root.querySelector('#lab-amount'), amountValue=root.querySelector('#lab-amount-value'), amountNumber=root.querySelector('#lab-amount-number'), amountUnit=root.querySelector('#lab-amount-unit');
   const transformMode=root.querySelector('#lab-transform-mode'), sizeMode=root.querySelector('#lab-size-mode');
   const syncGroupedSettings=()=>{
@@ -78,29 +66,49 @@ if (root) {
   amountInput.addEventListener('input',syncAmount);
   amountNumber?.addEventListener('input',()=>{if(amountNumber.value!==''){const n=Math.min(Number(amountInput.max),Math.max(Number(amountInput.min),Number(amountNumber.value)));amountInput.value=String(n);syncAmount();}});
   amountNumber?.addEventListener('change',()=>{const n=Math.min(Number(amountInput.max),Math.max(Number(amountInput.min),Number(amountNumber.value)||0));amountNumber.value=String(n);amountInput.value=String(n);syncAmount();});
-  amountInput.min='0';
-  if(slug.includes('scale-down')) { amountInput.value='50'; amountInput.min='1'; amountInput.max='100'; }
-  else if(slug.includes('scale-up')) { amountInput.value='150'; amountInput.min='100'; amountInput.max='800'; }
-  else if(slug.includes('noise')) { amountInput.value='18'; amountInput.max='100'; }
-  else if(slug.includes('sepia')) { amountInput.value='100'; amountInput.max='100'; }
-  else if(slug.includes('vignette')) { amountInput.value='35'; amountInput.max='100'; }
-  else if(slug.includes('blur')) { amountInput.value='8'; amountInput.max='40'; }
-  else if(slug.includes('pixel')) { amountInput.value='12'; amountInput.max='80'; }
-  else if(slug.includes('sharpen')) { amountInput.value='65'; amountInput.max='200'; }
-  else if(slug.includes('brightness')||slug.includes('contrast')||slug.includes('saturation')) { amountInput.value='100'; amountInput.max='200'; }
-  else if(slug.includes('quality')) { amountInput.value='82'; amountInput.max='100'; }
-  else if(slug.includes('tint')) { amountInput.value='100'; amountInput.max='100'; }
-  if(amountNumber){amountNumber.min=amountInput.min;amountNumber.max=amountInput.max;}
-  syncAmount();syncGroupedSettings();
   const formatSelect=root.querySelector('#lab-format');
-  if(slug.includes('quality')&&formatSelect)formatSelect.value='image/jpeg';
+  // 切换模式时不重载页面：只刷新参数区与强度默认值，已上传的图片保留。
+  const applySlug = () => {
+    const m = computeSettings(slug);
+    root.querySelectorAll('[data-setting]').forEach(el => { el.hidden = !m[el.dataset.setting]; });
+    if (slug.includes('brightness')) amountLabel.textContent='亮度';
+    else if (slug.includes('contrast')) amountLabel.textContent='对比度';
+    else if (slug.includes('saturation')) amountLabel.textContent='饱和度';
+    else if (slug.includes('tint')) amountLabel.textContent='颜色深浅';
+    else if (slug.includes('quality')) amountLabel.textContent='导出质量';
+    else if (slug.includes('scale-')) amountLabel.textContent='缩放百分比';
+    else if (slug.includes('vignette')) amountLabel.textContent='暗角强度';
+    else if (slug.includes('watermark')) amountLabel.textContent='水印字号';
+    else if (slug.includes('grayscale')) amountLabel.textContent='灰度级数';
+    else if (slug.includes('sepia')) amountLabel.textContent='棕褐色强度';
+    else amountLabel.textContent='处理强度';
+    amountInput.min='0'; amountInput.max='200'; amountInput.value='100';
+    if(slug.includes('scale-down')) { amountInput.value='50'; amountInput.min='1'; amountInput.max='100'; }
+    else if(slug.includes('scale-up')) { amountInput.value='150'; amountInput.min='100'; amountInput.max='800'; }
+    else if(slug.includes('noise')) { amountInput.value='18'; amountInput.max='100'; }
+    else if(slug.includes('sepia')) { amountInput.value='100'; amountInput.max='100'; }
+    else if(slug.includes('vignette')) { amountInput.value='35'; amountInput.max='100'; }
+    else if(slug.includes('blur')) { amountInput.value='8'; amountInput.max='40'; }
+    else if(slug.includes('pixel')) { amountInput.value='12'; amountInput.max='80'; }
+    else if(slug.includes('sharpen')) { amountInput.value='65'; amountInput.max='200'; }
+    else if(slug.includes('brightness')||slug.includes('contrast')||slug.includes('saturation')) { amountInput.value='100'; amountInput.max='200'; }
+    else if(slug.includes('quality')) { amountInput.value='82'; amountInput.max='100'; }
+    else if(slug.includes('tint')) { amountInput.value='100'; amountInput.max='100'; }
+    if(slug==='image-watermark-tile'){amountInput.min='12';amountInput.max='160';amountInput.value='52';}
+    if(amountNumber){amountNumber.min=amountInput.min;amountNumber.max=amountInput.max;}
+    if(slug.includes('quality')&&formatSelect)formatSelect.value='image/jpeg';
+    if(slug.includes('border')) root.querySelector('#lab-radius-label').textContent='边框宽度';
+    if(slug.includes('round')) root.querySelector('#lab-radius-label').textContent='圆角半径（px）';
+    syncAmount();syncGroupedSettings();
+  };
   if(slug.includes('resize')||slug.includes('icon')||slug.includes('background')||slug.includes('rectangle-fit')) {
     root.querySelector('#lab-width').value=1200; root.querySelector('#lab-height').value=800;
     root.querySelector('#lab-radius-label').textContent='边框 / 圆角宽度';
   }
-  if(slug.includes('border')) root.querySelector('#lab-radius-label').textContent='边框宽度';
-  if(slug.includes('round')) { root.querySelector('#lab-radius-label').textContent='圆角半径（px）'; if(root.querySelector('#lab-radius').value==='40')root.querySelector('#lab-radius').value='80'; }
-  if(slug==='image-watermark-tile'){amountInput.min='12';amountInput.max='160';amountInput.value='52';if(amountNumber){amountNumber.min='12';amountNumber.max='160';amountNumber.value='52';}root.querySelector('#lab-color').value='#172033';root.querySelector('#lab-text').value='请勿盗用';syncAmount();}
+  if(slug.includes('round') && root.querySelector('#lab-radius').value==='40')root.querySelector('#lab-radius').value='80';
+  if(slug==='image-watermark-tile'){root.querySelector('#lab-color').value='#172033';root.querySelector('#lab-text').value='请勿盗用';}
+  applySlug();
+  window.addEventListener('lab-mode-change', e => { if (typeof e.detail === 'string' && e.detail) { slug = e.detail; root.dataset.imageSlug = slug; applySlug(); } });
   const setFiles = files => {
     const incoming=[...files].filter(f=>f.type.startsWith('image/'));
     const oversized=incoming.filter(f=>f.size>25*1024*1024);
