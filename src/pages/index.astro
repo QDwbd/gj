@@ -9,13 +9,25 @@ const otherGroups = groups.filter(g => g.category !== '图片工具');
 const meta: Record<string, { icon: string; chips: string[] }> = {
   'qr-generator': { icon: '⌘', chips: ['二维码', '渐变', 'PNG 下载'] },
   'barcode-generator': { icon: '▥', chips: ['Code 128', 'EAN / UPC', '渐变'] },
+  'image-editor': { icon: '◐', chips: ['亮度对比度', '裁剪水印', '导出图片'] },
+  'image-to-base64': { icon: '⇄', chips: ['图片', 'Base64', 'Data URL'] },
+  'base64-to-image': { icon: '⇄', chips: ['Base64', '解码预览', '下载图片'] },
+  'svg-to-png': { icon: '⇄', chips: ['SVG', 'PNG', '指定宽高'] },
+  'image-lab': { icon: '▧', chips: ['批量处理', '14 种模式', '逐张下载'] },
+  'pdf-merge': { icon: '⧉', chips: ['合并 PDF', '2–20 个文件'] },
+  'pdf-page-editor': { icon: '⧉', chips: ['重排页面', '删除旋转'] },
+  'pdf-to-images': { icon: '▦', chips: ['PDF 转 PNG', '打包 ZIP'] },
+  'excel-to-json': { icon: '▤', chips: ['XLSX', 'JSON'] },
+  'excel-to-html': { icon: '▤', chips: ['XLSX', 'HTML 表格'] },
+  'json-to-excel': { icon: '▤', chips: ['JSON', 'XLSX 下载'] },
+  'sqlite-browser': { icon: '◇', chips: ['SQL 查询', '表浏览', '导出数据库'] },
 };
 ---
-<BaseLayout title="工具箱 — 在线工具" description="量身定做的单功能工具：打开即用，搜索直达，编解码、安全、二维码与条码，全部本地处理。">
+<BaseLayout title="工具箱 — 在线工具" description="量身定做的单功能工具：打开即用，搜索直达，编解码、图片、安全、PDF、文件、数据库，全部本地处理。">
   <section class="hero">
     <div class="hero-badge"><span class="pulse"></span> SMART UTILITY HUB · {tools.length} 个工具 · 全部本地处理</div>
     <h1>打开即用，工具直达。</h1>
-    <p>编解码、安全、二维码与条码——搜索直达，全部在浏览器本地处理，不上传。</p>
+    <p>编解码、图片、安全、PDF、文件、数据库——搜索直达，全部在浏览器本地处理，不上传。</p>
 
     <label class="search-wrap"><span>⌕</span><input id="tool-search" type="search" placeholder="搜索工具，例如 Base64、密钥对、二维码…" autocomplete="off" /><kbd>⌕ 搜索</kbd></label>
     <div class="hero-stats"><span><b>{tools.length}</b> 个工具</span><span><b>100%</b> 本地处理</span><span><b>0</b> 次安装</span></div>

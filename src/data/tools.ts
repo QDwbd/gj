@@ -200,5 +200,89 @@ export const tools: Tool[] = [  {
     "category": "图片工具",
     "description": "生成 Code 128、EAN-13、EAN-8、UPC-A 等条码，支持颜色与渐变，下载 PNG",
     "operation": "barcode-generator"
+  },
+  {
+    "slug": "image-editor",
+    "name": "图片编辑",
+    "category": "图片工具",
+    "description": "亮度、对比度、旋转、裁剪、翻转、滤镜与水印，全部在浏览器本地处理",
+    "operation": "image-editor"
+  },
+  {
+    "slug": "image-to-base64",
+    "name": "图片转 Base64",
+    "category": "图片工具",
+    "description": "把图片转换成 Base64 / Data URL，可复制结果",
+    "operation": "image-to-base64"
+  },
+  {
+    "slug": "base64-to-image",
+    "name": "Base64 转图片",
+    "category": "图片工具",
+    "description": "把 Base64 或 Data URL 解码成图片，可预览与下载",
+    "operation": "base64-to-image"
+  },
+  {
+    "slug": "svg-to-png",
+    "name": "SVG 转 PNG",
+    "category": "图片工具",
+    "description": "把 SVG 源码渲染为 PNG 图片，可指定宽高",
+    "operation": "svg-to-png"
+  },
+  {
+    "slug": "image-lab",
+    "name": "专业图片处理",
+    "category": "图片工具",
+    "description": "批量处理、尺寸裁切、滤镜与水印，14 种处理模式，100% 浏览器本地处理",
+    "operation": "image-lab"
+  },
+  {
+    "slug": "pdf-merge",
+    "name": "合并 PDF",
+    "category": "文件工具",
+    "description": "合并 2–20 个 PDF 文件，按选择顺序输出一个 PDF",
+    "operation": "pdf-merge"
+  },
+  {
+    "slug": "pdf-page-editor",
+    "name": "页面整理",
+    "category": "文件工具",
+    "description": "重排、删除、旋转 PDF 页面，按页码顺序输出",
+    "operation": "pdf-page-editor"
+  },
+  {
+    "slug": "pdf-to-images",
+    "name": "PDF 转图片",
+    "category": "文件工具",
+    "description": "把 PDF 页面渲染为 PNG 图片并打包下载",
+    "operation": "pdf-to-images"
+  },
+  {
+    "slug": "excel-to-json",
+    "name": "Excel 转 JSON",
+    "category": "文件工具",
+    "description": "把 XLSX 工作表转换成 JSON 数据",
+    "operation": "excel-to-json"
+  },
+  {
+    "slug": "excel-to-html",
+    "name": "Excel 转 HTML 表格",
+    "category": "文件工具",
+    "description": "把 XLSX 工作表转换成 HTML 表格",
+    "operation": "excel-to-html"
+  },
+  {
+    "slug": "json-to-excel",
+    "name": "JSON 转 Excel",
+    "category": "文件工具",
+    "description": "把 JSON 对象数组生成 XLSX 工作簿并下载",
+    "operation": "json-to-excel"
+  },
+  {
+    "slug": "sqlite-browser",
+    "name": "SQLite 数据库",
+    "category": "数据库工具",
+    "description": "在浏览器中打开 SQLite 数据库、执行 SQL 查询与修改并导出",
+    "operation": "sqlite-browser"
   }
 ];

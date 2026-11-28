@@ -6,7 +6,10 @@ export function getStaticPaths() {
 }
 const { tool } = Astro.props;
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
-const showGeneric = !isBarcode;
+// 文件类工具（原工作台内功能独立成页）：不走通用输入/输出引擎，各自用专属脚本。
+const FILE_OPS = ['image-editor','image-to-base64','base64-to-image','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','excel-to-json','excel-to-html','json-to-excel','sqlite-browser'];
+const isFileTool = FILE_OPS.includes(tool.operation);
+const showGeneric = !isBarcode && !isFileTool;
 const op = tool.operation;
 const sameCat = tools.filter(t => t.slug !== tool.slug && t.category === tool.category);
 const related = [...sameCat, ...tools.filter(t => t.slug !== tool.slug && t.category !== tool.category)].slice(0, 3);
@@ -19,6 +22,18 @@ const HINTS: Record<string, string> = {
   'password-gen': '拖动滑块调长度，勾选字符集，生成 5 条随机密码。',
   'uuid-bulk': '拖动滑块选数量，批量生成 UUID，可下载或一键复制。',
   'keypair-gen': '选密钥类型，点生成，公钥私钥以 PEM 格式呈现，可复制与下载；私钥只留在本页。',
+  'image-editor': '选一张图片，调亮度、对比度、旋转、裁剪与水印，导出 PNG / JPEG / WebP。',
+  'image-to-base64': '选一张图片，转换成 Base64 / Data URL，可复制结果。',
+  'base64-to-image': '粘贴 Base64 或 Data URL，解码预览并下载图片。',
+  'svg-to-png': '粘贴 SVG 源码，指定宽高后渲染为 PNG。',
+  'image-lab': '批量导入图片，选处理模式调参数，逐张下载结果。',
+  'pdf-merge': '选 2–20 个 PDF，按顺序合并成一个。',
+  'pdf-page-editor': '选一个 PDF，填页码顺序重排、删除、旋转页面。',
+  'pdf-to-images': '选一个 PDF，指定页码与缩放，渲染 PNG 打包下载。',
+  'excel-to-json': '选 XLSX 文件，选工作表后转 JSON。',
+  'excel-to-html': '选 XLSX 文件，选工作表后转 HTML 表格。',
+  'json-to-excel': '粘贴 JSON 对象数组，生成 XLSX 下载。',
+  'sqlite-browser': '打开本地 SQLite 数据库，执行 SQL 并导出。',
 };
 // 量身布局：编解码工具顶部的算法信息条文案。
 const CODEC_INFO: Record<string, string> = {
@@ -77,6 +92,179 @@ const CODEC_INFO: Record<string, string> = {
 
 
 
+
+    {isFileTool && HINTS[op] && <p class="bespoke-hint">{HINTS[op]}</p>}
+
+    {op === 'image-editor' && <section id="image-workbench" class="workbench image-workbench" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">◐</span><div><strong>图片编辑</strong><small>亮度、对比度、旋转、裁剪与水印，全部在本地浏览器处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>图片编辑</strong></div><span class="privacy-label">图片在本地浏览器处理</span></div>
+      <label class="field-label" for="image-file">选择图片（PNG / JPEG / WebP，最大 25 MB）</label>
+      <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" />
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0">
+        <label class="image-editor-range">亮度 <output id="image-brightness-value">100%</output><div class="image-range-control"><input id="image-brightness" type="range" min="0" max="200" value="100" /><div class="image-range-number"><input id="image-brightness-number" type="number" min="0" max="200" value="100" aria-label="精确输入亮度百分比" /><span class="image-range-unit">%</span></div></div></label>
+        <label class="image-editor-range">对比度 <output id="image-contrast-value">100%</output><div class="image-range-control"><input id="image-contrast" type="range" min="0" max="200" value="100" /><div class="image-range-number"><input id="image-contrast-number" type="number" min="0" max="200" value="100" aria-label="精确输入对比度百分比" /><span class="image-range-unit">%</span></div></div></label>
+        <label>旋转 <select id="image-rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+        <label class="image-editor-range">像素化强度 <output id="image-pixelate-value">1</output><div class="image-range-control"><input id="image-pixelate" type="range" min="1" max="40" value="1" /><input id="image-pixelate-number" type="number" min="1" max="40" value="1" aria-label="精确输入像素化强度" /></div></label>
+        <label class="image-editor-range">裁剪宽度（中心裁剪） <output id="image-crop-width-value">100%</output><div class="image-range-control"><input id="image-crop-width" type="range" min="10" max="100" value="100" /><div class="image-range-number"><input id="image-crop-width-number" type="number" min="10" max="100" value="100" aria-label="精确输入裁剪宽度百分比" /><span class="image-range-unit">%</span></div></div></label>
+        <label class="image-editor-range">裁剪高度（中心裁剪） <output id="image-crop-height-value">100%</output><div class="image-range-control"><input id="image-crop-height" type="range" min="10" max="100" value="100" /><div class="image-range-number"><input id="image-crop-height-number" type="number" min="10" max="100" value="100" aria-label="精确输入裁剪高度百分比" /><span class="image-range-unit">%</span></div></div></label>
+        <label>水印文字 <input id="image-watermark" type="text" maxlength="120" placeholder="可选：输入水印文字" /></label>
+        <label>导出格式 <select id="image-format"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></label>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:18px">
+        <label><input id="image-flip-x" type="checkbox" /> 水平翻转</label>
+        <label><input id="image-flip-y" type="checkbox" /> 垂直翻转</label>
+        <label><input id="image-grayscale" type="checkbox" /> 灰度</label>
+        <label><input id="image-sepia" type="checkbox" /> 复古滤镜</label>
+      </div>
+      <div style="background:var(--surface-2,#f4f5f7);padding:12px;border-radius:12px;overflow:auto;text-align:center">
+        <canvas id="image-canvas" hidden style="max-width:100%;height:auto"></canvas>
+        <p id="image-status" role="status">请先选择一张图片。处理过程不会主动上传图片。</p>
+      </div>
+      <div class="action-row" style="margin-top:16px">
+        <button id="image-reset" class="secondary-button" type="button">重置编辑</button>
+        <button id="image-download" class="primary-button" type="button" disabled>导出图片</button>
+      </div>
+      <p class="muted">说明：裁剪采用居中裁剪；GIF 等动图会按浏览器解码后的静态帧处理。复杂透明图像导出为 JPEG 时会由浏览器按其默认方式处理透明区域。</p>
+    </section>}
+
+    {['image-to-base64','base64-to-image','svg-to-png'].includes(op) && <section id="media-workbench" class="workbench media-workbench" data-media-operation={op} style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">⇄</span><div><strong>{op === 'image-to-base64' ? '图片转 Base64' : op === 'base64-to-image' ? 'Base64 转图片' : 'SVG 转 PNG'}</strong><small>图片与 Base64、SVG 与 PNG 互转，本地浏览器处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>{op === 'image-to-base64' ? '图片转 Base64' : op === 'base64-to-image' ? 'Base64 转图片' : 'SVG 转 PNG'}</strong></div><span class="privacy-label">本地浏览器处理</span></div>
+      {op === 'image-to-base64' && <div>
+        <label class="field-label" for="media-image-file">选择图片（PNG / JPEG / WebP / GIF / AVIF，最大 20 MB）</label>
+        <input id="media-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" />
+        <div class="action-row"><button id="media-convert" class="primary-button" type="button">转换为 Base64</button><button id="media-clear" class="secondary-button" type="button">清空</button></div>
+        <label class="field-label" for="media-base64-output">Data URL 结果</label><textarea id="media-base64-output" rows="8" readonly spellcheck="false"></textarea>
+        <button id="media-copy" class="secondary-button" type="button">复制结果</button>
+      </div>}
+      {op === 'base64-to-image' && <div>
+        <label class="field-label" for="media-base64-input">Base64 或 Data URL</label><textarea id="media-base64-input" rows="7" spellcheck="false" placeholder="粘贴 data:image/png;base64,... 或纯 Base64"></textarea>
+        <label class="field-label" for="media-mime">纯 Base64 的图片格式</label><select id="media-mime"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/gif">GIF</option><option value="image/avif">AVIF</option></select>
+        <div class="action-row"><button id="media-convert" class="primary-button" type="button">解码预览</button><button id="media-download" class="secondary-button" type="button" disabled>下载图片</button><button id="media-clear" class="secondary-button" type="button">清空</button></div>
+        <img id="media-image-preview" alt="Base64 解码后的图片预览" style="display:block;max-width:100%;max-height:600px;margin:16px auto" />
+      </div>}
+      {op === 'svg-to-png' && <div>
+        <label class="field-label" for="media-svg-input">SVG 源码</label><textarea id="media-svg-input" rows="9" spellcheck="false" placeholder="<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;300&quot; height=&quot;100&quot;><rect width=&quot;300&quot; height=&quot;100&quot; fill=&quot;#4263eb&quot;/></svg>"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:16px;margin:12px 0"><label>宽度 px <input id="media-svg-width" type="number" min="1" max="4096" value="600" /></label><label>高度 px <input id="media-svg-height" type="number" min="1" max="4096" value="300" /></label></div>
+        <div class="action-row"><button id="media-convert" class="primary-button" type="button">渲染 PNG</button><button id="media-download" class="secondary-button" type="button" disabled>下载 PNG</button><button id="media-clear" class="secondary-button" type="button">清空</button></div>
+        <canvas id="media-svg-canvas" hidden style="max-width:100%;height:auto;margin:16px auto"></canvas>
+      </div>}
+      <p id="media-status" role="status">选择文件或输入内容开始转换。数据不会主动上传到服务器。</p>
+    </section>}
+
+    {op === 'image-lab' && <section id="image-lab-workbench" class="workbench image-lab-workbench" data-image-slug="image-size" style="display:block">
+      <div class="bp-section-head" style="padding:16px 22px 0"><span class="bp-section-icon">▧</span><div><strong>专业图片处理</strong><small>批量处理、尺寸裁切、滤镜与水印，100% 浏览器本地处理</small></div></div>
+      <div class="image-lab-top">
+        <div><span class="status-dot"></span><strong>专业图片处理</strong><span class="image-lab-local">100% 浏览器本地处理</span></div>
+        <span class="image-lab-hint">支持 PNG、JPG、WebP、GIF、AVIF 等常见图片</span>
+      </div>
+      <div style="padding:16px 22px 0">
+        <label class="field-label" for="lab-smart-mode" style="margin-top:0">处理模式（切换后按该模式处理，支持尺寸、旋转、亮度、滤镜、水印等）</label>
+        <select id="lab-smart-mode" class="text-operation-select" data-mode-param="labmode"><option value="image-size">尺寸与裁切</option><option value="image-transform">旋转与翻转</option><option value="image-brightness">亮度调整</option><option value="image-contrast">对比度调整</option><option value="image-saturation">饱和度调整</option><option value="image-grayscale">灰度转换</option><option value="image-blur">图片模糊</option><option value="image-sharpen">图像锐化</option><option value="image-pixelate">图片像素化</option><option value="image-watermark-tile">平铺水印</option><option value="image-rounded-corners">圆角图片</option><option value="image-quality">图片质量压缩</option><option value="png-to-jpg">PNG 转 JPG</option><option value="jpg-to-webp">JPG 转 WebP</option></select>
+      </div>
+      <div class="image-lab-layout">
+        <aside class="image-lab-sidebar">
+          <div class="image-lab-section-title"><span>01</span><div><strong>导入图片</strong><small>单张或批量选择</small></div></div>
+          <label class="image-dropzone" id="lab-dropzone" for="lab-files">
+            <span class="image-drop-icon">＋</span><strong>点击选择或拖放图片</strong><small>最多 100 张 · 单张建议不超过 25 MB</small>
+            <input id="lab-files" type="file" accept="image/*" multiple />
+          </label>
+          <div id="lab-file-list" class="image-file-list"><span class="image-empty">尚未添加图片</span></div>
+          <div class="image-lab-divider"></div>
+          <div class="image-lab-section-title"><span>02</span><div><strong>调整参数</strong><small>根据当前工具显示相关选项</small></div></div>
+          <div class="image-settings">
+            <label data-setting="amount" class="image-range-setting"><span id="lab-amount-label">处理强度</span><output id="lab-amount-value">100</output><div class="image-range-control"><input id="lab-amount" type="range" min="0" max="200" value="100" /><div class="image-range-number"><input id="lab-amount-number" type="number" min="0" max="200" value="100" aria-label="精确输入处理数值" /><span class="image-range-unit" id="lab-amount-unit">%</span></div></div></label>
+            <label data-setting="threshold" class="image-range-setting"><span>背景颜色容差</span><output id="lab-threshold-value">35</output><div class="image-range-control"><input id="lab-threshold" type="range" min="0" max="255" value="35" /><input id="lab-threshold-number" type="number" min="0" max="255" value="35" aria-label="精确输入背景颜色容差" /></div></label>
+            <label data-setting="feather" class="image-range-setting"><span>边缘柔化</span><output id="lab-feather-value">24</output><div class="image-range-control"><input id="lab-feather" type="range" min="0" max="100" value="24" /><input id="lab-feather-number" type="number" min="0" max="100" value="24" aria-label="精确输入边缘柔化数值" /></div></label>
+            <label data-setting="color"><span id="lab-color-label">目标颜色</span><input id="lab-color" type="color" value="#ffffff" /></label>
+            <label data-setting="color2">替换颜色<input id="lab-color2" type="color" value="#4263eb" /></label>
+            <label data-setting="transform-mode">变换方式<select id="lab-transform-mode"><option value="rotate">旋转</option><option value="horizontal">水平翻转</option><option value="vertical">垂直翻转</option></select></label>
+            <label data-setting="size-mode">尺寸操作<select id="lab-size-mode"><option value="resize">调整尺寸</option><option value="crop">裁切图片</option><option value="scale-up">按比例放大</option><option value="scale-down">按比例缩小</option></select></label>
+            <label data-setting="angle">旋转角度（度）<input id="lab-angle" type="number" min="-3600" max="3600" step="1" value="90" /></label>
+            <label data-setting="radius"><span id="lab-radius-label">圆角半径</span><input id="lab-radius" type="number" min="0" max="2000" value="40" /></label>
+            <label data-setting="text">水印文字<input id="lab-text" type="text" maxlength="80" value="请勿盗用" /></label>
+            <label data-setting="opacity" class="image-range-setting"><span>水印透明度</span><output id="lab-opacity-value">68%</output><div class="image-range-control"><input id="lab-opacity" type="range" min="0" max="100" value="68" /><div class="image-range-number"><input id="lab-opacity-number" type="number" min="0" max="100" value="68" aria-label="精确输入水印透明度" /><span class="image-range-unit">%</span></div></div></label>
+            <label data-setting="count">复制数量<input id="lab-count" type="number" min="1" max="10" value="2" /></label>
+            <div class="image-dimensions" data-setting="dimensions"><label>输出宽度（px）<input id="lab-width" type="number" min="0" max="8192" value="0" /></label><label>输出高度（px）<input id="lab-height" type="number" min="0" max="8192" value="0" /></label></div>
+            <div class="image-dimensions" data-setting="crop-region" hidden><label>裁切起点 X（%）<input id="lab-crop-x" type="number" min="0" max="99" value="0" /></label><label>裁切起点 Y（%）<input id="lab-crop-y" type="number" min="0" max="99" value="0" /></label><label>裁切宽度（%）<input id="lab-crop-width" type="number" min="1" max="100" value="100" /></label><label>裁切高度（%）<input id="lab-crop-height" type="number" min="1" max="100" value="100" /></label></div>
+            <label data-setting="ratio-lock" hidden class="image-ratio-lock"><input id="lab-ratio-lock" type="checkbox" checked /> 保持裁切区域比例</label>
+            <label data-setting="fit-mode" hidden>尺寸适配方式<select id="lab-fit-mode"><option value="contain">完整显示（留白）</option><option value="cover">填满尺寸（自动裁边）</option><option value="stretch">拉伸至指定尺寸</option></select></label>
+            <div class="image-source-info" id="lab-source-info" data-setting="source-info" hidden>原图尺寸：等待读取</div>
+            <label data-setting="mode">算法 / 排列方向<select id="lab-mode"><option value="709">BT.709 灰度 / 横向</option><option value="601">BT.601 灰度</option><option value="average">平均灰度</option><option value="vertical">纵向排列</option></select></label>
+            <label data-setting="format">导出格式<select id="lab-format"><option value="image/png">PNG · 无损</option><option value="image/jpeg">JPEG · 通用</option><option value="image/webp">WebP · 高压缩</option></select></label>
+          </div>
+          <div class="image-lab-actions"><button id="lab-process" class="primary-button" type="button">应用处理 <span>→</span></button><button id="lab-reset" class="secondary-button" type="button">重置</button></div>
+          <p class="image-privacy-note">🔒 图片只在当前设备处理，不会主动上传。大图会限制在约 1600 万像素以内以避免浏览器内存不足。</p>
+        </aside>
+        <div class="image-lab-workspace">
+          <div class="image-preview-head"><div><strong>处理结果</strong><span id="lab-preview-count">等待导入图片</span></div><button id="lab-download" class="primary-button" type="button" disabled>下载首张结果</button></div>
+          <div id="lab-status" class="image-lab-status" role="status">先添加图片，再调整参数并点击“应用处理”。</div>
+          <div id="lab-preview" class="image-result-grid"><div class="image-preview-placeholder"><span>▧</span><strong>结果列表</strong><small>处理完成后显示尺寸、文件大小和逐张下载入口</small></div></div>
+          <canvas id="lab-canvas" hidden></canvas>
+          <div class="image-output-note">导出提示：透明背景建议选择 PNG；照片可选择 JPEG 或 WebP。批量文件可逐张下载，避免浏览器拦截多个下载。</div>
+        </div>
+      </div>
+    </section>}
+
+    {['pdf-merge','pdf-page-editor'].includes(op) && <section id="pdf-workbench" class="workbench pdf-workbench" data-pdf-operation={op} style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">⧉</span><div><strong>{op === 'pdf-merge' ? '合并 PDF' : '页面整理'}</strong><small>合并多个 PDF，或重排、删除、旋转页面，文件在浏览器本地处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>{op === 'pdf-merge' ? '合并 PDF' : '页面整理'}</strong></div><span class="privacy-label">文件在浏览器本地处理</span></div>
+      {op === 'pdf-page-editor' && <div>
+        <label class="field-label" for="pdf-file">选择 PDF 文件（最大 80 MB）</label><input id="pdf-file" type="file" accept="application/pdf,.pdf" />
+        <label class="field-label" for="pdf-page-order">输出页码顺序 / 保留页码</label><input id="pdf-page-order" type="text" placeholder="留空保留全部；例如 3,1,2-4 表示按该顺序输出" />
+        <label class="field-label" for="pdf-rotation">输出页面旋转角度</label><select id="pdf-rotation"><option value="0">不旋转</option><option value="90">顺时针 90°</option><option value="180">180°</option><option value="270">顺时针 270°</option></select>
+        <p class="muted">页码从 1 开始；用逗号分隔单页或范围。未列出的页会被删除，重复页码会复制对应页面。</p>
+      </div>}
+      {op === 'pdf-merge' && <div>
+        <label class="field-label" for="pdf-files">选择多个 PDF 文件（2–20 个，总计最大 100 MB）</label><input id="pdf-files" type="file" accept="application/pdf,.pdf" multiple />
+        <p class="muted">合并顺序与文件选择列表顺序一致。加密或损坏的 PDF 可能无法处理。</p>
+      </div>}
+      <div class="action-row" style="margin-top:16px"><button id="pdf-process" class="primary-button" type="button">{op === 'pdf-merge' ? '合并 PDF' : '应用页面设置'}</button><button id="pdf-download" class="secondary-button" type="button" disabled>下载 PDF</button><button id="pdf-reset" class="secondary-button" type="button">重置</button></div>
+      <p id="pdf-status" role="status">请选择 PDF 文件开始。文件内容不会主动上传到服务器。</p>
+    </section>}
+
+    {op === 'pdf-to-images' && <section id="pdf-image-workbench" class="workbench pdf-image-workbench" data-pdf-operation="pdf-to-images" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>PDF 转图片</strong><small>把 PDF 页面渲染为 PNG 并打包下载，浏览器本地渲染</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>PDF 转图片</strong></div><span class="privacy-label">浏览器本地渲染</span></div>
+      <label class="field-label" for="pdf-image-file">选择 PDF 文件（最大 80 MB）</label><input id="pdf-image-file" type="file" accept="application/pdf,.pdf" />
+      <label class="field-label" for="pdf-image-pages">要导出的页码</label><input id="pdf-image-pages" type="text" placeholder="留空导出全部；例如 1,3-5" />
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0">
+        <label>缩放比例 <select id="pdf-image-scale"><option value="0.5">0.5×（较小）</option><option value="1">1×</option><option value="1.5" selected>1.5×（推荐）</option><option value="2">2×（高清）</option><option value="3">3×（超高清）</option></select></label>
+        <label>背景颜色 <select id="pdf-image-background"><option value="#ffffff">白色</option><option value="#f5f5f5">浅灰</option><option value="#000000">黑色</option></select></label>
+      </div>
+      <p class="muted">每次最多导出 50 页；单页最多 1600 万像素。所有 PNG 将打包为一个 ZIP 文件。</p>
+      <div class="action-row"><button id="pdf-image-render" class="primary-button" type="button">渲染页面</button><button id="pdf-image-download" class="secondary-button" type="button" disabled>下载 ZIP</button><button id="pdf-image-reset" class="secondary-button" type="button">重置</button></div>
+      <p id="pdf-image-status" role="status">请选择 PDF 文件开始转换；文件不会主动上传。</p>
+      <div id="pdf-image-preview" style="margin-top:16px"></div>
+    </section>}
+
+    {['excel-to-json','excel-to-html','json-to-excel'].includes(op) && <section id="excel-workbench" class="workbench excel-workbench" data-excel-operation={op} style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>{op === 'excel-to-json' ? 'Excel 转 JSON' : op === 'excel-to-html' ? 'Excel 转 HTML 表格' : 'JSON 转 Excel'}</strong><small>Excel 与 JSON、HTML 表格互转，本地浏览器处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>{op === 'excel-to-json' ? 'Excel 转 JSON' : op === 'excel-to-html' ? 'Excel 转 HTML 表格' : 'JSON 转 Excel'}</strong></div><span class="privacy-label">本地浏览器处理</span></div>
+      {(op === 'excel-to-json' || op === 'excel-to-html') && <div>
+        <label class="field-label" for="excel-file">选择 XLSX 文件（最大 50 MB；不支持旧版 XLS）</label><input id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <label class="field-label" for="excel-sheet">工作表</label><select id="excel-sheet"></select>
+        <div class="action-row"><button id="excel-convert" class="primary-button" type="button">转换</button><button id="excel-copy" class="secondary-button" type="button">复制结果</button></div>
+        <label class="field-label" for="excel-result">转换结果</label><textarea id="excel-result" rows="12" readonly spellcheck="false" placeholder="转换结果会显示在这里…"></textarea>
+        <p id="excel-status" role="status">请选择 XLSX 文件开始。</p>
+      </div>}
+      {op === 'json-to-excel' && <div>
+        <label class="field-label" for="excel-json">JSON 对象数组</label><textarea id="excel-json" rows="10" spellcheck="false" placeholder="[{&quot;name&quot;:&quot;Ada&quot;,&quot;age&quot;:30}]"></textarea>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0"><label>工作表名称 <input id="excel-sheet-name" type="text" maxlength="31" value="Sheet1" /></label><label>文件名 <input id="excel-filename" type="text" value="export.xlsx" /></label></div>
+        <div class="action-row"><button id="excel-export" class="primary-button" type="button">生成并下载 XLSX</button></div>
+        <p id="excel-status" role="status">输入 JSON 对象数组即可生成工作簿。</p>
+      </div>}
+    </section>}
+
+    {op === 'sqlite-browser' && <section id="sqlite-workbench" class="workbench sqlite-workbench" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">◇</span><div><strong>SQLite 数据库</strong><small>在浏览器中打开数据库、执行 SQL 查询与修改并导出</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>SQLite 数据库</strong></div><span class="privacy-label">数据库在本地浏览器处理</span></div>
+      <label class="field-label" for="sqlite-file">选择 SQLite 数据库（最大 50 MB）</label><input id="sqlite-file" type="file" accept=".db,.sqlite,.sqlite3,application/x-sqlite3,application/vnd.sqlite3" />
+      <label class="field-label" for="sqlite-query">SQL 语句</label><textarea id="sqlite-query" rows="8" spellcheck="false" placeholder="打开数据库后输入 SQL，例如 SELECT name FROM sqlite_master;"></textarea>
+      <div class="action-row"><button id="sqlite-run" class="primary-button" type="button" disabled>执行 SQL</button><button id="sqlite-export" class="secondary-button" type="button" disabled>导出数据库</button><button id="sqlite-reset" class="secondary-button" type="button">关闭 / 重置</button></div>
+      <p id="sqlite-status" role="status">请选择本地数据库文件开始。</p>
+      <div id="sqlite-results" style="margin-top:16px"></div>
+    </section>}
 
     {showGeneric && <section class={`workbench${hideControls ? ' hide-controls' : ''}`} data-operation={tool.operation} data-tool-name={tool.name}>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>{tool.name}</strong></div><span class="privacy-label">在浏览器中处理</span></div>
@@ -220,6 +408,18 @@ const CODEC_INFO: Record<string, string> = {
         }
       } catch (e) {}
       var params = new URLSearchParams(location.search);
+      // 专业图片处理：模式切换后整页重载（image-lab.js 按 data-image-slug 决定处理模式与参数区）。
+      (function () {
+        var sel = document.getElementById('lab-smart-mode');
+        if (!sel) return;
+        var root = document.getElementById('image-lab-workbench');
+        var valid = Array.prototype.map.call(sel.options, function (o) { return o.value; });
+        var v = params.get('labmode');
+        if (valid.indexOf(v) < 0) v = sel.value;
+        sel.value = v;
+        if (root) root.dataset.imageSlug = v;
+        sel.addEventListener('change', function () { var p = new URLSearchParams(location.search); p.set('labmode', sel.value); location.search = p.toString(); });
+      })();
       var fill = document.getElementById('example-fill');
       if (fill) {
         var input = document.getElementById('tool-input');
@@ -546,5 +746,12 @@ const CODEC_INFO: Record<string, string> = {
     })();
   </script>}
   {showGeneric && <script type="module" src="/scripts/tool-engine.js"></script>}
+  {op === 'image-editor' && <script type="module" src="/scripts/image-editor.js"></script>}
+  {op === 'image-lab' && <script type="module" src="/scripts/image-lab.js"></script>}
+  {['image-to-base64','base64-to-image','svg-to-png'].includes(op) && <script type="module" src="/scripts/media-tools.js"></script>}
+  {['pdf-merge','pdf-page-editor'].includes(op) && <script src="../../scripts/pdf-tools.js"></script>}
+  {op === 'pdf-to-images' && <script src="../../scripts/pdf-render.js"></script>}
+  {op === 'sqlite-browser' && <script src="../../scripts/sqlite-browser.js"></script>}
+  {['excel-to-json','excel-to-html','json-to-excel'].includes(op) && <script src="../../scripts/excel-tools.js"></script>}
   <script src="../../scripts/barcode-tools.js"></script>
 </BaseLayout>
