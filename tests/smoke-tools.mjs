@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 
 const toolText = fs.readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
 let passed=0; const failures=[];
-const FILE_OPS = ['image-editor','image-to-base64','base64-to-image','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','excel-to-json','excel-to-html','json-to-excel','sqlite-browser'];
+const FILE_OPS = ['image-editor','image-to-base64','base64-to-image','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','images-to-pdf','pdf-to-text','pdf-split','excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser'];
 const excludedOps = ['qr-generator','barcode-generator', ...FILE_OPS];
 const operations = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !excludedOps.includes(op));
 const source = fs.readFileSync(new URL('../public/scripts/tool-engine.js', import.meta.url), 'utf8');
@@ -16,6 +16,8 @@ const pdfSource = fs.readFileSync(new URL('../src/scripts/pdf-tools.js', import.
 const pdfRenderSource = fs.readFileSync(new URL('../src/scripts/pdf-render.js', import.meta.url), 'utf8');
 const sqliteSource = fs.readFileSync(new URL('../src/scripts/sqlite-browser.js', import.meta.url), 'utf8');
 const excelSource = fs.readFileSync(new URL('../src/scripts/excel-tools.js', import.meta.url), 'utf8');
+const pdfConvertSource = fs.readFileSync(new URL('../src/scripts/pdf-convert.js', import.meta.url), 'utf8');
+const docConvertSource = fs.readFileSync(new URL('../src/scripts/doc-convert.js', import.meta.url), 'utf8');
 const pageSource = fs.readFileSync(new URL('../src/pages/tools/[slug].astro', import.meta.url), 'utf8');
 const indexSource = fs.readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
 const barcodeSource = fs.readFileSync(new URL('../src/scripts/barcode-tools.js', import.meta.url), 'utf8');
@@ -130,6 +132,8 @@ const browserScripts = [
   'src/scripts/barcode-tools.js',
   'src/scripts/pdf-tools.js',
   'src/scripts/pdf-render.js',
+  'src/scripts/pdf-convert.js',
+  'src/scripts/doc-convert.js',
   'src/scripts/sqlite-browser.js',
   'src/scripts/excel-tools.js'
 ];
@@ -167,6 +171,20 @@ if (!pdfRenderSource.includes('previous.destroy().catch(()=>{})')) failures.push
 if (!mediaSource.includes('actualMime=dataMime?dataMime[1].toLowerCase():mime.value') || !mediaSource.includes('ready=false;canvas.hidden=true;')) failures.push({op:'media output state and MIME',status:'FAIL',detail:'Base64 Data URL MIME and SVG conversion state must match the actual output'});
 if (!imageEditorSource.includes("URL.revokeObjectURL(sourceUrl);sourceUrl='';") || !imageEditorSource.includes('download.disabled=true;setStatus(\'无法读取图片')) failures.push({op:'image editor URL lifecycle',status:'FAIL',detail:'Invalid or oversized source images must release object URLs and disable stale exports'});
 if (!mediaSource.includes("op === 'image-to-base64'") || !mediaSource.includes("op === 'base64-to-image'") || !mediaSource.includes("op === 'svg-to-png'") || !pageSource.includes('id="media-workbench"')) failures.push({op:'media tools UI coverage',status:'FAIL',detail:'Missing browser-side media handlers or UI'});
+// 新增的 8 个文件转换工具：目录、脚本与 UI 缺一不可
+const newFileSlugs = ['images-to-pdf','pdf-to-text','pdf-split','docx-to-text','markdown-to-html','txt-to-pdf','csv-to-excel','excel-to-csv'];
+const missingNew = newFileSlugs.filter(s => !toolText.includes(`"slug": "${s}"`));
+if (missingNew.length) failures.push({op:'new file tools catalog',status:'FAIL',detail:'新增的文件转换工具未出现在工具目录中：' + missingNew.join(', ')});
+if (!pdfConvertSource.includes("from 'pdf-lib'") || !pdfConvertSource.includes("from 'pdfjs-dist'") || !pdfConvertSource.includes("from 'jszip'") || !pdfConvertSource.includes('getDocument') || !pdfConvertSource.includes('getTextContent') || !pdfConvertSource.includes('copyPages') || !pdfConvertSource.includes('embedJpg') || !pdfConvertSource.includes('embedPng') || !pageSource.includes('id="pdf-convert-workbench"')) failures.push({op:'PDF convert UI coverage',status:'FAIL',detail:'Missing PDF convert UI or implementation'});
+if (!pageSource.includes('id="images-pdf-files"') || !pageSource.includes('id="images-pdf-list"') || !pageSource.includes('id="images-pdf-generate"') || !pageSource.includes('id="images-pdf-download"') || !pageSource.includes('id="images-pdf-status"')) failures.push({op:'images-to-PDF UI coverage',status:'FAIL',detail:'Missing images-to-PDF file input, sortable list, generate or download controls'});
+if (!pageSource.includes('id="pdf-text-file"') || !pageSource.includes('id="pdf-text-output"') || !pageSource.includes('id="pdf-text-copy"') || !pageSource.includes('id="pdf-text-download"') || !pageSource.includes('id="pdf-text-status"')) failures.push({op:'PDF-to-text UI coverage',status:'FAIL',detail:'Missing PDF-to-text file input, text output, copy or download controls'});
+if (!pageSource.includes('id="pdf-split-file"') || !pageSource.includes('id="pdf-split-ranges"') || !pageSource.includes('id="pdf-split-generate"') || !pageSource.includes('id="pdf-split-list"') || !pageSource.includes('id="pdf-split-download-all"') || !pageSource.includes('id="pdf-split-status"')) failures.push({op:'PDF split UI coverage',status:'FAIL',detail:'Missing PDF split file input, range input, result list or download-all controls'});
+if (!pdfConvertSource.includes("op === 'images-to-pdf'") || !pdfConvertSource.includes("op === 'pdf-to-text'") || !pdfConvertSource.includes("op === 'pdf-split'")) failures.push({op:'PDF convert operations',status:'FAIL',detail:'Missing one of the three pdf-convert operation branches'});
+if (!docConvertSource.includes("import mammoth from 'mammoth'") || !docConvertSource.includes('mammoth.extractRawText') || !docConvertSource.includes("import { marked } from 'marked'") || !docConvertSource.includes('marked.parse(') || !docConvertSource.includes("from 'pdf-lib'") || !docConvertSource.includes('embedPng') || !docConvertSource.includes('paginateLines') || !docConvertSource.includes('toBlob') || !pageSource.includes('id="doc-convert-workbench"')) failures.push({op:'doc convert UI coverage',status:'FAIL',detail:'Missing document convert UI or implementation'});
+if (!pageSource.includes('id="docx-file"') || !pageSource.includes('id="docx-output"') || !pageSource.includes('id="docx-download"')) failures.push({op:'docx-to-text UI coverage',status:'FAIL',detail:'Missing docx file input, text output or download controls'});
+if (!pageSource.includes('id="md-input"') || !pageSource.includes('id="md-preview"') || !pageSource.includes('id="md-output"') || !pageSource.includes('id="md-download"')) failures.push({op:'markdown-to-html UI coverage',status:'FAIL',detail:'Missing markdown input, preview, HTML output or download controls'});
+if (!pageSource.includes('id="txt-pdf-input"') || !pageSource.includes('id="txt-pdf-generate"') || !pageSource.includes('id="txt-pdf-download"')) failures.push({op:'txt-to-PDF UI coverage',status:'FAIL',detail:'Missing txt-to-PDF input, generate or download controls'});
+if (!excelSource.includes('parseCsv') || !excelSource.includes('toCsv') || !excelSource.includes('csvEscape') || !excelSource.includes("op==='csv-to-excel'") || !excelSource.includes("op==='excel-to-csv'") || !pageSource.includes('id="csv-file"') || !pageSource.includes('id="csv-delimiter"') || !pageSource.includes('id="csv-has-header"') || !pageSource.includes('id="csv-export"') || !pageSource.includes('id="excel-download"')) failures.push({op:'CSV Excel UI coverage',status:'FAIL',detail:'Missing CSV/Excel converter UI or implementation'});
 // 音频/视频播放与屏幕录制已删除：不再检查 getDisplayMedia / playbackRate / screen-recorder-workbench。
 if (!barcodeSource.includes("import bwipjs from 'bwip-js'") || !barcodeSource.includes('bwipjs.toCanvas') || !pageSource.includes('id="barcode-workbench"')) failures.push({op:'QR/barcode UI coverage',status:'FAIL',detail:'Missing barcode generator UI or implementation'});
 if (!pageSource.includes('gradient') || !barcodeSource.includes('gradient')) failures.push({op:'barcode gradient support',status:'FAIL',detail:'Missing gradient support in barcode generator page or script'});

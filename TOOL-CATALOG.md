@@ -1,6 +1,6 @@
 # 工具目录
 
-本站共 **41 个工具**，全部是单独的量身定做页面，没有智能工作台。每个工具页负责一个具体功能，全部本地处理、不上传。
+本站共 **49 个工具**，全部是单独的量身定做页面，没有智能工作台。每个工具页负责一个具体功能，全部本地处理、不上传。
 
 - 已删除单个 UUID 生成，只保留批量 UUID（[/tools/uuid-bulk/](/tools/uuid-bulk/)）。
 - 原智能码生成（smart-qr）已拆分为二维码与条码两个独立页面：[/tools/qr-generator/](/tools/qr-generator/)、[/tools/barcode-generator/](/tools/barcode-generator/)，码生成支持渐变。
@@ -43,16 +43,34 @@
 | SVG 转 PNG | `/tools/svg-to-png/` | SVG 源码渲染为 PNG 图片，可指定宽高 |
 | 专业图片处理 | `/tools/image-lab/` | 批量处理、尺寸裁切、滤镜与水印，14 种处理模式 |
 
-## 文件工具（6 页）
+## PDF 工具（6 页）
 
 | 页面 | 路径 | 用途 |
 |---|---|---|
 | 合并 PDF | `/tools/pdf-merge/` | 合并 2–20 个 PDF 文件，按选择顺序输出 |
 | 页面整理 | `/tools/pdf-page-editor/` | 重排、删除、旋转 PDF 页面，按页码顺序输出 |
 | PDF 转图片 | `/tools/pdf-to-images/` | PDF 页面渲染为 PNG 并打包下载 |
+| 图片转 PDF | `/tools/images-to-pdf/` | 多张图片合并生成一个 PDF 并下载 |
+| PDF 提取文字 | `/tools/pdf-to-text/` | 提取 PDF 全部页面的文字，可复制 |
+| PDF 拆分 | `/tools/pdf-split/` | 按页把一个 PDF 拆成多个 PDF 并打包下载 |
+
+## 文档转换（3 页）
+
+| 页面 | 路径 | 用途 |
+|---|---|---|
+| Word 转文本 | `/tools/docx-to-text/` | DOCX 文档提取为纯文本，可复制 |
+| Markdown 转 HTML | `/tools/markdown-to-html/` | Markdown 渲染为 HTML，可复制代码 |
+| TXT 转 PDF | `/tools/txt-to-pdf/` | 纯文本生成 PDF 并下载 |
+
+## 表格工具（5 页）
+
+| 页面 | 路径 | 用途 |
+|---|---|---|
 | Excel 转 JSON | `/tools/excel-to-json/` | XLSX 工作表转换成 JSON 数据 |
 | Excel 转 HTML 表格 | `/tools/excel-to-html/` | XLSX 工作表转换成 HTML 表格 |
 | JSON 转 Excel | `/tools/json-to-excel/` | JSON 对象数组生成 XLSX 工作簿并下载 |
+| CSV 转 Excel | `/tools/csv-to-excel/` | CSV 表格生成 XLSX 工作簿并下载 |
+| Excel 转 CSV | `/tools/excel-to-csv/` | XLSX 工作表转换成 CSV 文本并下载 |
 
 ## 数据库工具（1 页）
 

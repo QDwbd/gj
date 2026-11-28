@@ -44,7 +44,32 @@ if(root){
     return {headers,rows};
   };
   const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  if(op==='excel-to-json'||op==='excel-to-html'){
+  // 小型 CSV 解析器：双引号包裹字段、"" 转义、引号内换行与分隔符、\r\n 换行、空行跳过。
+  const parseCsv=(text,delimiter)=>{
+    const rows=[];let row=[],field='',inQuotes=false;
+    const pushField=()=>{row.push(field);field='';};
+    const pushRow=()=>{pushField();if(row.some(cell=>cell.trim()!==''))rows.push(row);row=[];};
+    for(let i=0;i<text.length;i++){
+      const ch=text[i];
+      if(inQuotes){
+        if(ch==='"'){if(text[i+1]==='"'){field+='"';i++;}else inQuotes=false;}
+        else field+=ch;
+      }else if(ch==='"'&&field===''){inQuotes=true;}
+      else if(ch===delimiter){pushField();}
+      else if(ch==='\r'){if(text[i+1]==='\n')i++;pushRow();}
+      else if(ch==='\n'){pushRow();}
+      else field+=ch;
+    }
+    if(field!==''||row.length)pushRow();
+    return rows;
+  };
+  // CSV 序列化：字段含分隔符、双引号或换行时用双引号包裹，双引号翻倍。
+  const csvEscape=value=>{
+    const s=value===null||value===undefined?'':String(value);
+    return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  };
+  const toCsv=(headers,rows)=>[headers,...rows.map(row=>headers.map(h=>row[h]))].map(line=>line.map(csvEscape).join(',')).join('\r\n');
+  if(op==='excel-to-json'||op==='excel-to-html'||op==='excel-to-csv'){
     fileInput.addEventListener('change',async()=>{
       workbook=null;sheetSelect.replaceChildren();result.value='';
       const file=fileInput.files&&fileInput.files[0];if(!file)return;
@@ -64,6 +89,7 @@ if(root){
       try{
         const {headers,rows}=getRows(ws);
         if(op==='excel-to-json')result.value=JSON.stringify(rows,null,2);
+        else if(op==='excel-to-csv')result.value=toCsv(headers,rows);
         else result.value='<table>\n<thead><tr>'+headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join('')+'</tr></thead>\n<tbody>\n'+rows.map(row=>'<tr>'+headers.map(h=>'<td>'+escapeHtml(row[h] instanceof Object?JSON.stringify(row[h]):row[h])+'</td>').join('')+'</tr>').join('\n')+'\n</tbody>\n</table>';
         setStatus('转换完成：'+rows.length+' 行、'+headers.length+' 列。');
       }catch(e){result.value='';setStatus('转换失败：'+(e?.message||String(e)));}
@@ -71,6 +97,16 @@ if(root){
     document.querySelector('#excel-copy').addEventListener('click',async()=>{
       try{await navigator.clipboard.writeText(result.value);setStatus('已复制结果');}
       catch{result.select();setStatus('请手动复制结果');}
+    });
+  }
+  if(op==='excel-to-csv'){
+    document.querySelector('#excel-download').addEventListener('click',()=>{
+      if(!result.value){setStatus('没有可下载的 CSV 结果，请先转换');return;}
+      const blob=new Blob(['\uFEFF'+result.value],{type:'text/csv;charset=utf-8'});
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      const src=fileInput.files&&fileInput.files[0]?fileInput.files[0].name:'export.xlsx';
+      a.href=url;a.download=src.replace(/\.xlsx$/i,'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+      setStatus('已下载 CSV 文件');
     });
   }
   if(op==='json-to-excel'){
@@ -93,6 +129,52 @@ if(root){
         const url=URL.createObjectURL(blob),a=document.createElement('a');
         a.href=url;a.download=(document.querySelector('#excel-filename').value.trim()||'export').replace(/\.xlsx$/i,'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
         setStatus('导出成功：'+data.length+' 行、'+keys.length+' 列。');
+      }catch(e){setStatus('导出失败：'+(e?.message||String(e)));}
+    });
+  }
+  if(op==='csv-to-excel'){
+    const csvFile=document.querySelector('#csv-file');
+    const delimiterSelect=document.querySelector('#csv-delimiter');
+    const hasHeaderBox=document.querySelector('#csv-has-header');
+    const delimiters={',':',',';':';','tab':'\t','|':'|'};
+    csvFile.addEventListener('change',()=>{
+      setStatus(csvFile.files&&csvFile.files[0]?'已选择 CSV 文件，请点击“生成并下载 XLSX”。':'请选择 CSV 文件开始。');
+    });
+    document.querySelector('#csv-export').addEventListener('click',async()=>{
+      const file=csvFile.files&&csvFile.files[0];
+      if(!file){setStatus('请先选择 CSV 文件');return;}
+      if(!/\.csv$/i.test(file.name)){setStatus('目前只支持 .csv 格式文件');return;}
+      if(file.size>20*1024*1024){setStatus('文件不能超过 20 MB');return;}
+      try{
+        const text=(await file.text()).replace(/^\uFEFF/,'');
+        const delimiter=delimiters[delimiterSelect.value]||',';
+        const parsed=parseCsv(text,delimiter);
+        if(!parsed.length)throw Error('CSV 文件为空或没有有效数据行');
+        let colCount=0;
+        for(const r of parsed)if(r.length>colCount)colCount=r.length;
+        const hasHeader=hasHeaderBox.checked;
+        const headerRow=hasHeader?parsed[0]:null;
+        const dataRows=hasHeader?parsed.slice(1):parsed;
+        if(!dataRows.length)throw Error('CSV 只有表头，没有数据行');
+        if(dataRows.length>100000)throw Error('最多导出 100000 行');
+        const keys=Array.from({length:colCount},(_,i)=>hasHeader?(String(headerRow[i]??'').trim()||'column_'+(i+1)):'column_'+(i+1));
+        const used=new Set();
+        keys.forEach((key,i)=>{let name=key,suffix=2;while(used.has(name))name=key+'_'+suffix++;used.add(name);keys[i]=name;});
+        const widthOf=i=>{
+          let max=hasHeader?String(headerRow[i]??'').length:0;
+          for(const r of parsed){const len=String(r[i]??'').length;if(len>max)max=len;}
+          return Math.min(40,Math.max(12,max+2));
+        };
+        const book=new ExcelJS.Workbook();
+        const ws=book.addWorksheet('Sheet1');
+        ws.columns=keys.map((key,i)=>hasHeader?{header:key,key,width:widthOf(i)}:{key,width:widthOf(i)});
+        ws.addRows(dataRows.map(r=>{const obj={};keys.forEach((key,i)=>{obj[key]=r[i]??'';});return obj;}));
+        if(hasHeader){ws.getRow(1).font={bold:true};ws.views=[{state:'frozen',ySplit:1}];}
+        const bytes=await book.xlsx.writeBuffer();
+        const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+        const url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download=file.name.replace(/\.csv$/i,'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+        setStatus('导出成功：'+dataRows.length+' 行、'+colCount+' 列。');
       }catch(e){setStatus('导出失败：'+(e?.message||String(e)));}
     });
   }

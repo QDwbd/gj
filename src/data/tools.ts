@@ -239,44 +239,100 @@ export const tools: Tool[] = [  {
   {
     "slug": "pdf-merge",
     "name": "合并 PDF",
-    "category": "文件工具",
+    "category": "PDF 工具",
     "description": "合并 2–20 个 PDF 文件，按选择顺序输出一个 PDF",
     "operation": "pdf-merge"
   },
   {
     "slug": "pdf-page-editor",
     "name": "页面整理",
-    "category": "文件工具",
+    "category": "PDF 工具",
     "description": "重排、删除、旋转 PDF 页面，按页码顺序输出",
     "operation": "pdf-page-editor"
   },
   {
     "slug": "pdf-to-images",
     "name": "PDF 转图片",
-    "category": "文件工具",
+    "category": "PDF 工具",
     "description": "把 PDF 页面渲染为 PNG 图片并打包下载",
     "operation": "pdf-to-images"
   },
   {
+    "slug": "images-to-pdf",
+    "name": "图片转 PDF",
+    "category": "PDF 工具",
+    "description": "多张图片合成一个 PDF，每页一图，支持排序",
+    "operation": "images-to-pdf"
+  },
+  {
+    "slug": "pdf-to-text",
+    "name": "PDF 提取文字",
+    "category": "PDF 工具",
+    "description": "按页提取 PDF 中的文字，可复制或下载 .txt",
+    "operation": "pdf-to-text"
+  },
+  {
+    "slug": "pdf-split",
+    "name": "PDF 拆分",
+    "category": "PDF 工具",
+    "description": "按页码范围把 PDF 拆成多个文件，可打包下载",
+    "operation": "pdf-split"
+  },
+  {
+    "slug": "docx-to-text",
+    "name": "Word 转文本",
+    "category": "文档转换",
+    "description": "上传 .docx 文件，提取纯文本，可复制或下载 .txt",
+    "operation": "docx-to-text"
+  },
+  {
+    "slug": "markdown-to-html",
+    "name": "Markdown 转 HTML",
+    "category": "文档转换",
+    "description": "把 Markdown 转成 HTML，左右对照预览，可复制或下载",
+    "operation": "markdown-to-html"
+  },
+  {
+    "slug": "txt-to-pdf",
+    "name": "TXT 转 PDF",
+    "category": "文档转换",
+    "description": "把纯文本生成 A4 PDF 下载，中文正常显示",
+    "operation": "txt-to-pdf"
+  },
+  {
     "slug": "excel-to-json",
     "name": "Excel 转 JSON",
-    "category": "文件工具",
+    "category": "表格工具",
     "description": "把 XLSX 工作表转换成 JSON 数据",
     "operation": "excel-to-json"
   },
   {
     "slug": "excel-to-html",
     "name": "Excel 转 HTML 表格",
-    "category": "文件工具",
+    "category": "表格工具",
     "description": "把 XLSX 工作表转换成 HTML 表格",
     "operation": "excel-to-html"
   },
   {
     "slug": "json-to-excel",
     "name": "JSON 转 Excel",
-    "category": "文件工具",
+    "category": "表格工具",
     "description": "把 JSON 对象数组生成 XLSX 工作簿并下载",
     "operation": "json-to-excel"
+  },
+  {
+    "slug": "csv-to-excel",
+    "name": "CSV 转 Excel",
+    "category": "表格工具",
+    "description": "把 CSV 文件转换成 XLSX 工作簿并下载，支持分隔符选择与表头识别",
+    "operation": "csv-to-excel"
+  },
+  {
+    "slug": "excel-to-csv",
+    "name": "Excel 转 CSV",
+    "category": "表格工具",
+    "description": "把 XLSX 工作表转换成 CSV 文本，可复制或下载",
+    "operation": "excel-to-csv"
   },
   {
     "slug": "sqlite-browser",

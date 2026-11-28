@@ -9,6 +9,17 @@ import { tools } from '../../data/tools';
   <ul>
     {tools.map(t => <li><strong>{t.name}</strong>（{t.category}）：{t.description}</li>)}
   </ul>
+  <h2>工具分类</h2>
+  <p>49 个工具分属 7 个分类：开发者工具 19 个、安全与生成器 8 个、图片工具 7 个、PDF 工具 6 个、文档转换 3 个、表格工具 5 个、数据库工具 1 个。</p>
+  <ul>
+    <li><strong>开发者工具（19 个）</strong>：URL、Base64、十六进制、二进制、Unicode、HTML 编解码与 JWT 解码。</li>
+    <li><strong>安全与生成器（8 个）</strong>：随机密码、批量 UUID、密钥对生成、密码强度、SHA-256 / SHA-1 / SHA-512 哈希与 HMAC-SHA256。</li>
+    <li><strong>图片工具（7 个）</strong>：二维码生成、条码生成、图片编辑、图片转 Base64、Base64 转图片、SVG 转 PNG、专业图片处理。</li>
+    <li><strong>PDF 工具（6 个）</strong>：合并 PDF、页面整理、PDF 转图片，以及新增的图片转 PDF、PDF 提取文字、PDF 拆分。</li>
+    <li><strong>文档转换（3 个）</strong>：新增的 Word 转文本、Markdown 转 HTML、TXT 转 PDF。</li>
+    <li><strong>表格工具（5 个）</strong>：Excel 转 JSON、Excel 转 HTML 表格、JSON 转 Excel，以及新增的 CSV 转 Excel、Excel 转 CSV。</li>
+    <li><strong>数据库工具（1 个）</strong>：SQLite 数据库。</li>
+  </ul>
   <h2>打开即用</h2>
   <p>首页打开就是全部工具：搜索框输入关键词直达目标工具；也可以用 ?q= 参数把内容带进工具页，打开后直接处理。</p>
   <h2>隐私与安全</h2>

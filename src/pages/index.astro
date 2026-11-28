@@ -17,17 +17,25 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
   'pdf-merge': { icon: '⧉', chips: ['合并 PDF', '2–20 个文件'] },
   'pdf-page-editor': { icon: '⧉', chips: ['重排页面', '删除旋转'] },
   'pdf-to-images': { icon: '▦', chips: ['PDF 转 PNG', '打包 ZIP'] },
+  'images-to-pdf': { icon: '⧉', chips: ['图片转 PDF', '多图合并', '导出 PDF'] },
+  'pdf-to-text': { icon: '▦', chips: ['PDF 提取文字', '复制文本', '本地解析'] },
+  'pdf-split': { icon: '⧉', chips: ['PDF 拆分', '按页拆分', '打包下载'] },
   'excel-to-json': { icon: '▤', chips: ['XLSX', 'JSON'] },
   'excel-to-html': { icon: '▤', chips: ['XLSX', 'HTML 表格'] },
   'json-to-excel': { icon: '▤', chips: ['JSON', 'XLSX 下载'] },
+  'csv-to-excel': { icon: '▤', chips: ['CSV 转 XLSX', '表格转换', '下载'] },
+  'excel-to-csv': { icon: '▤', chips: ['XLSX 转 CSV', '表格转换', '下载'] },
+  'docx-to-text': { icon: '▤', chips: ['Word 转文本', 'DOCX', '提取文字'] },
+  'markdown-to-html': { icon: '⇄', chips: ['Markdown', 'HTML', '复制代码'] },
+  'txt-to-pdf': { icon: '⧉', chips: ['TXT 转 PDF', '纯文本', '导出 PDF'] },
   'sqlite-browser': { icon: '◇', chips: ['SQL 查询', '表浏览', '导出数据库'] },
 };
 ---
-<BaseLayout title="工具箱 — 在线工具" description="量身定做的单功能工具：打开即用，搜索直达，编解码、图片、安全、PDF、文件、数据库，全部本地处理。">
+<BaseLayout title="工具箱 — 在线工具" description="量身定做的单功能工具：打开即用，搜索直达，编解码、图片、安全、PDF、文档、表格、数据库，全部本地处理。">
   <section class="hero">
     <div class="hero-badge"><span class="pulse"></span> SMART UTILITY HUB · {tools.length} 个工具 · 全部本地处理</div>
     <h1>打开即用，工具直达。</h1>
-    <p>编解码、图片、安全、PDF、文件、数据库——搜索直达，全部在浏览器本地处理，不上传。</p>
+    <p>编解码、图片、安全、PDF、文档、表格、数据库——搜索直达，全部在浏览器本地处理，不上传。</p>
 
     <label class="search-wrap"><span>⌕</span><input id="tool-search" type="search" placeholder="搜索工具，例如 Base64、密钥对、二维码…" autocomplete="off" /><kbd>⌕ 搜索</kbd></label>
     <div class="hero-stats"><span><b>{tools.length}</b> 个工具</span><span><b>100%</b> 本地处理</span><span><b>0</b> 次安装</span></div>

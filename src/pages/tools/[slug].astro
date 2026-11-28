@@ -7,7 +7,7 @@ export function getStaticPaths() {
 const { tool } = Astro.props;
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
 // 文件类工具（原工作台内功能独立成页）：不走通用输入/输出引擎，各自用专属脚本。
-const FILE_OPS = ['image-editor','image-to-base64','base64-to-image','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','excel-to-json','excel-to-html','json-to-excel','sqlite-browser'];
+const FILE_OPS = ['image-editor','image-to-base64','base64-to-image','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','images-to-pdf','pdf-to-text','pdf-split','excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser'];
 const isFileTool = FILE_OPS.includes(tool.operation);
 const showGeneric = !isBarcode && !isFileTool;
 const op = tool.operation;
@@ -30,6 +30,14 @@ const HINTS: Record<string, string> = {
   'pdf-merge': '选 2–20 个 PDF，按顺序合并成一个。',
   'pdf-page-editor': '选一个 PDF，填页码顺序重排、删除、旋转页面。',
   'pdf-to-images': '选一个 PDF，指定页码与缩放，渲染 PNG 打包下载。',
+  'images-to-pdf': '选 1–50 张图片，按顺序合成一个 A4 PDF，每页一图。',
+  'pdf-to-text': '选一个 PDF，按页提取文字，可复制或下载 .txt。',
+  'pdf-split': '选一个 PDF，填页码范围拆成多个 PDF，可逐个下载或打包 ZIP。',
+  'docx-to-text': '选一个 .docx 文件，提取纯文本，可复制或下载 .txt。',
+  'markdown-to-html': '粘贴或上传 Markdown，左侧源码、右侧渲染预览，可复制 HTML 或下载 .html。',
+  'txt-to-pdf': '粘贴或上传纯文本，生成 A4 PDF 下载，中文正常显示，单次最多 200 页。',
+  'csv-to-excel': '选 CSV 文件，选分隔符与表头，生成 XLSX 下载。',
+  'excel-to-csv': '选 XLSX 文件，选工作表后转 CSV，可复制或下载。',
   'excel-to-json': '选 XLSX 文件，选工作表后转 JSON。',
   'excel-to-html': '选 XLSX 文件，选工作表后转 HTML 表格。',
   'json-to-excel': '粘贴 JSON 对象数组，生成 XLSX 下载。',
@@ -238,13 +246,13 @@ const CODEC_INFO: Record<string, string> = {
       <div id="pdf-image-preview" style="margin-top:16px"></div>
     </section>}
 
-    {['excel-to-json','excel-to-html','json-to-excel'].includes(op) && <section id="excel-workbench" class="workbench excel-workbench" data-excel-operation={op} style="display:block">
-      <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>{op === 'excel-to-json' ? 'Excel 转 JSON' : op === 'excel-to-html' ? 'Excel 转 HTML 表格' : 'JSON 转 Excel'}</strong><small>Excel 与 JSON、HTML 表格互转，本地浏览器处理</small></div></div>
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>{op === 'excel-to-json' ? 'Excel 转 JSON' : op === 'excel-to-html' ? 'Excel 转 HTML 表格' : 'JSON 转 Excel'}</strong></div><span class="privacy-label">本地浏览器处理</span></div>
-      {(op === 'excel-to-json' || op === 'excel-to-html') && <div>
+    {['excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv'].includes(op) && <section id="excel-workbench" class="workbench excel-workbench" data-excel-operation={op} style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>{op === 'excel-to-json' ? 'Excel 转 JSON' : op === 'excel-to-html' ? 'Excel 转 HTML 表格' : op === 'json-to-excel' ? 'JSON 转 Excel' : op === 'csv-to-excel' ? 'CSV 转 Excel' : 'Excel 转 CSV'}</strong><small>Excel 与 JSON、HTML 表格、CSV 互转，本地浏览器处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>{op === 'excel-to-json' ? 'Excel 转 JSON' : op === 'excel-to-html' ? 'Excel 转 HTML 表格' : op === 'json-to-excel' ? 'JSON 转 Excel' : op === 'csv-to-excel' ? 'CSV 转 Excel' : 'Excel 转 CSV'}</strong></div><span class="privacy-label">本地浏览器处理</span></div>
+      {(op === 'excel-to-json' || op === 'excel-to-html' || op === 'excel-to-csv') && <div>
         <label class="field-label" for="excel-file">选择 XLSX 文件（最大 50 MB；不支持旧版 XLS）</label><input id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
         <label class="field-label" for="excel-sheet">工作表</label><select id="excel-sheet"></select>
-        <div class="action-row"><button id="excel-convert" class="primary-button" type="button">转换</button><button id="excel-copy" class="secondary-button" type="button">复制结果</button></div>
+        <div class="action-row"><button id="excel-convert" class="primary-button" type="button">转换</button><button id="excel-copy" class="secondary-button" type="button">复制结果</button>{op === 'excel-to-csv' && <button id="excel-download" class="secondary-button" type="button">下载 CSV</button>}</div>
         <label class="field-label" for="excel-result">转换结果</label><textarea id="excel-result" rows="12" readonly spellcheck="false" placeholder="转换结果会显示在这里…"></textarea>
         <p id="excel-status" role="status">请选择 XLSX 文件开始。</p>
       </div>}
@@ -253,6 +261,12 @@ const CODEC_INFO: Record<string, string> = {
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0"><label>工作表名称 <input id="excel-sheet-name" type="text" maxlength="31" value="Sheet1" /></label><label>文件名 <input id="excel-filename" type="text" value="export.xlsx" /></label></div>
         <div class="action-row"><button id="excel-export" class="primary-button" type="button">生成并下载 XLSX</button></div>
         <p id="excel-status" role="status">输入 JSON 对象数组即可生成工作簿。</p>
+      </div>}
+      {op === 'csv-to-excel' && <div>
+        <label class="field-label" for="csv-file">选择 CSV 文件（最大 20 MB）</label><input id="csv-file" type="file" accept=".csv,text/csv" />
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0"><label>分隔符 <select id="csv-delimiter"><option value=",">逗号 ,</option><option value=";">分号 ;</option><option value="tab">制表符（Tab）</option><option value="|">竖线 |</option></select></label><label><input id="csv-has-header" type="checkbox" checked /> 第一行是表头</label></div>
+        <div class="action-row"><button id="csv-export" class="primary-button" type="button">生成并下载 XLSX</button></div>
+        <p id="excel-status" role="status">请选择 CSV 文件开始。</p>
       </div>}
     </section>}
 
@@ -264,6 +278,74 @@ const CODEC_INFO: Record<string, string> = {
       <div class="action-row"><button id="sqlite-run" class="primary-button" type="button" disabled>执行 SQL</button><button id="sqlite-export" class="secondary-button" type="button" disabled>导出数据库</button><button id="sqlite-reset" class="secondary-button" type="button">关闭 / 重置</button></div>
       <p id="sqlite-status" role="status">请选择本地数据库文件开始。</p>
       <div id="sqlite-results" style="margin-top:16px"></div>
+    </section>}
+
+    {op === 'images-to-pdf' && <section id="pdf-convert-workbench" class="workbench pdf-convert-workbench" data-pdf-operation="images-to-pdf" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>图片转 PDF</strong><small>多张图片合成一个 PDF，每页一图，浏览器本地处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>图片转 PDF</strong></div><span class="privacy-label">文件在浏览器本地处理</span></div>
+      <label class="field-label" for="images-pdf-files">选择图片（JPG / PNG / WebP / GIF / AVIF，1–50 张，总计最大 100 MB）</label><input id="images-pdf-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple />
+      <div id="images-pdf-list" style="margin-top:16px">尚未选择图片</div>
+      <p class="muted">每页为 A4 纵向，图片按比例居中适配；用上移 / 下移调整页面顺序。</p>
+      <div class="action-row" style="margin-top:16px"><button id="images-pdf-generate" class="primary-button" type="button">生成 PDF</button><button id="images-pdf-download" class="secondary-button" type="button" disabled>下载 PDF</button></div>
+      <p id="images-pdf-status" role="status">请选择图片开始转换；图片不会主动上传。</p>
+    </section>}
+
+    {op === 'pdf-to-text' && <section id="pdf-convert-workbench" class="workbench pdf-convert-workbench" data-pdf-operation="pdf-to-text" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">≣</span><div><strong>PDF 提取文字</strong><small>按页提取 PDF 中的文字，可复制或下载，浏览器本地处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>PDF 提取文字</strong></div><span class="privacy-label">文件在浏览器本地处理</span></div>
+      <label class="field-label" for="pdf-text-file">选择 PDF 文件（最大 80 MB）</label><input id="pdf-text-file" type="file" accept="application/pdf,.pdf" />
+      <label class="field-label" for="pdf-text-output">提取的文字</label><textarea id="pdf-text-output" rows="12" readonly spellcheck="false" placeholder="提取的文字会显示在这里…"></textarea>
+      <div class="action-row"><button id="pdf-text-copy" class="secondary-button" type="button">复制文字</button><button id="pdf-text-download" class="primary-button" type="button" disabled>下载 .txt</button></div>
+      <p id="pdf-text-status" role="status">请选择 PDF 文件开始提取；文件不会主动上传。</p>
+    </section>}
+
+    {op === 'pdf-split' && <section id="pdf-convert-workbench" class="workbench pdf-convert-workbench" data-pdf-operation="pdf-split" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">✂</span><div><strong>PDF 拆分</strong><small>按页码范围把一个 PDF 拆成多个 PDF，浏览器本地处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>PDF 拆分</strong></div><span class="privacy-label">文件在浏览器本地处理</span></div>
+      <label class="field-label" for="pdf-split-file">选择 PDF 文件（最大 80 MB）</label><input id="pdf-split-file" type="file" accept="application/pdf,.pdf" />
+      <label class="field-label" for="pdf-split-ranges">页码范围</label><input id="pdf-split-ranges" type="text" placeholder="例如 1-3,5,7-9" />
+      <p class="muted">用逗号分隔单页或范围；一次最多拆分 50 个范围，总页数不超过 1000 页。</p>
+      <div class="action-row"><button id="pdf-split-generate" class="primary-button" type="button">拆分 PDF</button><button id="pdf-split-download-all" class="secondary-button" type="button" disabled>下载全部（ZIP）</button></div>
+      <div id="pdf-split-list" style="margin-top:16px"></div>
+      <p id="pdf-split-status" role="status">请选择 PDF 文件开始拆分；文件不会主动上传。</p>
+    </section>}
+
+    {op === 'docx-to-text' && <section id="doc-convert-workbench" class="workbench doc-convert-workbench" data-doc-operation="docx-to-text" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">≣</span><div><strong>Word 转文本</strong><small>上传 .docx，提取纯文本，浏览器本地处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>Word 转文本</strong></div><span class="privacy-label">文件在浏览器本地处理</span></div>
+      <label class="field-label" for="docx-file">选择 Word 文件（.docx，最大 20 MB）</label><input id="docx-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+      <label class="field-label" for="docx-output">提取的纯文本</label><textarea id="docx-output" rows="12" readonly spellcheck="false" placeholder="提取的文本会显示在这里…"></textarea>
+      <div class="action-row"><button id="docx-copy" class="secondary-button" type="button">复制文本</button><button id="docx-download" class="primary-button" type="button" disabled>下载 .txt</button></div>
+      <p id="docx-status" role="status">请选择 .docx 文件开始。文件内容不会主动上传到服务器。</p>
+    </section>}
+
+    {op === 'markdown-to-html' && <section id="doc-convert-workbench" class="workbench doc-convert-workbench" data-doc-operation="markdown-to-html" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">≣</span><div><strong>Markdown 转 HTML</strong><small>粘贴或上传 Markdown，左右对照预览，浏览器本地转换</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>Markdown 转 HTML</strong></div><span class="privacy-label">本地浏览器处理</span></div>
+      <div class="bp-layout">
+        <div class="bp-panel">
+          <div class="bp-panel-head"><strong>输入</strong><span>Markdown 源码</span></div>
+          <label class="field-label" for="md-input">Markdown 源码</label><textarea id="md-input" rows="10" spellcheck="false" placeholder="# 标题&#10;&#10;在这里粘贴 Markdown…"></textarea>
+          <label class="field-label" for="md-file">或上传文件（.md / .markdown / .txt，最大 20 MB）</label><input id="md-file" type="file" accept=".md,.markdown,.txt" />
+          <div class="action-row"><button id="md-convert" class="primary-button" type="button">转换</button></div>
+        </div>
+        <div class="bp-panel bp-result">
+          <div class="bp-panel-head"><strong>渲染预览</strong><span>右侧为 HTML 输出</span></div>
+          <div id="md-preview" style="min-height:120px;overflow:auto"></div>
+          <label class="field-label" for="md-output">HTML 输出</label><textarea id="md-output" rows="10" readonly spellcheck="false" placeholder="转换后的 HTML 会显示在这里…"></textarea>
+          <div class="action-row"><button id="md-copy" class="secondary-button" type="button">复制 HTML</button><button id="md-download" class="secondary-button" type="button" disabled>下载 .html</button></div>
+        </div>
+      </div>
+      <p id="md-status" role="status">输入或上传 Markdown 后点击“转换”。内容不会主动上传到服务器。</p>
+    </section>}
+
+    {op === 'txt-to-pdf' && <section id="doc-convert-workbench" class="workbench doc-convert-workbench" data-doc-operation="txt-to-pdf" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">≣</span><div><strong>TXT 转 PDF</strong><small>粘贴或上传纯文本，生成 A4 PDF，中文正常显示，浏览器本地处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>TXT 转 PDF</strong></div><span class="privacy-label">本地浏览器处理</span></div>
+      <label class="field-label" for="txt-pdf-input">文本内容</label><textarea id="txt-pdf-input" rows="10" spellcheck="false" placeholder="在这里粘贴文本…"></textarea>
+      <label class="field-label" for="txt-pdf-file">或上传文件（.txt，最大 20 MB）</label><input id="txt-pdf-file" type="file" accept=".txt,text/plain" />
+      <div class="action-row"><button id="txt-pdf-generate" class="primary-button" type="button">生成 PDF</button><button id="txt-pdf-download" class="secondary-button" type="button" disabled>下载 PDF</button></div>
+      <p id="txt-pdf-status" role="status">输入或上传文本后点击“生成 PDF”。单次最多生成 200 页。</p>
     </section>}
 
     {showGeneric && <section class={`workbench${hideControls ? ' hide-controls' : ''}`} data-operation={tool.operation} data-tool-name={tool.name}>
@@ -751,6 +833,8 @@ const CODEC_INFO: Record<string, string> = {
   {['image-to-base64','base64-to-image','svg-to-png'].includes(op) && <script type="module" src="/scripts/media-tools.js"></script>}
   {['pdf-merge','pdf-page-editor'].includes(op) && <script src="../../scripts/pdf-tools.js"></script>}
   {op === 'pdf-to-images' && <script src="../../scripts/pdf-render.js"></script>}
+  {['images-to-pdf','pdf-to-text','pdf-split'].includes(op) && <script src="../../scripts/pdf-convert.js"></script>}
+  {['docx-to-text','markdown-to-html','txt-to-pdf'].includes(op) && <script src="../../scripts/doc-convert.js"></script>}
   {op === 'sqlite-browser' && <script src="../../scripts/sqlite-browser.js"></script>}
   {['excel-to-json','excel-to-html','json-to-excel'].includes(op) && <script src="../../scripts/excel-tools.js"></script>}
   <script src="../../scripts/barcode-tools.js"></script>
