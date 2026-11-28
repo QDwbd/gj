@@ -6,7 +6,7 @@ if (root) {
   if (op === 'smart-codec') op = codecOperation?.value || 'auto';
   if (op === 'smart-security') op = securityOperation?.value || 'password-gen';
   const codecOps = ['auto','url-encode','url-decode','base64-encode','base64-decode','base64url-encode','base64url-decode','hex-encode','hex-decode','binary-encode','binary-decode','unicode-inspect','unicode-escape','unicode-unescape','jwt-decode','url-parse','querystring-parse','querystring-build','html-encode','html-decode'];
-  const securityOps = ['password-gen','uuid-bulk','password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256'];
+  const securityOps = ['password-gen','uuid-bulk','keypair-gen','password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256'];
   // 智能识别：按内容特征给出建议 op（通用规则，不只服务于当前工作台）。
   const detectSmart = (raw) => {
     const s = String(raw || '').trim();
@@ -49,12 +49,12 @@ if (root) {
   const renderSecurityControls = () => {
     if (!securityOperation) return;
     op = securityOperation.value;
-    controls.innerHTML = '';
+    if (controls) controls.innerHTML = '';
     if (op === 'uuid-bulk') addInput('uuid-count','生成数量','10','number');
     if (op === 'hmac-sha256') addInput('secret-key','HMAC 密钥');
     const label = securityOperation.options[securityOperation.selectedIndex]?.textContent || '安全生成';
     root.querySelector('.workbench-head strong').textContent = label + '工作台';
-    input.placeholder = op === 'password-strength' ? '粘贴要检查的密码…' : op === 'uuid-bulk' ? '点击运行即可批量生成 UUID…' : op.startsWith('hash') || op === 'hmac-sha256' ? '输入要计算摘要的文本…' : '点击运行即可生成…';
+    if (input) input.placeholder = op === 'password-strength' ? '粘贴要检查的密码…' : op === 'uuid-bulk' ? '点击运行即可批量生成 UUID…' : op.startsWith('hash') || op === 'hmac-sha256' ? '输入要计算摘要的文本…' : '点击运行即可生成…';
   };
   if (securityOperation) { securityOperation.addEventListener('change',renderSecurityControls); renderSecurityControls(); }
 ;
@@ -65,6 +65,7 @@ if (root) {
   const toHex = s => [...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join(' ');
   const fromHex = s => new TextDecoder().decode(new Uint8Array(s.trim().split(/[\s,:-]+/).filter(Boolean).map(x=>parseInt(x,16))));
   const sha = async (s, alg) => [...new Uint8Array(await crypto.subtle.digest(alg,new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const arrayBufferToPem = (buf, label) => { const bytes = new Uint8Array(buf); let binary = ''; for (const b of bytes) binary += String.fromCharCode(b); const b64 = btoa(binary); const lines = []; for (let i = 0; i < b64.length; i += 64) lines.push(b64.slice(i, i + 64)); return `-----BEGIN ${label}-----\n${lines.join('\n')}\n-----END ${label}-----`; };
   const htmlEscape = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const htmlUnescape = s => { const d=document.createElement('textarea'); d.innerHTML=s; return d.value; };
 ;
@@ -147,6 +148,20 @@ if (root) {
         const makeUuid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
         return Array.from({length: count}, makeUuid).join('\n');
       }
+      case 'keypair-gen': {
+        const norm = (s || '').trim().toUpperCase().replace(/[-\s]/g, '') || 'ED25519';
+        let alg, usages;
+        if (norm === 'ED25519') { alg = { name: 'Ed25519' }; usages = ['sign', 'verify']; }
+        else if (norm === 'X25519') { alg = { name: 'X25519' }; usages = ['deriveKey', 'deriveBits']; }
+        else if (/^RSA(2048|3072|4096)?$/.test(norm)) { alg = { name: 'RSASSA-PKCS1-v1_5', modulusLength: Number(norm.slice(3)) || 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }; usages = ['sign', 'verify']; }
+        else if (/^ECDSA(P256|P384|P521)?$/.test(norm)) { alg = { name: 'ECDSA', namedCurve: norm.slice(5) ? 'P-' + norm.slice(6) : 'P-256' }; usages = ['sign', 'verify']; }
+        else if (/^ECDH(P256|P384|P521)?$/.test(norm)) { alg = { name: 'ECDH', namedCurve: norm.slice(4) ? 'P-' + norm.slice(5) : 'P-256' }; usages = ['deriveKey', 'deriveBits']; }
+        else throw Error('密钥类型无效，请用 Ed25519、X25519、RSA-2048、ECDSA-P-256、ECDH-P-256 等');
+        const pair = await crypto.subtle.generateKey(alg, true, usages);
+        const pub = await crypto.subtle.exportKey('spki', pair.publicKey);
+        const priv = await crypto.subtle.exportKey('pkcs8', pair.privateKey);
+        return arrayBufferToPem(pub, 'PUBLIC KEY') + '\n\n' + arrayBufferToPem(priv, 'PRIVATE KEY');
+      }
 
 
 
@@ -170,9 +185,10 @@ if (root) {
     'binary-encode':'Hello',
     'binary-decode':'01001000 01101001',
     'hex-encode':'Hello',
-    'hex-decode':'48 69'
+    'hex-decode':'48 69',
+    'keypair-gen':'Ed25519'
   };
-  if (examples[op]) input.placeholder = examples[op];
+  if (examples[op] && input) input.placeholder = examples[op];
   // A few controls used by advanced tools
   if (['hmac-sha256'].includes(op)) addInput('secret-key','HMAC 密钥');
   const inputStats=document.querySelector('#text-input-stats');
@@ -185,8 +201,7 @@ if (root) {
     const bytes=new TextEncoder().encode(value).length;
     inputStats.textContent=chars.toLocaleString()+' 字符 · '+lines+' 行 · '+bytes.toLocaleString()+' 字节';
   };
-  input.addEventListener('input',updateTextStats);
-  updateTextStats();
+  if (input) { input.addEventListener('input',updateTextStats); updateTextStats(); }
   document.querySelector('#run-tool')?.addEventListener('click', async () => {
     status.textContent='处理中…';
     try {
@@ -214,7 +229,7 @@ if (root) {
       if(outputStats)outputStats.textContent='请检查输入格式';
     }
   });
-  input.addEventListener('keydown',event=>{
+  if (input) input.addEventListener('keydown',event=>{
     if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){
       event.preventDefault();
       document.querySelector('#run-tool')?.click();
@@ -242,6 +257,6 @@ if (root) {
       for (const [sel, render] of selects) { if ([...sel.options].some(o => o.value === opParam)) { sel.value = opParam; render(); break; } }
     }
     const carried = params.get('q') || sessionStorage.getItem('gj-smart-paste') || '';
-    if (carried) { input.value = carried; sessionStorage.removeItem('gj-smart-paste'); updateTextStats(); if (op === 'auto') document.querySelector('#smart-detect')?.click(); }
+    if (carried && input) { input.value = carried; sessionStorage.removeItem('gj-smart-paste'); updateTextStats(); if (op === 'auto') document.querySelector('#smart-detect')?.click(); }
   } catch {}
 }

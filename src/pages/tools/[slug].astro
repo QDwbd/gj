@@ -22,6 +22,7 @@ const HINTS: Record<string, string> = {
   'url-parse': '粘贴完整 URL，拆解协议、主机、路径与参数。',
   'password-gen': '拖动滑块调长度，勾选字符集，生成 5 条随机密码。',
   'uuid-bulk': '拖动滑块选数量，批量生成 UUID，可下载或一键复制。',
+  'keypair-gen': '选密钥类型，点生成，公钥私钥以 PEM 格式呈现，可复制与下载；私钥只留在本页。',
 };
 ---
 <BaseLayout title={`${tool.name} - 在线工具箱`} description={tool.description}>
@@ -251,7 +252,7 @@ const HINTS: Record<string, string> = {
       {tool.operation === 'smart-security' && <div class="text-tool-intro"><div><span class="text-tool-kicker">SECURITY WORKSPACE</span><strong>安全生成与摘要工具箱</strong><small>密码、UUID 与哈希全部在本地生成与计算</small></div><span class="text-local-badge">本地处理 · 不上传数据</span></div>}
       {tool.operation === 'smart-security' && <label class="field-label" for="security-operation">选择安全功能</label>}
       {tool.operation === 'smart-security' && <select id="security-operation" class="text-operation-select">
-        <option value="password-gen">随机密码生成器</option><option value="uuid-bulk">批量 UUID 生成</option><option value="password-strength">密码强度检查</option><option value="hash-sha256">SHA-256 计算</option><option value="hash-sha1">SHA-1 计算</option><option value="hash-sha512">SHA-512 计算</option><option value="hmac-sha256">HMAC-SHA256</option>
+        <option value="password-gen">随机密码生成器</option><option value="uuid-bulk">批量 UUID 生成</option><option value="keypair-gen">密钥对生成</option><option value="password-strength">密码强度检查</option><option value="hash-sha256">SHA-256 计算</option><option value="hash-sha1">SHA-1 计算</option><option value="hash-sha512">SHA-512 计算</option><option value="hmac-sha256">HMAC-SHA256</option>
       </select>}
 
       {!isGeneric && HINTS[op] && <p class="bespoke-hint">{HINTS[op]}</p>}
@@ -284,9 +285,57 @@ const HINTS: Record<string, string> = {
 
       {op === 'hmac-sha256' && <div class="param-row"><label class="param-field">HMAC 密钥<input id="secret-key" type="text" placeholder="输入密钥" /></label></div>}
 
-      <div id="tool-controls" class="tool-controls"></div>
+      {op === 'keypair-gen' && <section id="keypair-bespoke" class="keypair-bespoke" aria-label="密钥对生成">
+        <div class="keypair-type-grid" role="group" aria-label="密钥类型">
+          <button type="button" class="keypair-type-card is-selected" data-keypair-type="RSA"><strong>RSA</strong><span>通用签名与加密</span><small>2048 / 3072 / 4096 位</small></button>
+          <button type="button" class="keypair-type-card" data-keypair-type="ECDSA"><strong>ECDSA</strong><span>轻量椭圆曲线签名</span><small>P-256 / P-384 / P-521</small></button>
+          <button type="button" class="keypair-type-card" data-keypair-type="Ed25519"><strong>Ed25519</strong><span>现代高速签名</span><small>无需参数</small></button>
+          <button type="button" class="keypair-type-card" data-keypair-type="ECDH"><strong>ECDH</strong><span>椭圆曲线密钥交换</span><small>P-256 / P-384 / P-521</small></button>
+          <button type="button" class="keypair-type-card" data-keypair-type="X25519"><strong>X25519</strong><span>现代密钥交换</span><small>无需参数</small></button>
+        </div>
+        <div class="keypair-params" id="keypair-params-rsa">
+          <span class="keypair-params-label">密钥位数</span>
+          <div class="keypair-option-row" role="group" aria-label="RSA 密钥位数">
+            <button type="button" class="keypair-option is-selected" data-rsa-bits="2048">2048 位</button>
+            <button type="button" class="keypair-option" data-rsa-bits="3072">3072 位</button>
+            <button type="button" class="keypair-option" data-rsa-bits="4096">4096 位</button>
+          </div>
+          <p class="muted">位数越大越安全，生成也越慢；4096 位通常需要几秒。</p>
+        </div>
+        <div class="keypair-params" id="keypair-params-curve" hidden>
+          <span class="keypair-params-label">椭圆曲线</span>
+          <div class="keypair-option-row" role="group" aria-label="椭圆曲线">
+            <button type="button" class="keypair-option is-selected" data-curve="P-256">P-256</button>
+            <button type="button" class="keypair-option" data-curve="P-384">P-384</button>
+            <button type="button" class="keypair-option" data-curve="P-521">P-521</button>
+          </div>
+          <p class="muted">曲线越大签名越长、安全性越高；P-256 最通用，P-521 强度最高。</p>
+        </div>
+        <div class="keypair-params" id="keypair-params-none" hidden>
+          <p class="muted">Ed25519 / X25519 无需额外参数，直接生成即可。</p>
+        </div>
+        <div class="keypair-actions">
+          <button id="keypair-generate" class="primary-button" type="button">生成密钥对 <span>→</span></button>
+          <span id="keypair-status" role="status">请选择密钥类型后生成</span>
+        </div>
+        <div id="keypair-results" class="keypair-results" hidden>
+          <div class="keypair-result-card">
+            <div class="keypair-result-head"><strong>公钥 <span class="keypair-format">SPKI · PEM</span></strong><span class="keypair-fp" id="keypair-pub-fp"></span></div>
+            <textarea id="keypair-public" rows="9" readonly spellcheck="false" aria-label="公钥"></textarea>
+            <div class="keypair-result-actions"><button id="keypair-copy-public" class="secondary-button" type="button">复制公钥</button><button id="keypair-download-public" class="secondary-button" type="button">下载 public-key.pem</button></div>
+          </div>
+          <div class="keypair-result-card keypair-private-card">
+            <div class="keypair-result-head"><strong>私钥 <span class="keypair-format">PKCS#8 · PEM</span></strong><span class="keypair-warn">妥善保管，切勿外泄</span></div>
+            <textarea id="keypair-private" rows="9" readonly spellcheck="false" aria-label="私钥"></textarea>
+            <div class="keypair-result-actions"><button id="keypair-copy-private" class="secondary-button" type="button">复制私钥</button><button id="keypair-download-private" class="secondary-button" type="button">下载 private-key.pem</button><button id="keypair-regenerate" class="secondary-button" type="button">重新生成</button></div>
+          </div>
+        </div>
+        <p class="muted">密钥只在当前浏览器内存里生成与保存，不上传、不写本地存储；刷新页面后消失。</p>
+      </section>}
 
-      <div class="text-tool-editor">
+      {op !== 'keypair-gen' && <div id="tool-controls" class="tool-controls"></div>}
+
+      {op !== 'keypair-gen' && <div class="text-tool-editor">
         <div class="text-editor-panel">
           <div class="text-editor-heading"><label class="field-label" for="tool-input">输入文本</label><span id="text-input-stats">0 字符 · 0 行</span></div>
           <textarea id="tool-input" rows="14" spellcheck="false" placeholder="在这里输入或粘贴文本…"></textarea>
@@ -297,9 +346,9 @@ const HINTS: Record<string, string> = {
           <textarea id="tool-output" rows="14" readonly spellcheck="false" placeholder="处理结果会显示在这里…"></textarea>
           <div class="text-editor-footer"><span id="output-meta">结果仅在本页显示</span><button id="copy-tool" class="text-quiet-button" type="button">复制结果</button></div>
         </div>
-      </div>
+      </div>}
 
-      <div class="text-tool-actions"><button id="run-tool" class="primary-button" type="button">运行工具 <span>→</span></button><span id="tool-status" role="status">等待输入</span></div>
+      {op !== 'keypair-gen' && <div class="text-tool-actions"><button id="run-tool" class="primary-button" type="button">运行工具 <span>→</span></button><span id="tool-status" role="status">等待输入</span></div>}
 
       {op === 'jwt-decode' && <div id="jwt-cards" class="jwt-cards"><div class="jwt-card"><h3>Header</h3><pre id="jwt-header"></pre></div><div class="jwt-card"><h3>Payload</h3><pre id="jwt-payload"></pre></div></div>}
       {op === 'url-parse' && <table class="kv-table"><tbody id="url-table-body"></tbody></table>}
@@ -509,6 +558,132 @@ const HINTS: Record<string, string> = {
       } catch (e) {}
     })();
   </script>
+  {op === 'keypair-gen' && <script>
+    // 密钥对生成（bespoke）：Web Crypto 本地生成，不走通用输入/输出框，不上传私钥。
+    (function () {
+      var section = document.getElementById('keypair-bespoke');
+      if (!section) return;
+      var type = 'RSA';
+      var bits = 2048;
+      var curve = 'P-256';
+      var current = { publicPem: '', privatePem: '' };
+      function $(id) { return document.getElementById(id); }
+      var status = $('keypair-status');
+      var results = $('keypair-results');
+      var generateBtn = $('keypair-generate');
+      function setStatus(t) { if (status) status.textContent = t; }
+      function cryptoOk() { return !!(window.crypto && window.crypto.subtle && window.crypto.subtle.generateKey); }
+      // X25519 能力探测：不支持的浏览器隐藏该类型卡（避免点生成才报错）。
+      try {
+        if (cryptoOk()) {
+          crypto.subtle.generateKey({ name: 'X25519' }, true, ['deriveKey']).then(function () {}, function () {
+            var card = section.querySelector('[data-keypair-type="X25519"]');
+            if (card) card.hidden = true;
+          });
+        } else {
+          var card0 = section.querySelector('[data-keypair-type="X25519"]');
+          if (card0) card0.hidden = true;
+        }
+      } catch (e) {}
+      function arrayBufferToPem(buf, label) {
+        var bytes = new Uint8Array(buf);
+        var binary = '';
+        for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        var b64 = btoa(binary);
+        var lines = [];
+        for (var j = 0; j < b64.length; j += 64) lines.push(b64.slice(j, j + 64));
+        return '-----BEGIN ' + label + '-----\n' + lines.join('\n') + '\n-----END ' + label + '-----';
+      }
+      function sha256Hex(buf) {
+        return crypto.subtle.digest('SHA-256', buf).then(function (hash) {
+          return Array.prototype.map.call(new Uint8Array(hash), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        });
+      }
+      function copyText(text, btn) {
+        var label = btn.textContent;
+        var done = function () { btn.textContent = '已复制 ✓'; setTimeout(function () { btn.textContent = label; }, 1200); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { done(); });
+        else done();
+      }
+      function downloadFile(name, text) {
+        var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = name; a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      }
+      function keyAlgorithm() {
+        if (type === 'RSA') return { alg: { name: 'RSASSA-PKCS1-v1_5', modulusLength: bits, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, usages: ['sign', 'verify'] };
+        if (type === 'ECDSA') return { alg: { name: 'ECDSA', namedCurve: curve }, usages: ['sign', 'verify'] };
+        if (type === 'Ed25519') return { alg: { name: 'Ed25519' }, usages: ['sign', 'verify'] };
+        if (type === 'ECDH') return { alg: { name: 'ECDH', namedCurve: curve }, usages: ['deriveKey', 'deriveBits'] };
+        return { alg: { name: 'X25519' }, usages: ['deriveKey', 'deriveBits'] };
+      }
+      function paramText() {
+        if (type === 'RSA') return 'RSA ' + bits + ' 位';
+        if (type === 'ECDSA' || type === 'ECDH') return type + ' ' + curve;
+        return type;
+      }
+      async function generate() {
+        if (!cryptoOk()) { setStatus('当前环境不支持 Web Crypto（需要 HTTPS 或 localhost），无法生成密钥'); return; }
+        generateBtn.disabled = true;
+        setStatus('正在生成' + paramText() + '密钥对…（参数越大越慢）');
+        results.hidden = true;
+        try {
+          var spec = keyAlgorithm();
+          var pair = await crypto.subtle.generateKey(spec.alg, true, spec.usages);
+          var pubBuf = await crypto.subtle.exportKey('spki', pair.publicKey);
+          var privBuf = await crypto.subtle.exportKey('pkcs8', pair.privateKey);
+          var pubPem = arrayBufferToPem(pubBuf, 'PUBLIC KEY');
+          var privPem = arrayBufferToPem(privBuf, 'PRIVATE KEY');
+          current = { publicPem: pubPem, privatePem: privPem };
+          $('keypair-public').value = pubPem;
+          $('keypair-private').value = privPem;
+          var fp = await sha256Hex(pubBuf);
+          $('keypair-pub-fp').textContent = 'SHA-256 指纹：' + fp.slice(0, 16) + '…' + fp.slice(-8);
+          results.hidden = false;
+          setStatus(paramText() + '密钥对已生成（仅保存在本页内存中）');
+        } catch (e) {
+          setStatus('生成失败：' + (e && e.message ? e.message : '当前浏览器不支持该密钥类型'));
+        } finally {
+          generateBtn.disabled = false;
+        }
+      }
+      section.querySelectorAll('[data-keypair-type]').forEach(function (card) {
+        card.addEventListener('click', function () {
+          type = card.dataset.keypairType;
+          section.querySelectorAll('[data-keypair-type]').forEach(function (c) { c.classList.toggle('is-selected', c === card); });
+          $('keypair-params-rsa').hidden = type !== 'RSA';
+          $('keypair-params-curve').hidden = !(type === 'ECDSA' || type === 'ECDH');
+          $('keypair-params-none').hidden = !(type === 'Ed25519' || type === 'X25519');
+          setStatus('已选择' + type + '，点击“生成密钥对”开始生成');
+        });
+      });
+      section.querySelectorAll('[data-rsa-bits]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          bits = Number(btn.dataset.rsaBits) || 2048;
+          section.querySelectorAll('[data-rsa-bits]').forEach(function (b) { b.classList.toggle('is-selected', b === btn); });
+        });
+      });
+      section.querySelectorAll('[data-curve]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          curve = btn.dataset.curve || 'P-256';
+          section.querySelectorAll('[data-curve]').forEach(function (b) { b.classList.toggle('is-selected', b === btn); });
+        });
+      });
+      generateBtn.addEventListener('click', generate);
+      var regen = $('keypair-regenerate');
+      if (regen) regen.addEventListener('click', generate);
+      var cp = $('keypair-copy-public');
+      if (cp) cp.addEventListener('click', function () { if (current.publicPem) copyText(current.publicPem, cp); });
+      var cpr = $('keypair-copy-private');
+      if (cpr) cpr.addEventListener('click', function () { if (current.privatePem) copyText(current.privatePem, cpr); });
+      var dp = $('keypair-download-public');
+      if (dp) dp.addEventListener('click', function () { if (current.publicPem) downloadFile('public-key.pem', current.publicPem); });
+      var dpr = $('keypair-download-private');
+      if (dpr) dpr.addEventListener('click', function () { if (current.privatePem) downloadFile('private-key.pem', current.privatePem); });
+      if (!cryptoOk()) { setStatus('当前环境不支持 Web Crypto（需要 HTTPS 或 localhost），无法生成密钥'); generateBtn.disabled = true; }
+    })();
+  </script>}
   {showGeneric && <script type="module" src="/scripts/tool-engine.js"></script>}
   <script type="module" src="/scripts/image-editor.js"></script>
   <script type="module" src="/scripts/image-lab.js"></script>

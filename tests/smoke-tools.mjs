@@ -41,6 +41,7 @@ const samples = {
   'hex-decode':'68 69',
   'unicode-inspect':'中',
   'password-strength':'Abc123!xyz456',
+  'keypair-gen':'Ed25519',
 };
 const controlDefaults = {
   'uuid-count':'5',
@@ -62,6 +63,7 @@ const expectedContains = {
   'base64-encode':'aGVsbG8=',
   'url-encode':'hello%20world',
   'querystring-parse':'"a": "1"',
+  'keypair-gen':'-----BEGIN PUBLIC KEY-----',
 };
 Object.assign(samples, {'base64url-encode':'hello', 'base64url-decode':'aGVsbG8', 'uuid-bulk':'generate'});
 
@@ -139,6 +141,7 @@ for (const path of browserScripts) {
   }
 }
 
+if (!pageSource.includes('id="keypair-generate"') || !pageSource.includes('id="keypair-bespoke"') || !pageSource.includes('keypair-type-card') || !pageSource.includes('keypair-private-card') || !toolText.includes('"slug": "keypair-gen"') || !pageSource.includes('<option value="keypair-gen">')) failures.push({op:'Keypair generator UI coverage',status:'FAIL',detail:'Missing bespoke keypair generation page, type cards, private key card, or security dropdown option'});
 if (!excelSource.includes("from 'exceljs'") || !excelSource.includes('workbook.xlsx.load') || !excelSource.includes('book.xlsx.writeBuffer') || !pageSource.includes('id="excel-workbench"')) failures.push({op:'Excel tools UI coverage',status:'FAIL',detail:'Missing Excel converter UI or implementation'});
 if (!sqliteSource.includes("from 'sql.js'") || !sqliteSource.includes('new SQL.Database') || !sqliteSource.includes('db.export') || !pageSource.includes('id="sqlite-workbench"')) failures.push({op:'SQLite UI coverage',status:'FAIL',detail:'Missing SQLite editor UI or implementation'});
 // 音频/视频播放与屏幕录制已删除：不再检查 getDisplayMedia / playbackRate / screen-recorder-workbench。

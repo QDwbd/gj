@@ -145,7 +145,7 @@ export const tools: Tool[] = [
     "slug": "smart-security",
     "name": "智能安全生成器",
     "category": "安全与生成器",
-    "description": "智能安全工具箱：随机密码、批量 UUID、密码强度检查、SHA-256/SHA-1/SHA-512 与 HMAC-SHA256，密钥只在本地计算",
+    "description": "智能安全工具箱：随机密码、批量 UUID、密钥对生成、密码强度检查、SHA-256/SHA-1/SHA-512 与 HMAC-SHA256，密钥只在本地计算",
     "operation": "smart-security"
   },
   {
@@ -161,6 +161,13 @@ export const tools: Tool[] = [
     "category": "安全与生成器",
     "description": "一次生成多个 UUID，可指定数量与版本",
     "operation": "uuid-bulk"
+  },
+  {
+    "slug": "keypair-gen",
+    "name": "密钥对生成",
+    "category": "安全与生成器",
+    "description": "在浏览器本地生成 RSA/ECDSA/Ed25519/ECDH/X25519 密钥对，公钥私钥 PEM 格式，可复制与下载，不上传",
+    "operation": "keypair-gen"
   },
   {
     "slug": "password-strength",

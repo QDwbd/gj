@@ -1,6 +1,6 @@
 # 工具目录
 
-本站共 **34 个页面**：6 个智能工作台（hub 总览页）+ 每个功能单独一页。hub 负责智能识别与聚合入口，单页负责一个具体功能，全部本地处理、不上传。
+本站共 **35 个页面**：6 个智能工作台（hub 总览页）+ 每个功能单独一页。hub 负责智能识别与聚合入口，单页负责一个具体功能，全部本地处理、不上传。
 
 - 已删除单个 UUID 生成，只保留批量 UUID（[/tools/uuid-bulk/](/tools/uuid-bulk/)）。
 - 原智能码生成（smart-qr）已拆分为二维码与条码两个独立页面：[/tools/qr-generator/](/tools/qr-generator/)、[/tools/barcode-generator/](/tools/barcode-generator/)，码生成支持渐变。
@@ -40,13 +40,14 @@
 | 二维码生成 | `/tools/qr-generator/` | 文字或网址生成二维码，支持颜色与渐变，下载 PNG |
 | 条码生成 | `/tools/barcode-generator/` | 生成 Code 128、EAN-13、EAN-8、UPC-A 等条码，支持颜色与渐变，下载 PNG |
 
-## 安全与生成器（8 页）
+## 安全与生成器（9 页）
 
 | 页面 | 路径 | 用途 |
 |---|---|---|
 | 智能安全生成器 | `/tools/smart-security/` | 安全工具总览：密码、UUID、哈希，本地计算 |
 | 随机密码 | `/tools/password-gen/` | 按长度与字符集生成高强度随机密码 |
 | 批量 UUID | `/tools/uuid-bulk/` | 一次生成多个 UUID，可指定数量与版本 |
+| 密钥对生成 | `/tools/keypair-gen/` | 本地生成 RSA/ECDSA/Ed25519/ECDH/X25519 密钥对，PEM 格式可复制与下载 |
 | 密码强度 | `/tools/password-strength/` | 评估密码强度并给出改进建议 |
 | SHA-256 哈希 | `/tools/hash-sha256/` | 计算文本的 SHA-256 摘要 |
 | SHA-1 哈希 | `/tools/hash-sha1/` | 计算文本的 SHA-1 摘要 |

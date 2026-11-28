@@ -333,6 +333,37 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:32px 24px
 .hash-big{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:15px;line-height:1.9;letter-spacing:.4px;overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
 .hash-big:empty{display:none}
 
+/* 密钥对生成（量身页面） */
+.keypair-bespoke{display:grid;gap:18px}
+.keypair-type-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.keypair-type-card{display:grid;gap:4px;align-content:start;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s;color:var(--ink)}
+.keypair-type-card strong{font-size:15px;letter-spacing:.2px}
+.keypair-type-card span{font-size:11px;color:var(--muted);line-height:1.5}
+.keypair-type-card small{font-size:10px;color:var(--muted);opacity:.85}
+.keypair-type-card:hover{transform:translateY(-2px);border-color:#cbd4ff}
+.keypair-type-card.is-selected{border-color:#4c63ed;box-shadow:0 0 0 3px rgba(83,109,254,.14);background:linear-gradient(160deg,#f2f4ff,var(--surface))}
+[data-theme="dark"] .keypair-type-card.is-selected{background:linear-gradient(160deg,#1d2547,var(--surface))}
+.keypair-params{display:grid;gap:10px}
+.keypair-params-label{font-size:12px;font-weight:700}
+.keypair-option-row{display:flex;flex-wrap:wrap;gap:8px}
+.keypair-option{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted)}
+.keypair-option.is-selected{border-color:#4c63ed;background:#eef1ff;color:#3e55dc}
+[data-theme="dark"] .keypair-option.is-selected{background:#232c4a;color:#9db0ff}
+.keypair-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.keypair-actions #keypair-status{font-size:12px;color:#2b9a6b}
+.keypair-results{display:grid;gap:16px}
+.keypair-result-card{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card)}
+.keypair-result-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.keypair-result-head strong{font-size:13px}
+.keypair-format{font-size:10px;color:var(--muted);font-weight:600;margin-left:4px}
+.keypair-fp{font-size:11px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.keypair-warn{font-size:11px;font-weight:800;color:#d92d20;background:#fdecea;border:1px solid #f5c6c2;border-radius:20px;padding:5px 10px}
+[data-theme="dark"] .keypair-warn{background:#3d1a17;color:#ff9d94;border-color:#5c2b26}
+.keypair-private-card{border-color:#f0b4ae}
+.keypair-result-card textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;line-height:1.7;min-height:150px}
+.keypair-result-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.keypair-bespoke>.muted{font-size:11px}
+
 /* 结果大数字卡 */
 .big-result{font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-1.2px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 16px;margin:0 0 14px;font-variant-numeric:tabular-nums}
 
@@ -352,6 +383,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:32px 24px
 @media(max-width:850px){
   .hub-group .child-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .visual-feature{padding:20px}
+  .keypair-type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px){
   .jwt-cards{grid-template-columns:1fr}
