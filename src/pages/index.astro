@@ -9,8 +9,7 @@ const otherGroups = groups.filter(g => g.category !== '图片工具');
 const meta: Record<string, { icon: string; chips: string[] }> = {
   'qr-generator': { icon: '⌘', chips: ['二维码', '渐变', 'PNG 下载'] },
   'barcode-generator': { icon: '▥', chips: ['Code 128', 'EAN / UPC', '渐变'] },
-  'image-to-base64': { icon: '⇄', chips: ['图片', 'Base64', 'Data URL'] },
-  'base64-to-image': { icon: '⇄', chips: ['Base64', '解码预览', '下载图片'] },
+  'image-base64-codec': { icon: '⇄', chips: ['图片', 'Base64', '双向互转'] },
   'svg-to-png': { icon: '⇄', chips: ['SVG', 'PNG', '指定宽高'] },
   'image-lab': { icon: '▧', chips: ['批量处理', '16 种模式', '逐张下载'] },
   'pdf-merge': { icon: '⧉', chips: ['合并 PDF', '2–20 个文件'] },

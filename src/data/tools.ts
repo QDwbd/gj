@@ -153,18 +153,11 @@ export const tools: Tool[] = [  {
     "operation": "barcode-generator"
   },
   {
-    "slug": "image-to-base64",
-    "name": "图片转 Base64",
+    "slug": "image-base64-codec",
+    "name": "图片与 Base64 互转",
     "category": "图片工具",
-    "description": "把图片转换成 Base64 / Data URL，可复制结果",
-    "operation": "image-to-base64"
-  },
-  {
-    "slug": "base64-to-image",
-    "name": "Base64 转图片",
-    "category": "图片工具",
-    "description": "把 Base64 或 Data URL 解码成图片，可预览与下载",
-    "operation": "base64-to-image"
+    "description": "图片与 Base64 / Data URL 双向互转，可复制结果或下载图片",
+    "operation": "image-base64-codec"
   },
   {
     "slug": "svg-to-png",

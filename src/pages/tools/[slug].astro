@@ -7,7 +7,7 @@ export function getStaticPaths() {
 const { tool } = Astro.props;
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
 // 文件类工具（原工作台内功能独立成页）：不走通用输入/输出引擎，各自用专属脚本。
-const FILE_OPS = ['image-to-base64','base64-to-image','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','images-to-pdf','pdf-to-text','pdf-split','excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser'];
+const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','images-to-pdf','pdf-to-text','pdf-split','excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser'];
 const isFileTool = FILE_OPS.includes(tool.operation);
 const showGeneric = !isBarcode && !isFileTool;
 const op = tool.operation;
@@ -21,8 +21,7 @@ const HINTS: Record<string, string> = {
   'password-gen': '拖动滑块调长度，勾选字符集，生成 5 条随机密码。',
   'uuid-bulk': '拖动滑块选数量，批量生成 UUID，可下载或一键复制。',
   'keypair-gen': '选密钥类型，点生成，公钥私钥以 PEM 格式呈现，可复制与下载；私钥只留在本页。',
-  'image-to-base64': '选一张图片，转换成 Base64 / Data URL，可复制结果。',
-  'base64-to-image': '粘贴 Base64 或 Data URL，解码预览并下载图片。',
+  'image-base64-codec': '图片与 Base64 双向互转：选图转 Data URL，或粘贴 Base64 解码预览下载。',
   'svg-to-png': '粘贴 SVG 源码，指定宽高后渲染为 PNG。',
   'image-lab': '批量导入图片，选处理模式调参数，逐张下载结果。',
   'pdf-merge': '选 2–20 个 PDF，按顺序合并成一个。',
@@ -96,20 +95,26 @@ const CODEC_INFO: Record<string, string> = {
     {isFileTool && HINTS[op] && <p class="bespoke-hint">{HINTS[op]}</p>}
 
 
-    {['image-to-base64','base64-to-image','svg-to-png'].includes(op) && <section id="media-workbench" class="workbench media-workbench" data-media-operation={op} style="display:block">
-      <div class="bp-section-head"><span class="bp-section-icon">⇄</span><div><strong>{op === 'image-to-base64' ? '图片转 Base64' : op === 'base64-to-image' ? 'Base64 转图片' : 'SVG 转 PNG'}</strong><small>图片与 Base64、SVG 与 PNG 互转，本地浏览器处理</small></div></div>
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>{op === 'image-to-base64' ? '图片转 Base64' : op === 'base64-to-image' ? 'Base64 转图片' : 'SVG 转 PNG'}</strong></div><span class="privacy-label">本地浏览器处理</span></div>
-      {op === 'image-to-base64' && <div>
+    {['image-base64-codec','svg-to-png'].includes(op) && <section id="media-workbench" class="workbench media-workbench" data-media-operation={op} style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">⇄</span><div><strong>{op === 'image-base64-codec' ? '图片与 Base64 互转' : 'SVG 转 PNG'}</strong><small>图片与 Base64、SVG 与 PNG 互转，本地浏览器处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>{op === 'image-base64-codec' ? '图片与 Base64 互转' : 'SVG 转 PNG'}</strong></div><span class="privacy-label">本地浏览器处理</span></div>
+      {op === 'image-base64-codec' && <div class="bp-hash-switch" role="group" aria-label="切换互转方向">
+        <input id="media-direction" type="hidden" value="encode" />
+        <button type="button" class="bp-chip is-active" data-media-dir="encode">图片→Base64</button>
+        <button type="button" class="bp-chip" data-media-dir="decode">Base64→图片</button>
+        <button id="media-swap" class="secondary-button" type="button" title="互换方向并带入当前结果">⇄ 互换</button>
+      </div>}
+      {op === 'image-base64-codec' && <div id="media-panel-encode">
         <label class="field-label" for="media-image-file">选择图片（PNG / JPEG / WebP / GIF / AVIF，最大 20 MB）</label>
         <input id="media-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" />
-        <div class="action-row"><button id="media-convert" class="primary-button" type="button">转换为 Base64</button><button id="media-clear" class="secondary-button" type="button">清空</button></div>
+        <div class="action-row"><button id="media-convert-encode" class="primary-button" type="button">转换为 Base64</button><button id="media-clear-encode" class="secondary-button" type="button">清空</button></div>
         <label class="field-label" for="media-base64-output">Data URL 结果</label><textarea id="media-base64-output" rows="8" readonly spellcheck="false"></textarea>
         <button id="media-copy" class="secondary-button" type="button">复制结果</button>
       </div>}
-      {op === 'base64-to-image' && <div>
+      {op === 'image-base64-codec' && <div id="media-panel-decode" hidden>
         <label class="field-label" for="media-base64-input">Base64 或 Data URL</label><textarea id="media-base64-input" rows="7" spellcheck="false" placeholder="粘贴 data:image/png;base64,... 或纯 Base64"></textarea>
         <label class="field-label" for="media-mime">纯 Base64 的图片格式</label><select id="media-mime"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/gif">GIF</option><option value="image/avif">AVIF</option></select>
-        <div class="action-row"><button id="media-convert" class="primary-button" type="button">解码预览</button><button id="media-download" class="secondary-button" type="button" disabled>下载图片</button><button id="media-clear" class="secondary-button" type="button">清空</button></div>
+        <div class="action-row"><button id="media-convert-decode" class="primary-button" type="button">解码预览</button><button id="media-download-decode" class="secondary-button" type="button" disabled>下载图片</button><button id="media-clear-decode" class="secondary-button" type="button">清空</button></div>
         <img id="media-image-preview" alt="Base64 解码后的图片预览" style="display:block;max-width:100%;max-height:600px;margin:16px auto" />
       </div>}
       {op === 'svg-to-png' && <div>
@@ -790,7 +795,7 @@ const CODEC_INFO: Record<string, string> = {
   </script>}
   {showGeneric && <script type="module" src="/scripts/tool-engine.js"></script>}
   {op === 'image-lab' && <script type="module" src="/scripts/image-lab.js"></script>}
-  {['image-to-base64','base64-to-image','svg-to-png'].includes(op) && <script type="module" src="/scripts/media-tools.js"></script>}
+  {['image-base64-codec','svg-to-png'].includes(op) && <script type="module" src="/scripts/media-tools.js"></script>}
   {['pdf-merge','pdf-page-editor'].includes(op) && <script src="../../scripts/pdf-tools.js"></script>}
   {op === 'pdf-to-images' && <script src="../../scripts/pdf-render.js"></script>}
   {['images-to-pdf','pdf-to-text','pdf-split'].includes(op) && <script src="../../scripts/pdf-convert.js"></script>}
