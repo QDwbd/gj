@@ -506,32 +506,6 @@ footer{border-top:1px solid var(--line);background:var(--glass);backdrop-filter:
   .image-lab-hint{display:none}
 }
 
-/* 文件阅读器 */
-.file-reader-dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:110px;border:1.5px dashed #a5b4fc;border-radius:13px;background:var(--card);cursor:pointer;text-align:center;transition:.18s;padding:14px}
-.file-reader-dropzone:hover,.file-reader-dropzone.is-dragging{border-color:var(--brand);background:rgba(99,102,241,.07);box-shadow:0 0 0 3px rgba(99,102,241,.12)}
-.file-reader-dropzone strong{font-size:12px}
-.file-reader-dropzone span{font-size:11px;color:var(--muted)}
-.file-reader-info{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 10px;font-size:12px;color:var(--muted)}
-.file-reader-info strong{color:var(--ink);word-break:break-all}
-.file-reader-view{display:flex;max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);font-family:var(--mono);font-size:13px;line-height:1.65}
-.file-reader-gutter{flex:none;position:sticky;left:0;min-width:44px;padding:12px 10px 12px 12px;text-align:right;color:var(--muted);background:rgba(99,102,241,.05);border-right:1px solid var(--line);user-select:none;white-space:pre}
-.file-reader-code{flex:1;margin:0;padding:12px 14px;white-space:pre;tab-size:2}
-.fr-key{color:#7c3aed}
-.fr-str{color:#047857}
-.fr-num{color:#b45309}
-.fr-com{color:#6b7280;font-style:italic}
-.fr-tag{color:#dc2626}
-.fr-attr{color:#0369a1}
-.fr-kw{color:#7c3aed}
-.fr-sec{color:#0369a1;font-weight:600}
-.fr-head{color:#111827;font-weight:700}
-[data-theme="dark"] .fr-key,[data-theme="dark"] .fr-kw{color:#c4b5fd}
-[data-theme="dark"] .fr-str{color:#6ee7b7}
-[data-theme="dark"] .fr-num{color:#fcd34d}
-[data-theme="dark"] .fr-com{color:#9ca3af}
-[data-theme="dark"] .fr-tag{color:#fca5a5}
-[data-theme="dark"] .fr-attr,[data-theme="dark"] .fr-sec{color:#7dd3fc}
-[data-theme="dark"] .fr-head{color:#f9fafb}
 .file-editor-dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:110px;border:1.5px dashed #a5b4fc;border-radius:13px;background:var(--card);cursor:pointer;text-align:center;transition:.18s;padding:14px}
 .file-editor-dropzone:hover,.file-editor-dropzone.is-dragging{border-color:var(--brand);background:rgba(99,102,241,.07);box-shadow:0 0 0 3px rgba(99,102,241,.12)}
 .file-editor-dropzone strong{font-size:12px}
