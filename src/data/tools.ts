@@ -202,13 +202,6 @@ export const tools: Tool[] = [  {
     "operation": "barcode-generator"
   },
   {
-    "slug": "image-editor",
-    "name": "图片编辑",
-    "category": "图片工具",
-    "description": "亮度、对比度、旋转、裁剪、翻转、滤镜与水印，全部在浏览器本地处理",
-    "operation": "image-editor"
-  },
-  {
     "slug": "image-to-base64",
     "name": "图片转 Base64",
     "category": "图片工具",
@@ -233,7 +226,7 @@ export const tools: Tool[] = [  {
     "slug": "image-lab",
     "name": "专业图片处理",
     "category": "图片工具",
-    "description": "批量处理、尺寸裁切、滤镜与水印，14 种处理模式，100% 浏览器本地处理",
+    "description": "批量处理、尺寸裁切、滤镜与水印，16 种处理模式，100% 浏览器本地处理",
     "operation": "image-lab"
   },
   {

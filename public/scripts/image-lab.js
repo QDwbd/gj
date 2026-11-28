@@ -20,7 +20,7 @@ if (root) {
     'transform-mode': slug==='image-transform',
     'size-mode': slug==='image-size',
     radius: slug.includes('round') || slug.includes('border'),
-    text: slug.includes('watermark'),
+    text: slug.includes('watermark') || slug.includes('corner-mark'),
     opacity: slug==='image-watermark-tile',
     count: slug.includes('copy') || slug.includes('duplicate'),
     dimensions: slug==='image-size' || ['resize','icon','background','rectangle-fit','crop'].some(k=>slug.includes(k)),
@@ -42,6 +42,7 @@ if (root) {
   else if (slug.includes('vignette')) amountLabel.textContent='暗角强度';
   else if (slug.includes('watermark')) amountLabel.textContent='水印字号';
   else if (slug.includes('grayscale')) amountLabel.textContent='灰度级数';
+  else if (slug.includes('sepia')) amountLabel.textContent='棕褐色强度';
   else amountLabel.textContent='处理强度';
   const amountInput=root.querySelector('#lab-amount'), amountValue=root.querySelector('#lab-amount-value'), amountNumber=root.querySelector('#lab-amount-number'), amountUnit=root.querySelector('#lab-amount-unit');
   const transformMode=root.querySelector('#lab-transform-mode'), sizeMode=root.querySelector('#lab-size-mode');
@@ -237,6 +238,14 @@ if (root) {
       x.restore();
       // Return the composited canvas directly. The common putImageData below
       // would otherwise overwrite the watermark with the original pixel buffer.
+      return {canvas:c,name:file.name};
+    } else if(slug.includes('corner-mark')) {
+      // 角落水印：与图片编辑一致，右下角单行文字，白字加深色描边，字号随画布宽度自适应。
+      x.putImageData(image,0,0);
+      const text=val('lab-text')||'©';
+      const size=Math.max(14,Math.round(w/32));
+      x.save();x.font='600 '+size+'px sans-serif';x.textAlign='right';x.textBaseline='bottom';x.lineWidth=Math.max(2,size/8);x.strokeStyle='rgba(0,0,0,.55)';x.fillStyle='rgba(255,255,255,.9)';x.strokeText(text,w-size,h-size);x.fillText(text,w-size,h-size);x.restore();
+      // Return the composited canvas directly; the common putImageData below would otherwise overwrite the watermark.
       return {canvas:c,name:file.name};
     } else if(slug.includes('watermark')) {
       x.putImageData(image,0,0);const text=val('lab-text')||'©';x.save();x.globalAlpha=.32;x.fillStyle=val('lab-color');x.font='bold '+Math.max(12,amount)+'px sans-serif';x.rotate(-Math.PI/6);for(let yy=-h;yy<h*2;yy+=Math.max(80,amount*4))for(let xx=-w;xx<w*2;xx+=Math.max(140,amount*8))x.fillText(text,xx,yy);x.restore();

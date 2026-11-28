@@ -1,6 +1,6 @@
 # 工具目录
 
-本站共 **49 个工具**，全部是单独的量身定做页面，没有智能工作台。每个工具页负责一个具体功能，全部本地处理、不上传。
+本站共 **48 个工具**，全部是单独的量身定做页面，没有智能工作台。每个工具页负责一个具体功能，全部本地处理、不上传。
 
 - 已删除单个 UUID 生成，只保留批量 UUID（[/tools/uuid-bulk/](/tools/uuid-bulk/)）。
 - 原智能码生成（smart-qr）已拆分为二维码与条码两个独立页面：[/tools/qr-generator/](/tools/qr-generator/)、[/tools/barcode-generator/](/tools/barcode-generator/)，码生成支持渐变。
@@ -31,17 +31,16 @@
 | HTML 解码 | `/tools/html-decode/` | HTML 实体还原为原始字符 |
 | JWT 解码 | `/tools/jwt-decode/` | 解析 JWT 头部与载荷，不校验签名 |
 
-## 图片工具（7 页）
+## 图片工具（6 页）
 
 | 页面 | 路径 | 用途 |
 |---|---|---|
 | 二维码生成 | `/tools/qr-generator/` | 文字或网址生成二维码，支持颜色与渐变，下载 PNG |
 | 条码生成 | `/tools/barcode-generator/` | 生成 Code 128、EAN-13、EAN-8、UPC-A 等条码，支持颜色与渐变，下载 PNG |
-| 图片编辑 | `/tools/image-editor/` | 亮度、对比度、旋转、裁剪、翻转、滤镜与水印，本地处理 |
 | 图片转 Base64 | `/tools/image-to-base64/` | 图片转换成 Base64 / Data URL，可复制结果 |
 | Base64 转图片 | `/tools/base64-to-image/` | Base64 或 Data URL 解码成图片，可预览与下载 |
 | SVG 转 PNG | `/tools/svg-to-png/` | SVG 源码渲染为 PNG 图片，可指定宽高 |
-| 专业图片处理 | `/tools/image-lab/` | 批量处理、尺寸裁切、滤镜与水印，14 种处理模式 |
+| 专业图片处理 | `/tools/image-lab/` | 批量处理、尺寸裁切、滤镜与水印，16 种处理模式（含图片编辑并入的棕褐色效果、角落水印） |
 
 ## PDF 工具（6 页）
 
@@ -117,6 +116,7 @@
 - 智能文本工作台及 23 个文本工具：字数统计、文本差异对比、行去重、清理行首尾空格、删除空白行、文本清理、列表重复项分析、列表分组切片、名单随机抽取、名单随机分组、标题格式、句首大写、查找替换、Slug 生成、逗号转行、行转逗号、正则转义、唯一单词、正则过滤、批量加前缀、批量加后缀、逐行加引号、子字符串提取
 - 智能数据工作台及 40 个数据工具：JSON 格式化、JSON 压缩、JSON 校验、JSON 键排序、JSON 字符串化、JSON 反字符串化、JSON 数组去重、JSON 字段提取、JSON 合并、JSON Lines 合并、JSON 转数组、JSON 扁平化、JSON 反扁平化、JSON 转 YAML、YAML 转 JSON、JSON 转 XML、XML 转 JSON、XML 格式化、XML 压缩、XML 转义、XML 反转义、CSV 转 JSON、JSON 转 CSV、INI 转 JSON、JSON 转 INI、Cookie 转 JSON、URL 参数转 JSON、列表转 JSON、JSON 转列表、JSON 转 JS 对象、JSON 转 TypeScript、JSON 转 Go、JSON 转 Rust、JSON 转 C++、JSON 转 Java、JSON 转 Kotlin、JSON 转 C#、JSON 转 PHP、JSON 转 SQL 表、JSON 转 HTML 表格
 - 手机自带计算器类功能：表达式计算器、百分比计算、变化率计算、平均数、中位数、求和、随机数、进制转换、数字舍入、单位换算、温度换算、星期查询、日期转时间戳、时间戳转日期、数字格式化、字节换算、BMI 计算、热量估算、小费计算、折扣计算、AA 分账、日期间隔、贷款月供，以及智能计算换算 hub（smart-calc）
-- 6 个智能工作台：智能编解码中心（smart-codec）、智能安全生成器（smart-security）、智能图片工作台（smart-image）、智能 PDF 工作台（smart-pdf）、智能文件工作台（smart-file）、SQLite 智能数据库（smart-db）；工作台页本身已删除，其中的图片处理、PDF 合并、Excel 转换、SQLite 查询等功能已恢复为 12 个独立工具页（图片编辑、图片转 Base64、Base64 转图片、SVG 转 PNG、专业图片处理、合并 PDF、页面整理、PDF 转图片、Excel 转 JSON、Excel 转 HTML 表格、JSON 转 Excel、SQLite 数据库）
+- 6 个智能工作台：智能编解码中心（smart-codec）、智能安全生成器（smart-security）、智能图片工作台（smart-image）、智能 PDF 工作台（smart-pdf）、智能文件工作台（smart-file）、SQLite 智能数据库（smart-db）；工作台页本身已删除，其中的图片处理、PDF 合并、Excel 转换、SQLite 查询等功能已恢复为 12 个独立工具页（图片编辑、图片转 Base64、Base64 转图片、SVG 转 PNG、专业图片处理、合并 PDF、页面整理、PDF 转图片、Excel 转 JSON、Excel 转 HTML 表格、JSON 转 Excel、SQLite 数据库）；其中图片编辑的全部功能（亮度、对比度、旋转、裁剪、翻转、滤镜与水印）已并入专业图片处理，该页随后删除，现为 11 个
+- 图片编辑（image-editor）：功能已并入专业图片处理（16 种模式，含棕褐色效果、角落水印），独立页已删除
 - 大小写切换：转大写、转小写
 - 琐碎排序/反转：行排序、行反转、文本反转；随机颜色；列表随机打乱
