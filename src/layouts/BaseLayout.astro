@@ -10,13 +10,31 @@ import '../styles/global.css';
     <meta name="description" content={description} />
     <meta name="theme-color" content="#101827" />
     <title>{title}</title>
+    <script is:inline>
+      try { var t = localStorage.getItem('gj-theme'); if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    </script>
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="/" aria-label="工具箱首页"><span class="brand-mark">U</span><span>工具箱<span class="brand-sub">UTILITY HUB · ONLINE TOOLS</span></span></a>
-      <nav><a href="/#categories">探索分类</a><a href="/#all-tools">全部工具</a><a href="/about/">关于本站</a></nav>
+      <a class="brand" href="/" aria-label="工具箱首页"><span class="brand-mark">✦</span><span>工具箱<span class="brand-sub">SMART UTILITY HUB</span></span></a>
+      <nav><a href="/#workbenches">工作台</a><a href="/#smart-paste">智能粘贴</a><a href="/about/">关于本站</a></nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">◐ 深色</button>
     </header>
     <main><slot /></main>
-    <footer><div class="footer-inner"><strong>工具箱 · Utility Hub</strong><span>免费使用 · 浏览器本地处理优先 · 持续增加新工具</span><span>请勿将此站点用于违法用途。</span></div></footer>
+    <footer><div class="footer-inner"><strong>工具箱 · Smart Utility Hub</strong><span>全部本地处理，不上传 · 免费使用</span><span>请勿将此站点用于违法用途。</span></div></footer>
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        function sync() { var dark = document.documentElement.getAttribute('data-theme') === 'dark'; btn.textContent = dark ? '◑ 浅色' : '◐ 深色'; }
+        btn.addEventListener('click', function () {
+          var dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+          try { localStorage.setItem('gj-theme', dark ? 'dark' : 'light'); } catch (e) {}
+          sync();
+        });
+        sync();
+      })();
+    </script>
   </body>
 </html>

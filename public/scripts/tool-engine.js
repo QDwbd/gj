@@ -4,9 +4,39 @@ if (root) {
   const textOperation = document.querySelector('#text-operation');
   const jsonOperation = document.querySelector('#json-operation');
   const colorOperation = document.querySelector('#color-operation');
+  const codecOperation = document.querySelector('#codec-operation');
+  const securityOperation = document.querySelector('#security-operation');
+  const calcOperation = document.querySelector('#calc-operation');
   if (op === 'json-workbench') op = jsonOperation?.value || 'json-format';
   if (op === 'color-workbench') op = colorOperation?.value || 'color-hex-rgb';
   if (op === 'text-workbench') op = textOperation?.value || 'text-count';
+  if (op === 'smart-codec') op = codecOperation?.value || 'auto';
+  if (op === 'smart-security') op = securityOperation?.value || 'password-gen';
+  if (op === 'smart-calc') op = calcOperation?.value || 'calculator';
+  const codecOps = ['auto','url-encode','url-decode','base64-encode','base64-decode','base64url-encode','base64url-decode','hex-encode','hex-decode','binary-encode','binary-decode','unicode-inspect','unicode-escape','unicode-unescape','jwt-decode','url-parse','querystring-parse','querystring-build','html-encode','html-decode'];
+  const securityOps = ['password-gen','uuid-gen','uuid-bulk','password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256'];
+  const calcOps = ['calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','date-diff','weekday','date-timestamp','timestamp-date','bmi','calorie-estimate','tip-calculator','loan-payment','discount','split-bill','number-format','byte-convert'];
+  // 智能识别：按内容特征给出建议 op（通用规则，不只服务于当前工作台）。
+  const detectSmart = (raw) => {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+/.test(s)) return 'jwt-decode';
+    if (/^https?:\/\/\S+$/.test(s) && s.includes('?')) return 'url-parse';
+    if (/^https?:\/\/\S+$/.test(s)) return 'url-parse';
+    if (/^#[0-9a-fA-F]{6}$/.test(s) || /^#[0-9a-fA-F]{3}$/.test(s)) return 'color-hex-rgb';
+    if (/^[\{\[]/.test(s)) { try { JSON.parse(s); return 'json-format'; } catch {} }
+    if (s.includes('\n') && s.split('\n')[0].includes(',') && s.split('\n').length > 1) return 'csv-to-json';
+    if (/%[0-9a-fA-F]{2}/.test(s)) return 'url-decode';
+    if (/^\\u[0-9a-fA-F]{4}/.test(s)) return 'unicode-unescape';
+    if (/^&(?:lt|gt|amp|quot);/.test(s)) return 'html-decode';
+    if (/^(?:[A-Za-z0-9+/]{4})+(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(s) && s.length >= 8) return 'base64-decode';
+    if (/^[01 ]+$/.test(s) && s.replace(/ /g,'').length % 8 === 0) return 'binary-decode';
+    if (/^[0-9a-fA-F ]+$/.test(s) && s.replace(/ /g,'').length >= 4) return 'hex-decode';
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return 'weekday';
+    return 'text-count';
+  };
+  globalThis.__detectSmart = detectSmart;
+  globalThis.__codecOps = codecOps; globalThis.__securityOps = securityOps; globalThis.__calcOps = calcOps;
   const input = document.querySelector('#tool-input');
   const output = document.querySelector('#tool-output');
   const status = document.querySelector('#tool-status');
@@ -72,6 +102,42 @@ if (root) {
     if (op === 'color-random') input.value = '#4263eb';
   };
   if (colorOperation) { colorOperation.addEventListener('change',renderColorControls); renderColorControls(); }
+  const renderCodecControls = () => {
+    if (!codecOperation) return;
+    op = codecOperation.value;
+    controls.innerHTML = '';
+    const label = codecOperation.options[codecOperation.selectedIndex]?.textContent || '智能编解码';
+    root.querySelector('.workbench-head strong').textContent = label + '工作台';
+    input.placeholder = op === 'auto' ? '粘贴任意内容，点“智能识别”自动判断格式…' : op === 'jwt-decode' ? '粘贴 JWT（eyJ 开头，三段）…' : op === 'url-parse' ? '粘贴完整 URL，例如 https://example.com/path?a=1…' : op.startsWith('base64') ? '粘贴 Base64 / Base64URL 文本…' : op.startsWith('hex') ? '粘贴十六进制文本…' : op.startsWith('binary') ? '粘贴 8 位二进制文本…' : '输入或粘贴需要处理的内容…';
+  };
+  if (codecOperation) { codecOperation.addEventListener('change',renderCodecControls); renderCodecControls(); }
+  const renderSecurityControls = () => {
+    if (!securityOperation) return;
+    op = securityOperation.value;
+    controls.innerHTML = '';
+    if (op === 'uuid-bulk') addInput('uuid-count','生成数量','10','number');
+    if (op === 'hmac-sha256') addInput('secret-key','HMAC 密钥');
+    const label = securityOperation.options[securityOperation.selectedIndex]?.textContent || '安全生成';
+    root.querySelector('.workbench-head strong').textContent = label + '工作台';
+    input.placeholder = op === 'password-strength' ? '粘贴要检查的密码…' : op === 'uuid-bulk' ? '点击运行即可批量生成 UUID…' : op.startsWith('hash') || op === 'hmac-sha256' ? '输入要计算摘要的文本…' : '点击运行即可生成…';
+  };
+  if (securityOperation) { securityOperation.addEventListener('change',renderSecurityControls); renderSecurityControls(); }
+  const renderCalcControls = () => {
+    if (!calcOperation) return;
+    op = calcOperation.value;
+    controls.innerHTML = '';
+    if (op === 'percentage') { addInput('part-value','部分数值','25','number'); addInput('whole-value','总数值','100','number'); }
+    if (op === 'percent-change') { addInput('old-value','原数值','100','number'); addInput('new-value','新数值','120','number'); }
+    if (op === 'random-number') { addInput('min-number','最小值','1','number'); addInput('max-number','最大值','100','number'); }
+    if (op === 'round-number') addInput('decimal-places','小数位数','2','number');
+    if (op === 'unit-convert') addInput('unit-value','数值','1','number');
+    if (op === 'temperature') addInput('temp-value','温度','0','number');
+    if (op === 'date-diff') { addInput('date-start','开始日期','2026-01-01','date'); addInput('date-end','结束日期','2026-12-31','date'); }
+    const label = calcOperation.options[calcOperation.selectedIndex]?.textContent || '计算换算';
+    root.querySelector('.workbench-head strong').textContent = label + '工作台';
+    input.placeholder = op === 'calculator' ? '输入算式，例如 (12 + 8) * 3…' : op === 'date-diff' ? '日期请在上方选择…' : ['average','median','sum'].includes(op) ? '输入数字，用逗号或空格分隔，例如 1, 2, 3…' : ['bmi','calorie-estimate','tip-calculator','loan-payment','discount','split-bill'].includes(op) ? '按提示输入数字，用空格分隔…' : '输入数字或日期…';
+  };
+  if (calcOperation) { calcOperation.addEventListener('change',renderCalcControls); renderCalcControls(); }
 
   if (op === 'json-pick-fields') addInput('json-fields','要提取的字段（逗号分隔）','id,name');
   if (op === 'json-merge') addTextArea('json-second','第二份 JSON（合并到第一份）','{}');
@@ -822,6 +888,18 @@ if (root) {
   document.querySelector('#run-tool')?.addEventListener('click', async () => {
     status.textContent='处理中…';
     try {
+      if (op === 'auto') {
+        const detected = detectSmart(input.value);
+        if (codecOps.includes(detected) && detected !== 'auto') {
+          op = detected;
+          if (codecOperation) { codecOperation.value = detected; renderCodecControls(); }
+        } else {
+          status.textContent='处理失败';
+          meta.textContent = detected ? `已识别为 ${detected}，请到对应工作台处理（JSON/CSV 去数据工作台，颜色去颜色工作台）` : '请先粘贴内容，再点智能识别';
+          if(outputStats) outputStats.textContent='请检查输入格式';
+          return;
+        }
+      }
       const result=await run(input.value);
       output.value=String(result);
       status.textContent='处理完成';
@@ -843,4 +921,30 @@ if (root) {
   document.querySelector('#clear-tool')?.addEventListener('click',()=>{input.value='';output.value='';status.textContent='等待输入';meta.textContent='结果仅在本页显示';if(outputStats)outputStats.textContent='等待处理';updateTextStats();input.focus();});
   document.querySelector('#copy-tool')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='已复制';}catch{output.select();status.textContent='请手动复制';}});
   if (['color-random','uuid-gen','password-gen'].includes(op)) input.value = op==='color-random'?'#4263eb':'generate';
+  // 智能识别按钮（工作台顶部横幅）：识别后切到对应下拉并运行；识别到别的工作台时提示跳转。
+  document.querySelector('#smart-detect')?.addEventListener('click', () => {
+    const detected = detectSmart(input.value);
+    const banner = document.querySelector('#smart-result');
+    const target = {'json-format':'smart-data','json-minify':'smart-data','csv-to-json':'smart-data','color-hex-rgb':'smart-color','text-count':'smart-text','weekday':'smart-calc'}[detected];
+    if (banner) banner.textContent = detected ? `识别结果：${detected}${target && !location.pathname.includes(target) ? ' → 建议前往 ' + target + ' 工作台' : ''}` : '请先粘贴内容';
+    const selects = [codecOperation, securityOperation, calcOperation, jsonOperation, colorOperation, textOperation].filter(Boolean);
+    for (const sel of selects) {
+      if ([...sel.options].some(o => o.value === detected)) { sel.value = detected; sel.dispatchEvent(new Event('change')); document.querySelector('#run-tool')?.click(); return; }
+    }
+    if (target && !location.pathname.includes(target)) {
+      try { sessionStorage.setItem('gj-smart-paste', input.value); } catch {}
+      location.href = `/tools/${target}/?q=` + encodeURIComponent(input.value);
+    }
+  });
+  // 从首页智能粘贴框带过来的内容：?q= 参数优先，其次 sessionStorage。
+  try {
+    const params = new URLSearchParams(location.search);
+    const opParam = params.get('op');
+    if (opParam) {
+      const selects = [[codecOperation, renderCodecControls], [securityOperation, renderSecurityControls], [calcOperation, renderCalcControls], [jsonOperation, renderJsonControls], [colorOperation, renderColorControls], [textOperation, renderTextControls]].filter(([sel]) => sel);
+      for (const [sel, render] of selects) { if ([...sel.options].some(o => o.value === opParam)) { sel.value = opParam; render(); break; } }
+    }
+    const carried = params.get('q') || sessionStorage.getItem('gj-smart-paste') || '';
+    if (carried) { input.value = carried; sessionStorage.removeItem('gj-smart-paste'); updateTextStats(); if (op === 'auto') document.querySelector('#smart-detect')?.click(); }
+  } catch {}
 }

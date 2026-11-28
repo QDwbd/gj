@@ -6,7 +6,8 @@ import { execFileSync } from 'node:child_process';
 const toolText = fs.readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
 const groupedColorOperations = ['color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-random','color-palette','color-invert','color-luminance'];
 const groupedJsonOperations = ['json-format','json-minify','json-validate','json-to-yaml','yaml-to-json','csv-to-json','json-to-csv','json-key-sort','json-stringify','json-unstringify','json-to-js-object','json-to-csharp','json-to-java','json-to-php','json-pick-fields','json-merge','json-lines-merge','json-to-array','json-flatten','json-unflatten','json-to-xml','xml-to-json','xml-format','xml-minify','xml-escape','xml-unescape','url-params-to-json','json-to-typescript','ini-to-json','json-to-ini','cookie-to-json','json-array-dedupe','json-to-go','json-to-kotlin','json-to-sql-table','json-to-html-table','json-to-rust','json-to-cpp','list-to-json','json-to-list'];
-const excludedOps = ['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel','image-lab','json-workbench','color-workbench'];
+let passed=0; const failures=[];
+const excludedOps = ['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel','image-lab','json-workbench','color-workbench','text-workbench','smart-codec','smart-security','smart-calc'];
 const operations = [...new Set([...([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1])), ...groupedJsonOperations, ...groupedColorOperations])].filter(op => !excludedOps.includes(op));
 const source = fs.readFileSync(new URL('../public/scripts/tool-engine.js', import.meta.url), 'utf8');
 const mediaSource = fs.readFileSync(new URL('../public/scripts/media-tools.js', import.meta.url), 'utf8');
@@ -54,10 +55,9 @@ if (duplicateSlugs.length) failures.push({op:'duplicate tool slugs',status:'FAIL
 if (toolText.includes('image-remove-background') || toolText.includes('在线抠图工具')) failures.push({op:'removed tool catalog',status:'FAIL',detail:'在线抠图工具仍出现在工具目录中'});
 if (toolText.includes('image-mirror') || toolText.includes('镜像图片生成器')) failures.push({op:'removed image mirror generator catalog',status:'FAIL',detail:'镜像图片生成器仍出现在工具目录中'});
 if (toolText.includes('image-sepia') || toolText.includes('棕褐色调滤镜')) failures.push({op:'removed sepia filter catalog',status:'FAIL',detail:'棕褐色调滤镜仍出现在工具目录中'});
-const declaredOps = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel' ,'image-lab','json-workbench','color-workbench'].includes(op));
+const declaredOps = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel' ,'image-lab','json-workbench','color-workbench','text-workbench','smart-codec','smart-security','smart-calc'].includes(op));
 const cases = new Set([...source.matchAll(/case '([^']+)'/g)].map(m => m[1]));
 const unmapped = declaredOps.filter(op => !cases.has(op));
-let passed=0; const failures=[];
 if(unmapped.length) failures.push({op:'catalog coverage',status:'FAIL',detail:`Missing handlers: ${unmapped.join(', ')}`});
 if (!pageSource.includes('id="json-operation"') || !toolText.includes('"operation": "json-workbench"')) failures.push({op:'JSON workbench UI coverage',status:'FAIL',detail:'Missing unified JSON selector or editor'});
 if (!pageSource.includes('id="color-operation"') || !toolText.includes('"operation": "color-workbench"')) failures.push({op:'Color workbench UI coverage',status:'FAIL',detail:'Missing unified color selector or editor'});
@@ -101,7 +101,7 @@ for (const path of browserScripts) {
 
 if (!excelSource.includes("from 'exceljs'") || !excelSource.includes('workbook.xlsx.load') || !excelSource.includes('book.xlsx.writeBuffer') || !pageSource.includes('id="excel-workbench"')) failures.push({op:'Excel tools UI coverage',status:'FAIL',detail:'Missing Excel converter UI or implementation'});
 if (!sqliteSource.includes("from 'sql.js'") || !sqliteSource.includes('new SQL.Database') || !sqliteSource.includes('db.export') || !pageSource.includes('id="sqlite-workbench"')) failures.push({op:'SQLite UI coverage',status:'FAIL',detail:'Missing SQLite editor UI or implementation'});
-if (!playbackSource.includes("getDisplayMedia") || !playbackSource.includes('playbackRate') || !pageSource.includes('id=\"screen-recorder-workbench\"')) failures.push({op:'audio/video tools UI coverage',status:'FAIL',detail:'Missing playback or screen recorder UI'});
+// 音频/视频播放与屏幕录制已删除：不再检查 getDisplayMedia / playbackRate / screen-recorder-workbench。
 if (!pdfRenderSource.includes("from 'pdfjs-dist'") || !pdfRenderSource.includes("from 'jszip'") || !pdfRenderSource.includes('getDocument') || !pageSource.includes('id="pdf-image-workbench"')) failures.push({op:'PDF-to-image UI coverage',status:'FAIL',detail:'Missing PDF render UI or implementation'});
 if (!pdfSource.includes("import { PDFDocument, degrees } from 'pdf-lib'") || !pdfSource.includes('copyPages') || !pageSource.includes('id="pdf-workbench"')) failures.push({op:'PDF tools UI coverage',status:'FAIL',detail:'Missing PDF editor UI or implementation'});
 if (!barcodeSource.includes("import bwipjs from 'bwip-js'") || !barcodeSource.includes('bwipjs.toCanvas') || !pageSource.includes('id="barcode-workbench"')) failures.push({op:'QR/barcode UI coverage',status:'FAIL',detail:'Missing barcode generator UI or implementation'});
@@ -128,4 +128,4 @@ console.log(`Smoke test: ${passed}/${operations.length} operations returned succ
 if(failures.length) { console.log(JSON.stringify(failures,null,2)); process.exitCode=1; }
 
 const mathCategory = toolText.split(/\{\s*"slug":\s*"/).slice(1).map(block => ({slug:block.match(/^([^"]+)/)?.[1],category:block.match(/"category":\s*"([^"]+)"/)?.[1]})).filter(tool => tool.category === '数学与数字').map(tool => tool.slug);
-if (JSON.stringify(mathCategory) !== JSON.stringify(['date-diff','unit-convert','temperature'])) throw new Error('数学与数字分类必须且只能保留日期间隔、长度单位和温度换算');
+if (JSON.stringify(mathCategory) !== JSON.stringify(['smart-calc'])) throw new Error('数学与数字分类必须且只能保留智能计算换算（smart-calc）');

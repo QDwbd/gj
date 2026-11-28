@@ -1,6 +1,8 @@
-# Utility Hub（在线工具站）
+# Utility Hub（智能在线工具站）
 
 这是一个可通过 GitHub 网页上传、由 Cloudflare Pages 构建发布的 Astro 项目。无需在本地安装 Node.js。
+
+本站只有 **11 个智能工作台**（文本、数据、编解码、颜色、图片、PDF、文件、安全、计算、码生成、SQLite），支持粘贴即识别、最近使用与收藏，全部本地处理、不上传。详细目录与已删除功能见 [TOOL-CATALOG.md](./TOOL-CATALOG.md)。
 
 ## GitHub + Cloudflare Pages 部署
 1. 在 GitHub 网页创建一个新仓库，例如 `utility-hub`（不要覆盖已有的博客仓库）。
@@ -13,3 +15,12 @@
 5. 点击 Save and Deploy。以后推送到 `main` 会自动重新部署。
 6. 部署成功后，在 Pages 项目的 **Custom domains** 中绑定子域名或专门用于工具站的域名。
 7. 将 `astro.config.mjs` 中 `https://example.com` 改成你实际使用的站点域名，再提交一次。
+
+## 本地开发与测试
+
+```bash
+npm install
+npm test     # 冒烟测试：覆盖 JSON/颜色等分组操作与各工作台 UI
+npm run build
+npm run preview
+```

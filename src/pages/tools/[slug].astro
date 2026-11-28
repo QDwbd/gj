@@ -5,18 +5,28 @@ export function getStaticPaths() {
   return tools.map(tool => ({ params: { slug: tool.slug }, props: { tool } }));
 }
 const { tool } = Astro.props;
+const isGeneric = ['text-workbench','json-workbench','smart-codec','color-workbench','smart-security','smart-calc'].includes(tool.operation);
+const related = tools.filter(t => t.slug !== tool.slug).slice(0, 3);
 ---
 <BaseLayout title={`${tool.name} - 在线工具箱`} description={tool.description}>
-  <div class="tool-page">
+  <div class="tool-page" data-slug={tool.slug}>
     <div class="breadcrumbs"><a href="/">首页</a><span>/</span><a href="/#all-tools">全部工具</a><span>/</span><span>{tool.name}</span></div>
     <section class="tool-intro">
       <a class="back-link" href="/">← 返回工具箱</a>
       <span class="eyebrow">{tool.category}</span>
       <h1>{tool.name}</h1>
       <p>{tool.description}</p>
+      <div class="tool-chips">
+        <span>本地处理 · 不上传</span><span>粘贴即用</span><span>Ctrl / ⌘ + Enter 运行</span>
+      </div>
     </section>
 
-    {tool.operation === 'image-editor' && <section id="image-workbench" class="workbench image-workbench" style="display:block">
+    {isGeneric && <section class="smart-banner">
+      <div><strong>✦ 智能识别</strong><p>不知道该选哪个功能？直接粘贴内容，点智能识别——系统会按内容特征自动判断格式并切换到对应功能。</p></div>
+      <div class="smart-banner-actions"><button id="smart-detect" class="primary-button" type="button">智能识别并运行</button><span id="smart-result" role="status"></span></div>
+    </section>}
+
+    {tool.slug === 'smart-image' && <section id="image-workbench" class="workbench image-workbench" style="display:block">
       <div class="workbench-head"><div><span class="status-dot"></span><strong>图片编辑工作台</strong></div><span class="privacy-label">图片在本地浏览器处理</span></div>
       <label class="field-label" for="image-file">选择图片（PNG / JPEG / WebP，最大 25 MB）</label>
       <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" />
@@ -47,70 +57,71 @@ const { tool } = Astro.props;
       <p class="muted">说明：裁剪采用居中裁剪；GIF 等动图会按浏览器解码后的静态帧处理。复杂透明图像导出为 JPEG 时会由浏览器按其默认方式处理透明区域。</p>
     </section>}
 
-
-    {['image-to-base64', 'base64-to-image', 'svg-to-png'].includes(tool.operation) && <section id="media-workbench" class="workbench media-workbench" data-media-operation={tool.operation} style="display:block">
+    {tool.slug === 'smart-image' && <section id="media-workbench" class="workbench media-workbench" data-media-operation="image-to-base64" style="display:block">
       <div class="workbench-head"><div><span class="status-dot"></span><strong>图片转换工作台</strong></div><span class="privacy-label">本地浏览器处理</span></div>
-      {tool.operation === 'image-to-base64' && <div>
+      <label class="field-label" for="media-mode">转换模式</label>
+      <select id="media-mode" class="text-operation-select" data-mode-param="mediamode"><option value="image-to-base64">图片转 Base64</option><option value="base64-to-image">Base64 转图片</option><option value="svg-to-png">SVG 转 PNG</option></select>
+      <div data-media-variant="image-to-base64">
         <label class="field-label" for="media-image-file">选择图片（PNG / JPEG / WebP / GIF / AVIF，最大 20 MB）</label>
         <input id="media-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" />
         <div class="action-row"><button id="media-convert" class="primary-button" type="button">转换为 Base64</button><button id="media-clear" class="secondary-button" type="button">清空</button></div>
         <label class="field-label" for="media-base64-output">Data URL 结果</label><textarea id="media-base64-output" rows="8" readonly spellcheck="false"></textarea>
         <button id="media-copy" class="secondary-button" type="button">复制结果</button>
-      </div>}
-      {tool.operation === 'base64-to-image' && <div>
+      </div>
+      <div data-media-variant="base64-to-image">
         <label class="field-label" for="media-base64-input">Base64 或 Data URL</label><textarea id="media-base64-input" rows="7" spellcheck="false" placeholder="粘贴 data:image/png;base64,... 或纯 Base64"></textarea>
         <label class="field-label" for="media-mime">纯 Base64 的图片格式</label><select id="media-mime"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/gif">GIF</option><option value="image/avif">AVIF</option></select>
         <div class="action-row"><button id="media-convert" class="primary-button" type="button">解码预览</button><button id="media-download" class="secondary-button" type="button" disabled>下载图片</button><button id="media-clear" class="secondary-button" type="button">清空</button></div>
         <img id="media-image-preview" alt="Base64 解码后的图片预览" style="display:block;max-width:100%;max-height:600px;margin:16px auto" />
-      </div>}
-      {tool.operation === 'svg-to-png' && <div>
+      </div>
+      <div data-media-variant="svg-to-png">
         <label class="field-label" for="media-svg-input">SVG 源码</label><textarea id="media-svg-input" rows="9" spellcheck="false" placeholder="<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;300&quot; height=&quot;100&quot;><rect width=&quot;300&quot; height=&quot;100&quot; fill=&quot;#4263eb&quot;/></svg>"></textarea>
         <div style="display:flex;flex-wrap:wrap;gap:16px;margin:12px 0"><label>宽度 px <input id="media-svg-width" type="number" min="1" max="4096" value="600" /></label><label>高度 px <input id="media-svg-height" type="number" min="1" max="4096" value="300" /></label></div>
         <div class="action-row"><button id="media-convert" class="primary-button" type="button">渲染 PNG</button><button id="media-download" class="secondary-button" type="button" disabled>下载 PNG</button><button id="media-clear" class="secondary-button" type="button">清空</button></div>
         <canvas id="media-svg-canvas" hidden style="max-width:100%;height:auto;margin:16px auto"></canvas>
-      </div>}
+      </div>
       <p id="media-status" role="status">选择文件或输入内容开始转换。数据不会主动上传到服务器。</p>
     </section>}
 
-
-    {['qr-generator', 'barcode-generator'].includes(tool.operation) && <section id="barcode-workbench" class="workbench barcode-workbench" data-barcode-operation={tool.operation} style="display:block">
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>{tool.operation === 'qr-generator' ? '二维码生成工作台' : '条码生成工作台'}</strong></div><span class="privacy-label">浏览器本地生成</span></div>
-      {tool.operation === 'barcode-generator' && <label class="field-label" for="barcode-type">条码标准</label>}
-      {tool.operation === 'barcode-generator' && <select id="barcode-type"><option value="code128">Code 128（通用）</option><option value="code39">Code 39</option><option value="ean13">EAN-13（13 位商品码）</option><option value="ean8">EAN-8（8 位商品码）</option><option value="upca">UPC-A（12 位商品码）</option><option value="itf14">ITF-14（14 位物流码）</option></select>}
+    {tool.slug === 'smart-qr' && <section id="barcode-workbench" class="workbench barcode-workbench" data-barcode-operation="qr-generator" style="display:block">
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>智能码生成工作台</strong></div><span class="privacy-label">浏览器本地生成</span></div>
+      <label class="field-label" for="qr-mode">码类型</label>
+      <select id="qr-mode" class="text-operation-select" data-mode-param="qrmode"><option value="qr-generator">二维码</option><option value="barcode-generator">条码（Code 128 / EAN / UPC）</option></select>
+      <div class="barcode-only"><label class="field-label" for="barcode-type">条码标准</label><select id="barcode-type"><option value="code128">Code 128（通用）</option><option value="code39">Code 39</option><option value="ean13">EAN-13（13 位商品码）</option><option value="ean8">EAN-8（8 位商品码）</option><option value="upca">UPC-A（12 位商品码）</option><option value="itf14">ITF-14（14 位物流码）</option></select></div>
       <label class="field-label" for="barcode-text">编码内容</label>
       <textarea id="barcode-text" rows="4" spellcheck="false" placeholder="输入网址、文本或符合所选标准的条码数字"></textarea>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0">
         <label>缩放倍率 <input id="barcode-scale" type="number" min="1" max="10" value="3" /></label>
         <label>边距 <input id="barcode-padding" type="number" min="0" max="30" value="10" /></label>
-        {tool.operation === 'barcode-generator' && <label>条码高度（毫米） <input id="barcode-height" type="number" min="5" max="100" value="15" /></label>}
+        <div class="barcode-only"><label>条码高度（毫米） <input id="barcode-height" type="number" min="5" max="100" value="15" /></label></div>
         <label>前景色 <input id="barcode-foreground" type="color" value="#000000" /></label>
         <label>背景色 <input id="barcode-background" type="color" value="#ffffff" /></label>
       </div>
-      {tool.operation === 'barcode-generator' && <label><input id="barcode-human-readable" type="checkbox" checked /> 显示可读数字</label>}
+      <div class="barcode-only"><label><input id="barcode-human-readable" type="checkbox" checked /> 显示可读数字</label></div>
       <div class="action-row" style="margin-top:16px"><button id="barcode-generate" class="primary-button" type="button">生成</button><button id="barcode-download" class="secondary-button" type="button" disabled>下载 PNG</button><button id="barcode-reset" class="secondary-button" type="button">重置</button></div>
       <div style="margin-top:18px;overflow:auto;text-align:center"><canvas id="barcode-canvas" hidden style="max-width:100%;height:auto"></canvas></div>
       <p id="barcode-status" role="status">生成在本地完成；条码数字格式会按所选标准校验。</p>
     </section>}
 
-
-    {['pdf-page-editor', 'pdf-merge'].includes(tool.operation) && <section id="pdf-workbench" class="workbench pdf-workbench" data-pdf-operation={tool.operation} style="display:block">
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>{tool.operation === 'pdf-page-editor' ? 'PDF 页面整理工作台' : 'PDF 合并工作台'}</strong></div><span class="privacy-label">文件在浏览器本地处理</span></div>
-      {tool.operation === 'pdf-page-editor' && <div>
+    {tool.slug === 'smart-pdf' && <section id="pdf-workbench" class="workbench pdf-workbench" data-pdf-operation="pdf-merge" style="display:block">
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>PDF 合并 / 页面整理工作台</strong></div><span class="privacy-label">文件在浏览器本地处理</span></div>
+      <label class="field-label" for="pdf-mode">处理模式</label>
+      <select id="pdf-mode" class="text-operation-select" data-mode-param="pdfmode"><option value="pdf-merge">合并多个 PDF</option><option value="pdf-page-editor">页面整理（重排 / 删除 / 旋转）</option></select>
+      <div data-pdf-variant="pdf-page-editor">
         <label class="field-label" for="pdf-file">选择 PDF 文件（最大 80 MB）</label><input id="pdf-file" type="file" accept="application/pdf,.pdf" />
         <label class="field-label" for="pdf-page-order">输出页码顺序 / 保留页码</label><input id="pdf-page-order" type="text" placeholder="留空保留全部；例如 3,1,2-4 表示按该顺序输出" />
         <label class="field-label" for="pdf-rotation">输出页面旋转角度</label><select id="pdf-rotation"><option value="0">不旋转</option><option value="90">顺时针 90°</option><option value="180">180°</option><option value="270">顺时针 270°</option></select>
         <p class="muted">页码从 1 开始；用逗号分隔单页或范围。未列出的页会被删除，重复页码会复制对应页面。</p>
-      </div>}
-      {tool.operation === 'pdf-merge' && <div>
+      </div>
+      <div data-pdf-variant="pdf-merge">
         <label class="field-label" for="pdf-files">选择多个 PDF 文件（2–20 个，总计最大 100 MB）</label><input id="pdf-files" type="file" accept="application/pdf,.pdf" multiple />
         <p class="muted">合并顺序与文件选择列表顺序一致。加密或损坏的 PDF 可能无法处理。</p>
-      </div>}
-      <div class="action-row" style="margin-top:16px"><button id="pdf-process" class="primary-button" type="button">{tool.operation === 'pdf-page-editor' ? '应用页面设置' : '合并 PDF'}</button><button id="pdf-download" class="secondary-button" type="button" disabled>下载 PDF</button><button id="pdf-reset" class="secondary-button" type="button">重置</button></div>
+      </div>
+      <div class="action-row" style="margin-top:16px"><button id="pdf-process" class="primary-button" type="button">处理 PDF</button><button id="pdf-download" class="secondary-button" type="button" disabled>下载 PDF</button><button id="pdf-reset" class="secondary-button" type="button">重置</button></div>
       <p id="pdf-status" role="status">请选择 PDF 文件开始。文件内容不会主动上传到服务器。</p>
     </section>}
 
-
-    {tool.operation === 'pdf-to-images' && <section id="pdf-image-workbench" class="workbench pdf-image-workbench" data-pdf-operation="pdf-to-images" style="display:block">
+    {tool.slug === 'smart-pdf' && <section id="pdf-image-workbench" class="workbench pdf-image-workbench" data-pdf-operation="pdf-to-images" style="display:block">
       <div class="workbench-head"><div><span class="status-dot"></span><strong>PDF 转图片工作台</strong></div><span class="privacy-label">浏览器本地渲染</span></div>
       <label class="field-label" for="pdf-image-file">选择 PDF 文件（最大 80 MB）</label><input id="pdf-image-file" type="file" accept="application/pdf,.pdf" />
       <label class="field-label" for="pdf-image-pages">要导出的页码</label><input id="pdf-image-pages" type="text" placeholder="留空导出全部；例如 1,3-5" />
@@ -124,27 +135,7 @@ const { tool } = Astro.props;
       <div id="pdf-image-preview" style="margin-top:16px"></div>
     </section>}
 
-
-    {['audio-player', 'video-speed'].includes(tool.operation) && <section id="playback-workbench" class="workbench playback-workbench" data-playback-operation={tool.operation} style="display:block">
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>{tool.operation === 'audio-player' ? '本地音频播放器' : '视频变速工作台'}</strong></div><span class="privacy-label">本地播放，不上传文件</span></div>
-      <label class="field-label" for="playback-file">{tool.operation === 'audio-player' ? '选择音频文件（最大 200 MB）' : '选择视频文件（最大 200 MB）'}</label>
-      <input id="playback-file" type="file" accept={tool.operation === 'audio-player' ? 'audio/*' : 'video/*'} />
-      <label class="field-label" for="playback-speed">播放速度</label>
-      <select id="playback-speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
-      {tool.operation === 'audio-player' && <audio id="playback-player" controls style="display:block;width:100%;margin:16px 0"></audio>}
-      {tool.operation === 'video-speed' && <video id="playback-player" controls playsinline style="display:block;width:100%;max-height:560px;background:#111;margin:16px 0"></video>}
-      <p id="playback-status" role="status">请选择本地媒体文件开始播放。</p>
-    </section>}
-    {tool.operation === 'screen-recorder' && <section id="screen-recorder-workbench" class="workbench screen-recorder-workbench" style="display:block">
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>屏幕录制工作台</strong></div><span class="privacy-label">需你主动授权共享屏幕</span></div>
-      <label><input id="record-audio" type="checkbox" /> 同时录制系统音频（取决于浏览器和共享选项）</label>
-      <p class="muted">点击开始后，在浏览器弹出的系统窗口中选择要共享的屏幕、窗口或标签页。录制会保存在本地并以 WebM 格式下载。</p>
-      <div class="action-row"><button id="record-start" class="primary-button" type="button">开始录制</button><button id="record-stop" class="secondary-button" type="button" disabled>停止并下载</button></div>
-      <p id="record-status" role="status">尚未开始录制。浏览器会在授权前询问你要共享的内容。</p>
-    </section>}
-
-
-    {tool.operation === 'sqlite-browser' && <section id="sqlite-workbench" class="workbench sqlite-workbench" style="display:block">
+    {tool.slug === 'smart-db' && <section id="sqlite-workbench" class="workbench sqlite-workbench" style="display:block">
       <div class="workbench-head"><div><span class="status-dot"></span><strong>SQLite 数据库工作台</strong></div><span class="privacy-label">数据库在浏览器本地处理</span></div>
       <label class="field-label" for="sqlite-file">选择 SQLite 数据库（最大 50 MB）</label><input id="sqlite-file" type="file" accept=".db,.sqlite,.sqlite3,application/x-sqlite3,application/vnd.sqlite3" />
       <label class="field-label" for="sqlite-query">SQL 语句</label><textarea id="sqlite-query" rows="8" spellcheck="false" placeholder="打开数据库后输入 SQL，例如 SELECT name FROM sqlite_master;"></textarea>
@@ -154,28 +145,33 @@ const { tool } = Astro.props;
       <div id="sqlite-results" style="margin-top:16px"></div>
     </section>}
 
-
-    {['excel-to-json', 'excel-to-html'].includes(tool.operation) && <section id="excel-workbench" class="workbench excel-workbench" data-excel-operation={tool.operation} style="display:block">
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>{tool.operation === 'excel-to-json' ? 'Excel 转 JSON 工作台' : 'Excel 转 HTML 工作台'}</strong></div><span class="privacy-label">本地浏览器处理</span></div>
-      <label class="field-label" for="excel-file">选择 XLSX 文件（最大 50 MB；不支持旧版 XLS）</label><input id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
-      <label class="field-label" for="excel-sheet">工作表</label><select id="excel-sheet"></select>
-      <div class="action-row"><button id="excel-convert" class="primary-button" type="button">转换</button><button id="excel-copy" class="secondary-button" type="button">复制结果</button></div>
-      <label class="field-label" for="excel-result">转换结果</label><textarea id="excel-result" rows="12" readonly spellcheck="false" placeholder="转换结果会显示在这里…"></textarea>
-      <p id="excel-status" role="status">请选择 XLSX 文件开始。</p>
+    {tool.slug === 'smart-file' && <section id="excel-workbench" class="workbench excel-workbench" data-excel-operation="excel-to-json" style="display:block">
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>Excel / 文件转换工作台</strong></div><span class="privacy-label">本地浏览器处理</span></div>
+      <label class="field-label" for="excel-mode">转换模式</label>
+      <select id="excel-mode" class="text-operation-select" data-mode-param="excelmode"><option value="excel-to-json">Excel 转 JSON</option><option value="excel-to-html">Excel 转 HTML 表格</option><option value="json-to-excel">JSON 转 Excel</option></select>
+      <div data-excel-variant="excel-to-json excel-to-html">
+        <label class="field-label" for="excel-file">选择 XLSX 文件（最大 50 MB；不支持旧版 XLS）</label><input id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <label class="field-label" for="excel-sheet">工作表</label><select id="excel-sheet"></select>
+        <div class="action-row"><button id="excel-convert" class="primary-button" type="button">转换</button><button id="excel-copy" class="secondary-button" type="button">复制结果</button></div>
+        <label class="field-label" for="excel-result">转换结果</label><textarea id="excel-result" rows="12" readonly spellcheck="false" placeholder="转换结果会显示在这里…"></textarea>
+        <p id="excel-status" role="status">请选择 XLSX 文件开始。</p>
+      </div>
+      <div data-excel-variant="json-to-excel">
+        <label class="field-label" for="excel-json">JSON 对象数组</label><textarea id="excel-json" rows="10" spellcheck="false" placeholder="[{&quot;name&quot;:&quot;Ada&quot;,&quot;age&quot;:30}]"></textarea>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0"><label>工作表名称 <input id="excel-sheet-name" type="text" maxlength="31" value="Sheet1" /></label><label>文件名 <input id="excel-filename" type="text" value="export.xlsx" /></label></div>
+        <div class="action-row"><button id="excel-export" class="primary-button" type="button">生成并下载 XLSX</button></div>
+        <p id="excel-status" role="status">输入 JSON 对象数组即可生成工作簿。</p>
+      </div>
     </section>}
-    {tool.operation === 'json-to-excel' && <section id="excel-workbench" class="workbench excel-workbench" data-excel-operation={tool.operation} style="display:block">
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>JSON 转 Excel 工作台</strong></div><span class="privacy-label">本地生成文件</span></div>
-      <label class="field-label" for="excel-json">JSON 对象数组</label><textarea id="excel-json" rows="10" spellcheck="false" placeholder="[{&quot;name&quot;:&quot;Ada&quot;,&quot;age&quot;:30}]"></textarea>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0"><label>工作表名称 <input id="excel-sheet-name" type="text" maxlength="31" value="Sheet1" /></label><label>文件名 <input id="excel-filename" type="text" value="export.xlsx" /></label></div>
-      <div class="action-row"><button id="excel-export" class="primary-button" type="button">生成并下载 XLSX</button></div>
-      <p id="excel-status" role="status">输入 JSON 对象数组即可生成工作簿。</p>
-    </section>}
 
-
-    {tool.operation === 'image-lab' && <section id="image-lab-workbench" class="workbench image-lab-workbench" data-image-slug={tool.slug} style="display:block">
+    {tool.slug === 'smart-image' && <section id="image-lab-workbench" class="workbench image-lab-workbench" data-image-slug="smart-image" style="display:block">
       <div class="image-lab-top">
         <div><span class="status-dot"></span><strong>专业图片处理台</strong><span class="image-lab-local">100% 浏览器本地处理</span></div>
         <span class="image-lab-hint">支持 PNG、JPG、WebP、GIF、AVIF 等常见图片</span>
+      </div>
+      <div style="padding:16px 22px 0">
+        <label class="field-label" for="lab-smart-mode" style="margin-top:0">处理模式（切换后按该模式处理，支持尺寸、旋转、亮度、滤镜、水印等）</label>
+        <select id="lab-smart-mode" class="text-operation-select" data-mode-param="labmode"><option value="image-size">尺寸与裁切</option><option value="image-transform">旋转与翻转</option><option value="image-brightness">亮度调整</option><option value="image-contrast">对比度调整</option><option value="image-saturation">饱和度调整</option><option value="image-grayscale">灰度转换</option><option value="image-blur">图片模糊</option><option value="image-sharpen">图像锐化</option><option value="image-pixelate">图片像素化</option><option value="image-watermark-tile">平铺水印</option><option value="image-rounded-corners">圆角图片</option><option value="image-quality">图片质量压缩</option><option value="png-to-jpg">PNG 转 JPG</option><option value="jpg-to-webp">JPG 转 WebP</option></select>
       </div>
       <div class="image-lab-layout">
         <aside class="image-lab-sidebar">
@@ -221,7 +217,7 @@ const { tool } = Astro.props;
       </div>
     </section>}
 
-    <section class="workbench" style={["image-editor", "image-to-base64", "base64-to-image", "svg-to-png", "qr-generator", "barcode-generator", "pdf-page-editor", "pdf-merge", "pdf-to-images", "audio-player", "video-speed", "screen-recorder", "sqlite-browser", "excel-to-json", "excel-to-html", "json-to-excel", "image-lab"].includes(tool.operation) ? "display:none" : undefined} data-operation={tool.operation} data-tool-name={tool.name}>
+    {isGeneric && <section class="workbench" data-operation={tool.operation} data-tool-name={tool.name}>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>在线工作台</strong></div><span class="privacy-label">在浏览器中处理</span></div>
       {tool.operation === 'text-workbench' && <div class="text-tool-intro"><div><span class="text-tool-kicker">TEXT WORKSPACE</span><strong>简洁、高效的文本处理空间</strong><small>输入内容后运行工具，结果可直接复制或继续编辑</small></div><span class="text-local-badge">本地处理 · 不上传文本</span></div>}
       {tool.operation === 'text-workbench' && <label class="field-label" for="text-operation">选择文本功能</label>}
@@ -232,6 +228,26 @@ const { tool } = Astro.props;
       </select>}
       {tool.operation === 'json-workbench' && <div class="text-tool-intro"><div><span class="text-tool-kicker">JSON & DATA WORKSPACE</span><strong>JSON 与数据格式处理中心</strong><small>格式整理、结构转换、字段处理和代码模型生成集中完成</small></div><span class="text-local-badge">本地处理 · 不上传数据</span></div>}
       {tool.operation === 'json-workbench' && <label class="field-label" for="json-operation">选择处理功能</label>}
+      {tool.operation === 'smart-codec' && <div class="text-tool-intro"><div><span class="text-tool-kicker">SMART CODEC</span><strong>粘贴即识别的编解码中心</strong><small>自动识别 Base64、URL、JWT、十六进制等格式，也可以手动选择</small></div><span class="text-local-badge">本地处理 · 不上传数据</span></div>}
+      {tool.operation === 'smart-codec' && <label class="field-label" for="codec-operation">选择编解码功能（auto 为智能识别）</label>}
+      {tool.operation === 'smart-codec' && <select id="codec-operation" class="text-operation-select">
+        <option value="auto">✦ 智能识别（自动判断格式）</option>
+        <optgroup label="URL"><option value="url-encode">URL 编码</option><option value="url-decode">URL 解码</option><option value="url-parse">URL 解析</option><option value="querystring-parse">查询参数解析</option><option value="querystring-build">查询参数生成</option></optgroup>
+        <optgroup label="Base64 / 二进制"><option value="base64-encode">Base64 编码</option><option value="base64-decode">Base64 解码</option><option value="base64url-encode">Base64URL 编码</option><option value="base64url-decode">Base64URL 解码</option><option value="hex-encode">文本转十六进制</option><option value="hex-decode">十六进制转文本</option><option value="binary-encode">文本转二进制</option><option value="binary-decode">二进制转文本</option></optgroup>
+        <optgroup label="Unicode / HTML / JWT"><option value="unicode-inspect">Unicode 查看器</option><option value="unicode-escape">Unicode 转义</option><option value="unicode-unescape">Unicode 反转义</option><option value="html-encode">HTML 实体编码</option><option value="html-decode">HTML 实体解码</option><option value="jwt-decode">JWT 解码（不验证签名）</option></optgroup>
+      </select>}
+      {tool.operation === 'smart-security' && <div class="text-tool-intro"><div><span class="text-tool-kicker">SECURITY WORKSPACE</span><strong>安全生成与摘要工具箱</strong><small>密码、UUID 与哈希全部在本地生成与计算</small></div><span class="text-local-badge">本地处理 · 不上传数据</span></div>}
+      {tool.operation === 'smart-security' && <label class="field-label" for="security-operation">选择安全功能</label>}
+      {tool.operation === 'smart-security' && <select id="security-operation" class="text-operation-select">
+        <option value="password-gen">随机密码生成器</option><option value="uuid-gen">UUID 生成器</option><option value="uuid-bulk">批量 UUID 生成</option><option value="password-strength">密码强度检查</option><option value="hash-sha256">SHA-256 计算</option><option value="hash-sha1">SHA-1 计算</option><option value="hash-sha512">SHA-512 计算</option><option value="hmac-sha256">HMAC-SHA256</option>
+      </select>}
+      {tool.operation === 'smart-calc' && <div class="text-tool-intro"><div><span class="text-tool-kicker">SMART CALCULATOR</span><strong>计算与换算中心</strong><small>表达式、统计、单位、温度、日期与日常费用一次算清</small></div><span class="text-local-badge">本地计算 · 不上传数据</span></div>}
+      {tool.operation === 'smart-calc' && <label class="field-label" for="calc-operation">选择计算功能</label>}
+      {tool.operation === 'smart-calc' && <select id="calc-operation" class="text-operation-select">
+        <optgroup label="计算"><option value="calculator">计算器（表达式）</option><option value="percentage">百分比计算</option><option value="percent-change">百分比变化</option><option value="average">平均值</option><option value="median">中位数</option><option value="sum">求和</option><option value="random-number">随机数生成</option><option value="number-base">进制转换</option><option value="round-number">数字舍入</option></optgroup>
+        <optgroup label="换算与日期"><option value="unit-convert">长度单位换算</option><option value="temperature">温度换算</option><option value="date-diff">日期间隔计算</option><option value="weekday">星期计算</option><option value="date-timestamp">日期转时间戳</option><option value="timestamp-date">时间戳转日期</option><option value="number-format">数字千分位格式化</option><option value="byte-convert">字节单位换算</option></optgroup>
+        <optgroup label="生活"><option value="bmi">BMI 计算器</option><option value="calorie-estimate">每日热量估算</option><option value="tip-calculator">小费计算器</option><option value="loan-payment">贷款月供计算</option><option value="discount">折扣计算器</option><option value="split-bill">账单分摊</option></optgroup>
+      </select>}
       {tool.operation === 'color-workbench' && <label class="field-label" for="color-operation">选择颜色功能</label>}
       {tool.operation === 'json-workbench' && <select id="json-operation" class="text-operation-select">
         <optgroup label="JSON 基础"><option value="json-format">JSON 格式化</option><option value="json-minify">JSON 压缩</option><option value="json-validate">JSON 校验</option><option value="json-key-sort">JSON 键排序</option><option value="json-stringify">JSON 字符串化</option><option value="json-unstringify">JSON 字符串还原</option><option value="json-array-dedupe">JSON 数组去重</option></optgroup>
@@ -244,7 +260,7 @@ const { tool } = Astro.props;
         <optgroup label="颜色分析与生成"><option value="color-contrast">颜色对比度</option><option value="color-luminance">相对亮度</option><option value="color-invert">颜色反转</option><option value="color-random">随机颜色</option><option value="color-palette">配色板生成</option></optgroup>
       </select>}
       <div id="tool-controls" class="tool-controls"></div>
-      {(tool.category === '文本工具' || tool.operation === 'json-workbench' || tool.operation === 'color-workbench') ? <div class="text-tool-editor">
+      {(tool.category === '文本工具' || tool.operation === 'json-workbench' || tool.operation === 'color-workbench' || ['smart-codec','smart-security','smart-calc'].includes(tool.operation)) ? <div class="text-tool-editor">
         <div class="text-editor-panel">
           <div class="text-editor-heading"><label class="field-label" for="tool-input">输入文本</label><span id="text-input-stats">0 字符 · 0 行</span></div>
           <textarea id="tool-input" rows="14" spellcheck="false" placeholder="在这里输入或粘贴文本…"></textarea>
@@ -263,18 +279,67 @@ const { tool } = Astro.props;
       <label class="field-label output-label" for="tool-output">处理结果</label>
       <textarea id="tool-output" rows="9" readonly spellcheck="false" placeholder="结果将显示在这里…"></textarea>
       <div class="action-row bottom-actions"><span id="output-meta">结果仅在本页显示</span><button id="copy-tool" class="secondary-button">复制结果</button></div></>}
+    </section>}
+
+    <section class="related-panel">
+      <div class="section-heading"><div><span class="eyebrow">KEEP GOING</span><h2>相关工作台</h2></div><button id="example-fill" class="secondary-button" type="button">✦ 填入示例</button></div>
+      <div class="tool-grid">
+        {related.map(t => <a class="tool-card" href={`/tools/${t.slug}/`}><span class="tool-symbol">{t.name.slice(0,1)}</span><span class="tool-copy"><strong>{t.name}</strong><small>{t.description}</small></span><span class="card-arrow">→</span></a>)}
+      </div>
     </section>
     <section class="info-panel"><h2>使用说明</h2><p>{tool.description} 本工具优先在你的浏览器本地处理输入内容。请注意，格式转换工具对复杂或非标准输入可能需要手动检查结果。</p><p class="muted">隐私提示：此工具页面不主动上传输入文本。请不要将密码、私钥或其他敏感数据粘贴到不可信的网页中。</p></section>
     <a class="more-link" href="/">← 浏览更多在线工具</a>
   </div>
-  <script type="module" src="/scripts/tool-engine.js"></script>
+  <script>
+    (function () {
+      try {
+        var slug = (document.querySelector('.tool-page') || {}).dataset ? document.querySelector('.tool-page').dataset.slug : '';
+        if (slug) {
+          var recent = JSON.parse(localStorage.getItem('gj-recent') || '[]');
+          recent = [slug].concat(recent.filter(function (x) { return x !== slug; })).slice(0, 6);
+          localStorage.setItem('gj-recent', JSON.stringify(recent));
+        }
+      } catch (e) {}
+      var params = new URLSearchParams(location.search);
+      function pick(param, def, valid) { var v = params.get(param); return valid.indexOf(v) >= 0 ? v : def; }
+      function bindMode(selectId, param, apply) {
+        var sel = document.getElementById(selectId);
+        if (!sel) return;
+        var val = pick(param, sel.value, Array.prototype.map.call(sel.options, function (o) { return o.value; }));
+        sel.value = val; apply(val);
+        sel.addEventListener('change', function () { var p = new URLSearchParams(location.search); p.set(param, sel.value); location.search = p.toString(); });
+      }
+      function prune(attr, mode) {
+        document.querySelectorAll('[' + attr + ']').forEach(function (el) {
+          if (el.getAttribute(attr).split(' ').indexOf(mode) < 0) el.remove();
+        });
+      }
+      bindMode('pdf-mode', 'pdfmode', function (v) { var r = document.querySelector('#pdf-workbench'); if (r) r.dataset.pdfOperation = v; prune('data-pdf-variant', v); var b = document.querySelector('#pdf-process'); if (b) b.textContent = v === 'pdf-page-editor' ? '应用页面设置' : '合并 PDF'; });
+      bindMode('excel-mode', 'excelmode', function (v) { var r = document.querySelector('#excel-workbench'); if (r) r.dataset.excelOperation = v; prune('data-excel-variant', v); });
+      bindMode('media-mode', 'mediamode', function (v) { var r = document.querySelector('#media-workbench'); if (r) r.dataset.mediaOperation = v; prune('data-media-variant', v); });
+      bindMode('qr-mode', 'qrmode', function (v) { var r = document.querySelector('#barcode-workbench'); if (r) r.dataset.barcodeOperation = v; var only = document.querySelectorAll('.barcode-only'); only.forEach(function (el) { el.hidden = v !== 'barcode-generator'; }); });
+      bindMode('lab-smart-mode', 'labmode', function (v) { var r = document.querySelector('#image-lab-workbench'); if (r) r.dataset.imageSlug = v; });
+      var fill = document.getElementById('example-fill');
+      if (fill) {
+        var input = document.getElementById('tool-input');
+        if (!input) { fill.hidden = true; }
+        else fill.addEventListener('click', function () {
+          var op = (document.querySelector('.workbench') || {}).dataset ? document.querySelector('.workbench').dataset.operation : '';
+          var samples = { 'text-workbench': 'Hello World\nhello world\nHello World', 'json-workbench': '{\n  "name": "Alice",\n  "count": 3\n}', 'smart-codec': 'aGVsbG8=', 'color-workbench': '#4263eb', 'smart-security': 'generate', 'smart-calc': '(12 + 8) * 3' };
+          input.value = samples[op] || 'Hello, world!';
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.focus();
+        });
+      }
+    })();
+  </script>
+  {isGeneric && <script type="module" src="/scripts/tool-engine.js"></script>}
   <script type="module" src="/scripts/image-editor.js"></script>
   <script type="module" src="/scripts/image-lab.js"></script>
   <script type="module" src="/scripts/media-tools.js"></script>
   <script src="../../scripts/barcode-tools.js"></script>
   <script src="../../scripts/pdf-tools.js"></script>
   <script src="../../scripts/pdf-render.js"></script>
-  <script src="../../scripts/media-playback.js"></script>
   <script src="../../scripts/sqlite-browser.js"></script>
   <script src="../../scripts/excel-tools.js"></script>
 </BaseLayout>
