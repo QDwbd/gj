@@ -200,18 +200,11 @@ export const tools: Tool[] = [  {
     "operation": "pdf-page-editor"
   },
   {
-    "slug": "pdf-to-images",
-    "name": "PDF 转图片",
+    "slug": "pdf-image-codec",
+    "name": "PDF 与图片互转",
     "category": "PDF 工具",
-    "description": "把 PDF 页面渲染为 PNG 图片并打包下载",
-    "operation": "pdf-to-images"
-  },
-  {
-    "slug": "images-to-pdf",
-    "name": "图片转 PDF",
-    "category": "PDF 工具",
-    "description": "多张图片合成一个 PDF，每页一图，支持排序",
-    "operation": "images-to-pdf"
+    "description": "PDF 与图片双向互转，可切换方向",
+    "operation": "pdf-image-codec"
   },
   {
     "slug": "pdf-to-text",
@@ -249,11 +242,11 @@ export const tools: Tool[] = [  {
     "operation": "txt-to-pdf"
   },
   {
-    "slug": "excel-to-json",
-    "name": "Excel 转 JSON",
+    "slug": "json-excel-codec",
+    "name": "JSON 与 Excel 互转",
     "category": "表格工具",
-    "description": "把 XLSX 工作表转换成 JSON 数据",
-    "operation": "excel-to-json"
+    "description": "JSON 与 XLSX 双向互转，可切换方向",
+    "operation": "json-excel-codec"
   },
   {
     "slug": "excel-to-html",
@@ -263,25 +256,11 @@ export const tools: Tool[] = [  {
     "operation": "excel-to-html"
   },
   {
-    "slug": "json-to-excel",
-    "name": "JSON 转 Excel",
+    "slug": "csv-excel-codec",
+    "name": "CSV 与 Excel 互转",
     "category": "表格工具",
-    "description": "把 JSON 对象数组生成 XLSX 工作簿并下载",
-    "operation": "json-to-excel"
-  },
-  {
-    "slug": "csv-to-excel",
-    "name": "CSV 转 Excel",
-    "category": "表格工具",
-    "description": "把 CSV 文件转换成 XLSX 工作簿并下载，支持分隔符选择与表头识别",
-    "operation": "csv-to-excel"
-  },
-  {
-    "slug": "excel-to-csv",
-    "name": "Excel 转 CSV",
-    "category": "表格工具",
-    "description": "把 XLSX 工作表转换成 CSV 文本，可复制或下载",
-    "operation": "excel-to-csv"
+    "description": "CSV 与 XLSX 双向互转，可切换方向",
+    "operation": "csv-excel-codec"
   },
   {
     "slug": "sqlite-browser",

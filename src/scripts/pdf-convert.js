@@ -14,7 +14,7 @@ if (root) {
     setTimeout(() => URL.revokeObjectURL(url), 1200);
   };
   const isPdfFile = file => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-  if (op === 'images-to-pdf') {
+  if (op === 'pdf-image-codec') {
     const fileInput = document.querySelector('#images-pdf-files');
     const list = document.querySelector('#images-pdf-list');
     const generate = document.querySelector('#images-pdf-generate');

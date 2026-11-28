@@ -7,7 +7,7 @@ export function getStaticPaths() {
 const { tool } = Astro.props;
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
 // 文件类工具（原工作台内功能独立成页）：不走通用输入/输出引擎，各自用专属脚本。
-const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','images-to-pdf','pdf-to-text','pdf-split','excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser','file-reader','file-editor'];
+const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-image-codec','pdf-to-text','pdf-split','json-excel-codec','excel-to-html','csv-excel-codec','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser','file-reader','file-editor'];
 const isFileTool = FILE_OPS.includes(tool.operation);
 const showGeneric = !isBarcode && !isFileTool;
 const op = tool.operation;
@@ -26,8 +26,7 @@ const HINTS: Record<string, string> = {
   'image-lab': '批量导入图片，选处理模式调参数，逐张下载结果。',
   'pdf-merge': '选 2–20 个 PDF，按顺序合并成一个。',
   'pdf-page-editor': '选一个 PDF，填页码顺序重排、删除、旋转页面。',
-  'pdf-to-images': '选一个 PDF，指定页码与缩放，渲染 PNG 打包下载。',
-  'images-to-pdf': '选 1–50 张图片，按顺序合成一个 A4 PDF，每页一图。',
+  'pdf-image-codec': 'PDF 与图片双向互转：选 PDF 渲染 PNG 打包下载，或选图片合成 PDF。',
   'pdf-to-text': '选一个 PDF，按页提取文字，可复制或下载 .txt。',
   'pdf-split': '选一个 PDF，填页码范围拆成多个 PDF，可逐个下载或打包 ZIP。',
   'docx-to-text': '选一个 .docx 文件，提取纯文本，可复制或下载 .txt。',
@@ -35,11 +34,10 @@ const HINTS: Record<string, string> = {
   'txt-to-pdf': '粘贴或上传纯文本，生成 A4 PDF 下载，中文正常显示，单次最多 200 页。',
   'file-reader': '选一个文本文件直接阅读，按行查看并高亮显示，可复制全文；常见文本文件都能打开，未列出的后缀只要是纯文本也能打开。',
   'file-editor': '打开文本文件直接编辑，改完点保存下载；未列出的后缀只要是纯文本也能打开。',
-  'csv-to-excel': '选 CSV 文件，选分隔符与表头，生成 XLSX 下载。',
-  'excel-to-csv': '选 XLSX 文件，选工作表后转 CSV，可复制或下载。',
-  'excel-to-json': '选 XLSX 文件，选工作表后转 JSON。',
+  'pdf-image-codec': 'PDF 与图片双向互转：选 PDF 渲染 PNG 打包下载，或选图片合成 PDF。',
+  'csv-excel-codec': 'CSV 与 Excel 双向互转：选 XLSX 文件转 CSV，或选 CSV 文件生成 XLSX。',
+  'json-excel-codec': 'JSON 与 Excel 双向互转：选 XLSX 文件转 JSON，或粘贴 JSON 对象数组生成 XLSX。',
   'excel-to-html': '选 XLSX 文件，选工作表后转 HTML 表格。',
-  'json-to-excel': '粘贴 JSON 对象数组，生成 XLSX 下载。',
   'sqlite-browser': '打开本地 SQLite 数据库，执行 SQL 并导出。',
 };
 // 量身布局：编解码工具顶部的算法信息条文案。
@@ -198,7 +196,13 @@ const CODEC_INFO: Record<string, string> = {
       <p id="pdf-status" role="status">请选择 PDF 文件开始。文件内容不会主动上传到服务器。</p>
     </section>}
 
-    {op === 'pdf-to-images' && <section id="pdf-image-workbench" class="workbench pdf-image-workbench" data-pdf-operation="pdf-to-images" style="display:block">
+    {op === 'pdf-image-codec' && <div class="bp-hash-switch" role="group" aria-label="切换互转方向">
+      <input id="pdf-image-direction" type="hidden" value="to-images" />
+      <button type="button" class="bp-chip is-active" data-pdf-dir="to-images">PDF→图片</button>
+      <button type="button" class="bp-chip" data-pdf-dir="to-pdf">图片→PDF</button>
+    </div>}
+
+    {op === 'pdf-image-codec' && <section id="pdf-image-workbench" class="workbench pdf-image-workbench" data-pdf-operation="pdf-image-codec" style="display:block">
       <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>PDF 转图片</strong><small>把 PDF 页面渲染为 PNG 并打包下载，浏览器本地渲染</small></div></div>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>PDF 转图片</strong></div><span class="privacy-label">浏览器本地渲染</span></div>
       <label class="field-label" for="pdf-image-file">选择 PDF 文件（最大 80 MB）</label><input id="pdf-image-file" type="file" accept="application/pdf,.pdf" />
@@ -213,28 +217,32 @@ const CODEC_INFO: Record<string, string> = {
       <div id="pdf-image-preview" style="margin-top:16px"></div>
     </section>}
 
-    {['excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv'].includes(op) && <section id="excel-workbench" class="workbench excel-workbench" data-excel-operation={op} style="display:block">
-      <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>{op === 'excel-to-json' ? 'Excel 转 JSON' : op === 'excel-to-html' ? 'Excel 转 HTML 表格' : op === 'json-to-excel' ? 'JSON 转 Excel' : op === 'csv-to-excel' ? 'CSV 转 Excel' : 'Excel 转 CSV'}</strong><small>Excel 与 JSON、HTML 表格、CSV 互转，本地浏览器处理</small></div></div>
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>{op === 'excel-to-json' ? 'Excel 转 JSON' : op === 'excel-to-html' ? 'Excel 转 HTML 表格' : op === 'json-to-excel' ? 'JSON 转 Excel' : op === 'csv-to-excel' ? 'CSV 转 Excel' : 'Excel 转 CSV'}</strong></div><span class="privacy-label">本地浏览器处理</span></div>
-      {(op === 'excel-to-json' || op === 'excel-to-html' || op === 'excel-to-csv') && <div>
+    {['excel-to-html','json-excel-codec','csv-excel-codec'].includes(op) && <section id="excel-workbench" class="workbench excel-workbench" data-excel-operation={op} style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>{op === 'excel-to-html' ? 'Excel 转 HTML 表格' : op === 'json-excel-codec' ? 'JSON 与 Excel 互转' : 'CSV 与 Excel 互转'}</strong><small>Excel 与 JSON、HTML 表格、CSV 互转，本地浏览器处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>{op === 'excel-to-html' ? 'Excel 转 HTML 表格' : op === 'json-excel-codec' ? 'JSON 与 Excel 互转' : 'CSV 与 Excel 互转'}</strong></div><span class="privacy-label">本地浏览器处理</span></div>
+      {(op === 'json-excel-codec' || op === 'csv-excel-codec') && <div class="bp-hash-switch" role="group" aria-label="切换互转方向">
+        <input id="excel-direction" type="hidden" value="xlsx" />
+        <button type="button" class="bp-chip is-active" data-excel-dir="xlsx">{op === 'json-excel-codec' ? 'Excel→JSON' : 'Excel→CSV'}</button>
+        <button type="button" class="bp-chip" data-excel-dir={op === 'json-excel-codec' ? 'json' : 'csv'}>{op === 'json-excel-codec' ? 'JSON→Excel' : 'CSV→Excel'}</button>
+      </div>}
+      {(op === 'excel-to-html' || op === 'json-excel-codec' || op === 'csv-excel-codec') && <div data-excel-panel="xlsx">
         <label class="field-label" for="excel-file">选择 XLSX 文件（最大 50 MB；不支持旧版 XLS）</label><input id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
         <label class="field-label" for="excel-sheet">工作表</label><select id="excel-sheet"></select>
-        <div class="action-row"><button id="excel-convert" class="primary-button" type="button">转换</button><button id="excel-copy" class="secondary-button" type="button">复制结果</button>{op === 'excel-to-csv' && <button id="excel-download" class="secondary-button" type="button">下载 CSV</button>}</div>
+        <div class="action-row"><button id="excel-convert" class="primary-button" type="button">转换</button><button id="excel-copy" class="secondary-button" type="button">复制结果</button>{op === 'csv-excel-codec' && <button id="excel-download" class="secondary-button" type="button">下载 CSV</button>}</div>
         <label class="field-label" for="excel-result">转换结果</label><textarea id="excel-result" rows="12" readonly spellcheck="false" placeholder="转换结果会显示在这里…"></textarea>
-        <p id="excel-status" role="status">请选择 XLSX 文件开始。</p>
+        {op === 'excel-to-html' && <p id="excel-status" role="status">请选择 XLSX 文件开始。</p>}
       </div>}
-      {op === 'json-to-excel' && <div>
+      {op === 'json-excel-codec' && <div data-excel-panel="json" hidden>
         <label class="field-label" for="excel-json">JSON 对象数组</label><textarea id="excel-json" rows="10" spellcheck="false" placeholder="[{&quot;name&quot;:&quot;Ada&quot;,&quot;age&quot;:30}]"></textarea>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0"><label>工作表名称 <input id="excel-sheet-name" type="text" maxlength="31" value="Sheet1" /></label><label>文件名 <input id="excel-filename" type="text" value="export.xlsx" /></label></div>
         <div class="action-row"><button id="excel-export" class="primary-button" type="button">生成并下载 XLSX</button></div>
-        <p id="excel-status" role="status">输入 JSON 对象数组即可生成工作簿。</p>
       </div>}
-      {op === 'csv-to-excel' && <div>
+      {op === 'csv-excel-codec' && <div data-excel-panel="csv" hidden>
         <label class="field-label" for="csv-file">选择 CSV 文件（最大 20 MB）</label><input id="csv-file" type="file" accept=".csv,text/csv" />
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0"><label>分隔符 <select id="csv-delimiter"><option value=",">逗号 ,</option><option value=";">分号 ;</option><option value="tab">制表符（Tab）</option><option value="|">竖线 |</option></select></label><label><input id="csv-has-header" type="checkbox" checked /> 第一行是表头</label></div>
         <div class="action-row"><button id="csv-export" class="primary-button" type="button">生成并下载 XLSX</button></div>
-        <p id="excel-status" role="status">请选择 CSV 文件开始。</p>
       </div>}
+      {(op === 'json-excel-codec' || op === 'csv-excel-codec') && <p id="excel-status" role="status">请选择 XLSX 文件开始。</p>}
     </section>}
 
     {op === 'sqlite-browser' && <section id="sqlite-workbench" class="workbench sqlite-workbench" style="display:block">
@@ -247,7 +255,7 @@ const CODEC_INFO: Record<string, string> = {
       <div id="sqlite-results" style="margin-top:16px"></div>
     </section>}
 
-    {op === 'images-to-pdf' && <section id="pdf-convert-workbench" class="workbench pdf-convert-workbench" data-pdf-operation="images-to-pdf" style="display:block">
+    {op === 'pdf-image-codec' && <section id="pdf-convert-workbench" class="workbench pdf-convert-workbench" data-pdf-operation="pdf-image-codec" style="display:none">
       <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>图片转 PDF</strong><small>多张图片合成一个 PDF，每页一图，浏览器本地处理</small></div></div>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>图片转 PDF</strong></div><span class="privacy-label">文件在浏览器本地处理</span></div>
       <label class="field-label" for="images-pdf-files">选择图片（JPG / PNG / WebP / GIF / AVIF，1–50 张，总计最大 100 MB）</label><input id="images-pdf-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple />
@@ -820,12 +828,12 @@ const CODEC_INFO: Record<string, string> = {
   {op === 'image-lab' && <script type="module" src="/scripts/image-lab.js"></script>}
   {['image-base64-codec','svg-to-png'].includes(op) && <script type="module" src="/scripts/media-tools.js"></script>}
   {['pdf-merge','pdf-page-editor'].includes(op) && <script src="../../scripts/pdf-tools.js"></script>}
-  {op === 'pdf-to-images' && <script src="../../scripts/pdf-render.js"></script>}
-  {['images-to-pdf','pdf-to-text','pdf-split'].includes(op) && <script src="../../scripts/pdf-convert.js"></script>}
+  {op === 'pdf-image-codec' && <script src="../../scripts/pdf-render.js"></script>}
+  {['pdf-to-text','pdf-split','pdf-image-codec'].includes(op) && <script src="../../scripts/pdf-convert.js"></script>}
   {['docx-to-text','markdown-to-html','txt-to-pdf'].includes(op) && <script src="../../scripts/doc-convert.js"></script>}
   {op === 'file-reader' && <script src="../../scripts/file-reader.js"></script>}
   {op === 'file-editor' && <script src="../../scripts/file-editor.js"></script>}
   {op === 'sqlite-browser' && <script src="../../scripts/sqlite-browser.js"></script>}
-  {['excel-to-json','excel-to-html','json-to-excel'].includes(op) && <script src="../../scripts/excel-tools.js"></script>}
+  {['excel-to-html','json-excel-codec','csv-excel-codec'].includes(op) && <script src="../../scripts/excel-tools.js"></script>}
   <script src="../../scripts/barcode-tools.js"></script>
 </BaseLayout>

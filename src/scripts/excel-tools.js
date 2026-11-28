@@ -5,6 +5,17 @@ if(root){
   const op=root.dataset.excelOperation;
   const status=document.querySelector('#excel-status');
   const setStatus=message=>{status.textContent=message;};
+  // 互转方向切换（JSON 与 Excel 互转、CSV 与 Excel 互转两页）：沿用图片 Base64 互转的 chips 做法
+  const dirInput=document.querySelector('#excel-direction');
+  const dirPanels=[...document.querySelectorAll('[data-excel-panel]')];
+  if(dirInput&&dirPanels.length){
+    const setDir=dir=>{
+      dirInput.value=dir;
+      dirPanels.forEach(p=>{p.hidden=p.dataset.excelPanel!==dir;});
+      document.querySelectorAll('[data-excel-dir]').forEach(b=>b.classList.toggle('is-active',b.dataset.excelDir===dir));
+    };
+    document.querySelectorAll('[data-excel-dir]').forEach(b=>b.addEventListener('click',()=>setDir(b.dataset.excelDir)));
+  }
   const fileInput=document.querySelector('#excel-file');
   const sheetSelect=document.querySelector('#excel-sheet');
   const result=document.querySelector('#excel-result');
@@ -69,7 +80,7 @@ if(root){
     return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
   };
   const toCsv=(headers,rows)=>[headers,...rows.map(row=>headers.map(h=>row[h]))].map(line=>line.map(csvEscape).join(',')).join('\r\n');
-  if(op==='excel-to-json'||op==='excel-to-html'||op==='excel-to-csv'){
+  if(op==='excel-to-html'||op==='json-excel-codec'||op==='csv-excel-codec'){
     fileInput.addEventListener('change',async()=>{
       workbook=null;sheetSelect.replaceChildren();result.value='';
       const file=fileInput.files&&fileInput.files[0];if(!file)return;
@@ -88,8 +99,8 @@ if(root){
       if(!ws){setStatus('请先选择工作表');return;}
       try{
         const {headers,rows}=getRows(ws);
-        if(op==='excel-to-json')result.value=JSON.stringify(rows,null,2);
-        else if(op==='excel-to-csv')result.value=toCsv(headers,rows);
+        if(op==='json-excel-codec')result.value=JSON.stringify(rows,null,2);
+        else if(op==='csv-excel-codec')result.value=toCsv(headers,rows);
         else result.value='<table>\n<thead><tr>'+headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join('')+'</tr></thead>\n<tbody>\n'+rows.map(row=>'<tr>'+headers.map(h=>'<td>'+escapeHtml(row[h] instanceof Object?JSON.stringify(row[h]):row[h])+'</td>').join('')+'</tr>').join('\n')+'\n</tbody>\n</table>';
         setStatus('转换完成：'+rows.length+' 行、'+headers.length+' 列。');
       }catch(e){result.value='';setStatus('转换失败：'+(e?.message||String(e)));}
@@ -99,7 +110,7 @@ if(root){
       catch{result.select();setStatus('请手动复制结果');}
     });
   }
-  if(op==='excel-to-csv'){
+  if(op==='csv-excel-codec'){
     document.querySelector('#excel-download').addEventListener('click',()=>{
       if(!result.value){setStatus('没有可下载的 CSV 结果，请先转换');return;}
       const blob=new Blob(['\uFEFF'+result.value],{type:'text/csv;charset=utf-8'});
@@ -109,7 +120,7 @@ if(root){
       setStatus('已下载 CSV 文件');
     });
   }
-  if(op==='json-to-excel'){
+  if(op==='json-excel-codec'){
     document.querySelector('#excel-export').addEventListener('click',async()=>{
       try{
         const data=JSON.parse(document.querySelector('#excel-json').value);
@@ -132,7 +143,7 @@ if(root){
       }catch(e){setStatus('导出失败：'+(e?.message||String(e)));}
     });
   }
-  if(op==='csv-to-excel'){
+  if(op==='csv-excel-codec'){
     const csvFile=document.querySelector('#csv-file');
     const delimiterSelect=document.querySelector('#csv-delimiter');
     const hasHeaderBox=document.querySelector('#csv-has-header');

@@ -12,6 +12,19 @@ if (root) {
   let pdfDocument = null;
   let zipBlob = null;
   let objectUrls = [];
+  // 互转方向切换（PDF 与图片互转页）：两块 workbench 各是一面，切换时只显示一面
+  const dirInput = document.querySelector('#pdf-image-direction');
+  const toImagesPanel = document.querySelector('#pdf-image-workbench');
+  const toPdfPanel = document.querySelector('#pdf-convert-workbench');
+  if (dirInput && toImagesPanel && toPdfPanel) {
+    const setDir = dir => {
+      dirInput.value = dir;
+      document.querySelectorAll('[data-pdf-dir]').forEach(b => b.classList.toggle('is-active', b.dataset.pdfDir === dir));
+      toImagesPanel.style.display = dir === 'to-images' ? 'block' : 'none';
+      toPdfPanel.style.display = dir === 'to-pdf' ? 'block' : 'none';
+    };
+    document.querySelectorAll('[data-pdf-dir]').forEach(b => b.addEventListener('click', () => setDir(b.dataset.pdfDir)));
+  }
   const setStatus = message => { status.textContent = message; };
   const clearPreview = () => {
     objectUrls.forEach(url=>URL.revokeObjectURL(url));
