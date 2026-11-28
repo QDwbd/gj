@@ -26,22 +26,21 @@ if (root) {
   const htmlEscape = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const htmlUnescape = s => { const d=document.createElement('textarea'); d.innerHTML=s; return d.value; };
 ;
+  // 编解码合并工具（xxx-codec）：按页面上的方向选择（#codec-direction）分发到原有的编码/解码实现。
+  const dir = () => document.querySelector('#codec-direction')?.value === 'decode' ? 'decode' : 'encode';
   async function run(s) {
     const v = id => document.querySelector('#'+id)?.value ?? '';
     const n = id => Number(v(id));
     switch(op) {
 
-      case 'html-encode': return htmlEscape(s);
-      case 'html-decode': return htmlUnescape(s);
+      case 'html-codec': return dir() === 'decode' ? htmlUnescape(s) : htmlEscape(s);
 
 
 
 
 
-      case 'url-encode': return encodeURIComponent(s);
-      case 'url-decode': return decodeURIComponent(s.trim());
-      case 'base64-encode': return b64encode(s);
-      case 'base64-decode': return b64decode(s);
+      case 'url-codec': return dir() === 'decode' ? decodeURIComponent(s.trim()) : encodeURIComponent(s);
+      case 'base64-codec': return dir() === 'decode' ? b64decode(s) : b64encode(s);
       case 'password-gen': {
         const lenEl = document.querySelector('#pw-length');
         const hasCustom = !!lenEl;
@@ -65,10 +64,8 @@ if (root) {
       case 'url-parse': {const u=new URL(s.trim());return JSON.stringify({href:u.href,protocol:u.protocol,host:u.host,hostname:u.hostname,port:u.port,pathname:u.pathname,search:u.search,hash:u.hash},null,2);}
       case 'querystring-parse': {let q=s.trim();if(/^https?:\/\//i.test(q)){q=new URL(q).search;}else{q=q.includes('?')?q.slice(q.indexOf('?')+1):q.replace(/^\?/,'');}return JSON.stringify(Object.fromEntries(new URLSearchParams(q)),null,2);}
       case 'querystring-build': {const o=JSON.parse(s);return new URLSearchParams(o).toString();}
-      case 'binary-encode': return [...new TextEncoder().encode(s)].map(b=>b.toString(2).padStart(8,'0')).join(' ');
-      case 'binary-decode': return new TextDecoder().decode(new Uint8Array(s.trim().split(/\s+/).map(x=>parseInt(x,2))));
-      case 'hex-encode': return toHex(s);
-      case 'hex-decode': return fromHex(s);
+      case 'binary-codec': return dir() === 'decode' ? new TextDecoder().decode(new Uint8Array(s.trim().split(/\s+/).map(x=>parseInt(x,2)))) : [...new TextEncoder().encode(s)].map(b=>b.toString(2).padStart(8,'0')).join(' ');
+      case 'hex-codec': return dir() === 'decode' ? fromHex(s) : toHex(s);
 
       case 'unicode-inspect': return [...s].map(c=>`${c}  U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}  UTF-16: ${Array.from({length:c.length},(_,i)=>c.charCodeAt(i).toString(16).padStart(4,'0')).join(' ')}`).join('\n');
 
@@ -79,20 +76,20 @@ if (root) {
 
 
 
-      case 'base64url-encode': {
+      case 'base64url-codec': {
+        if (dir() === 'decode') {
+          const raw = s.trim();
+          if (!/^[A-Za-z0-9_-]*$/.test(raw) || raw.length % 4 === 1) throw Error('Base64URL 格式无效');
+          const normalized = raw.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - raw.length % 4) % 4);
+          let binary;
+          try { binary = atob(normalized); } catch { throw Error('Base64URL 格式无效'); }
+          try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, c => c.charCodeAt(0))); }
+          catch { throw Error('解码结果不是有效的 UTF-8 文本'); }
+        }
         const bytes = new TextEncoder().encode(s);
         let binary = '';
         for (const byte of bytes) binary += String.fromCharCode(byte);
         return btoa(binary).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-      }
-      case 'base64url-decode': {
-        const raw = s.trim();
-        if (!/^[A-Za-z0-9_-]*$/.test(raw) || raw.length % 4 === 1) throw Error('Base64URL 格式无效');
-        const normalized = raw.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - raw.length % 4) % 4);
-        let binary;
-        try { binary = atob(normalized); } catch { throw Error('Base64URL 格式无效'); }
-        try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, c => c.charCodeAt(0))); }
-        catch { throw Error('解码结果不是有效的 UTF-8 文本'); }
       }
 
 
@@ -126,23 +123,23 @@ if (root) {
 
 
 
-      case 'unicode-escape': return [...s].map(ch => [...ch].map(unit => '\\u' + unit.charCodeAt(0).toString(16).padStart(4,'0')).join('')).join('');
-      case 'unicode-unescape': return s.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex,16)));
+      case 'unicode-codec': return dir() === 'decode' ? s.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex,16))) : [...s].map(ch => [...ch].map(unit => '\\u' + unit.charCodeAt(0).toString(16).padStart(4,'0')).join('')).join('');
 
 
       default: throw Error(`此工具尚未实现：${op}。请反馈此页面，避免输出看似成功的错误结果。`);
     }
   }
   const examples = {
-    'html-encode':'需要编码的 HTML 文本',
-    'html-decode':'&lt;div&gt;文本&lt;/div&gt;',
+    'html-codec':'<div>hello</div>',
+    'url-codec':'hello world 你好',
+    'base64-codec':'Hello, world!',
+    'base64url-codec':'Hello, world!',
+    'hex-codec':'Hello',
+    'binary-codec':'Hi',
+    'unicode-codec':'你好',
     'url-parse':'https://example.com/path?a=1#top',
     'querystring-parse':'?q=hello&page=2',
     'querystring-build':'{"q":"hello world","page":2}',
-    'binary-encode':'Hello',
-    'binary-decode':'01001000 01101001',
-    'hex-encode':'Hello',
-    'hex-decode':'48 69',
     'keypair-gen':'Ed25519'
   };
   if (examples[op] && input) input.placeholder = examples[op];
@@ -182,6 +179,20 @@ if (root) {
   });
   document.querySelector('#clear-tool')?.addEventListener('click',()=>{input.value='';output.value='';status.textContent='等待输入';meta.textContent='结果仅在本页显示';if(outputStats)outputStats.textContent='等待处理';updateTextStats();input.focus();});
   document.querySelector('#copy-tool')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='已复制';}catch{output.select();status.textContent='请手动复制';}});
+  // 编解码方向切换与互换：点选编码/解码 chips，或点“互换”把输入输出对调并翻转方向。
+  const setCodecDir = d => {
+    const dirEl = document.querySelector('#codec-direction');
+    if (dirEl) dirEl.value = d;
+    document.querySelectorAll?.('[data-codec-dir]')?.forEach(b => b.classList.toggle('is-active', b.dataset.codecDir === d));
+  };
+  document.querySelectorAll?.('[data-codec-dir]')?.forEach(b => b.addEventListener('click', () => setCodecDir(b.dataset.codecDir)));
+  document.querySelector('#codec-swap')?.addEventListener('click', () => {
+    const next = (document.querySelector('#codec-direction')?.value === 'decode') ? 'encode' : 'decode';
+    setCodecDir(next);
+    const tmp = input.value; input.value = output.value; output.value = tmp;
+    updateTextStats();
+    if (input.value.trim()) document.querySelector('#run-tool')?.click();
+  });
   if (op === 'password-gen') input.value = 'generate';
 
   // 从 ?q= 参数带过来的内容（编解码交换方向、哈希切换在用）。

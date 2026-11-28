@@ -21,12 +21,10 @@ const pageSource = fs.readFileSync(new URL('../src/pages/tools/[slug].astro', im
 const indexSource = fs.readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
 const barcodeSource = fs.readFileSync(new URL('../src/scripts/barcode-tools.js', import.meta.url), 'utf8');
 const samples = {
-  'html-encode':'<x>',
-  'html-decode':'&lt;x&gt;',
-  'url-encode':'hello world',
-  'url-decode':'hello%20world',
-  'base64-encode':'hello',
-  'base64-decode':'aGVsbG8=',
+  'html-codec':'<x>',
+  'url-codec':'hello world',
+  'base64-codec':'hello',
+  'base64url-codec':'hello',
   'password-gen':'generate',
   'hash-sha256':'hello',
   'hash-sha1':'hello',
@@ -36,11 +34,10 @@ const samples = {
   'url-parse':'https://example.com/path?a=1#x',
   'querystring-parse':'?a=1&b=two',
   'querystring-build':'{"a":1,"b":"two"}',
-  'binary-encode':'hi',
-  'binary-decode':'01101000 01101001',
-  'hex-encode':'hi',
-  'hex-decode':'68 69',
+  'binary-codec':'hi',
+  'hex-codec':'hi',
   'unicode-inspect':'中',
+  'unicode-codec':'Hi',
   'password-strength':'Abc123!xyz456',
   'keypair-gen':'Ed25519',
 };
@@ -61,20 +58,19 @@ const controlDefaults = {
 };
 function makeElement(id='') { return {id,value:'',textContent:'',placeholder:'',dataset:{},style:{},children:[],listeners:{},hidden:false,appendChild(el){this.children.push(el)},addEventListener(name,fn){this.listeners[name]=fn},setAttribute(){},select(){},closest(){return null},querySelector(){return null},set innerHTML(v){this._html=v;this.value=String(v).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'")},get innerHTML(){return this._html||''}}; }
 const expectedContains = {
-  'base64-encode':'aGVsbG8=',
-  'url-encode':'hello%20world',
+  'base64-codec':'aGVsbG8=',
+  'url-codec':'hello%20world',
   'querystring-parse':'"a": "1"',
   'keypair-gen':'-----BEGIN PUBLIC KEY-----',
 };
-Object.assign(samples, {'base64url-encode':'hello', 'base64url-decode':'aGVsbG8', 'uuid-bulk':'generate'});
+Object.assign(samples, {'uuid-bulk':'generate'});
 
 Object.assign(expectedContains, {'uuid-bulk':'-'});
 Object.assign(expectedContains, {});
 
 
 
-Object.assign(samples, {"unicode-escape":"Hi", "unicode-unescape":"\\u4e2d\\u6587"});
-Object.assign(expectedContains, {"unicode-escape":"\\u0048\\u0069", "unicode-unescape":"中文"});
+Object.assign(expectedContains, {"unicode-codec":"\\u0048\\u0069"});
 const catalogSlugs = [...toolText.matchAll(/"slug":\s*"([^"]+)"/g)].map(m => m[1]);
 const duplicateSlugs = catalogSlugs.filter((slug,index) => catalogSlugs.indexOf(slug) !== index);
 if (duplicateSlugs.length) failures.push({op:'duplicate tool slugs',status:'FAIL',detail:[...new Set(duplicateSlugs)].join(', ')});
@@ -82,7 +78,7 @@ if (toolText.includes('image-remove-background') || toolText.includes('在线抠
 if (toolText.includes('image-mirror') || toolText.includes('镜像图片生成器')) failures.push({op:'removed image mirror generator catalog',status:'FAIL',detail:'镜像图片生成器仍出现在工具目录中'});
 if (toolText.includes('image-sepia') || toolText.includes('棕褐色调滤镜')) failures.push({op:'removed sepia filter catalog',status:'FAIL',detail:'棕褐色调滤镜仍出现在工具目录中'});
 if (toolText.includes('"slug": "uuid-gen"') || toolText.includes('"slug": "smart-qr"')) failures.push({op:'removed single UUID / smart-qr catalog',status:'FAIL',detail:'单个 UUID 生成或 smart-qr 仍出现在工具目录中'});
-const removedSlugs = ['smart-calc','calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle','date-diff','loan-payment','smart-color','color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-luminance','color-invert','color-palette','smart-text','text-count','text-diff','line-dedupe','trim-lines','blank-lines','text-clean','list-duplicates','list-chunk','list-random-pick','list-group-random','case-title','case-sentence','text-replace','text-to-slug','comma-to-lines','lines-to-comma','text-escape-regex','text-unique-words','text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract','smart-data','json-format','json-minify','json-validate','json-key-sort','json-stringify','json-unstringify','json-array-dedupe','json-pick-fields','json-merge','json-lines-merge','json-to-array','json-flatten','json-unflatten','json-to-yaml','yaml-to-json','json-to-xml','xml-to-json','xml-format','xml-minify','xml-escape','xml-unescape','csv-to-json','json-to-csv','ini-to-json','json-to-ini','cookie-to-json','url-params-to-json','list-to-json','json-to-list','json-to-js-object','json-to-typescript','json-to-go','json-to-rust','json-to-cpp','json-to-java','json-to-kotlin','json-to-csharp','json-to-php','json-to-sql-table','json-to-html-table','smart-codec','smart-security','smart-image','smart-pdf','smart-file','smart-db','image-editor'];
+const removedSlugs = ['smart-calc','calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle','date-diff','loan-payment','smart-color','color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-luminance','color-invert','color-palette','smart-text','text-count','text-diff','line-dedupe','trim-lines','blank-lines','text-clean','list-duplicates','list-chunk','list-random-pick','list-group-random','case-title','case-sentence','text-replace','text-to-slug','comma-to-lines','lines-to-comma','text-escape-regex','text-unique-words','text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract','smart-data','json-format','json-minify','json-validate','json-key-sort','json-stringify','json-unstringify','json-array-dedupe','json-pick-fields','json-merge','json-lines-merge','json-to-array','json-flatten','json-unflatten','json-to-yaml','yaml-to-json','json-to-xml','xml-to-json','xml-format','xml-minify','xml-escape','xml-unescape','csv-to-json','json-to-csv','ini-to-json','json-to-ini','cookie-to-json','url-params-to-json','list-to-json','json-to-list','json-to-js-object','json-to-typescript','json-to-go','json-to-rust','json-to-cpp','json-to-java','json-to-kotlin','json-to-csharp','json-to-php','json-to-sql-table','json-to-html-table','smart-codec','smart-security','smart-image','smart-pdf','smart-file','smart-db','image-editor','url-encode','url-decode','base64-encode','base64-decode','base64url-encode','base64url-decode','hex-encode','hex-decode','binary-encode','binary-decode','unicode-escape','unicode-unescape','html-encode','html-decode'];
 const stillPresent = removedSlugs.filter(slug => toolText.includes(`"slug": "${slug}"`));
 if (stillPresent.length) failures.push({op:'removed tools catalog',status:'FAIL',detail:`已删除功能仍出现在工具目录中：${stillPresent.join(', ')}`});
 if (operations.includes('uuid-gen')) failures.push({op:'removed single UUID operation',status:'FAIL',detail:'uuid-gen 仍出现在待测 operations 中'});
@@ -98,6 +94,8 @@ if (['smart-data','json-workbench','json-format','json-minify','json-validate','
 // 智能工作台已整体删除：6 个 hub 不得出现在目录、引擎、工具页、首页中
 if (['smart-codec','smart-security','smart-image','smart-pdf','smart-file','smart-db'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'removed smart workbenches',status:'FAIL',detail:'智能工作台仍残留在 tools.ts、tool-engine.js、工具页或首页中'});
 if (['image-editor'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'removed image editor',status:'FAIL',detail:'图片编辑仍残留在 tools.ts、tool-engine.js、工具页或首页中'});
+// 7 对拆分的编解码工具已合并为 7 个可切换方向的编解码工具：旧的编码/解码页不得出现在目录、引擎、工具页、首页中
+if (['url-encode','url-decode','base64-encode','base64-decode','base64url-encode','base64url-decode','hex-encode','hex-decode','binary-encode','binary-decode','unicode-escape','unicode-unescape','html-encode','html-decode'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'removed split codec tools',status:'FAIL',detail:'拆分的编解码工具仍残留在 tools.ts、tool-engine.js、工具页或首页中'});
 const declaredOps = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !['qr-generator','barcode-generator', ...FILE_OPS].includes(op));
 const cases = new Set([...source.matchAll(/case '([^']+)'/g)].map(m => m[1]));
 const unmapped = declaredOps.filter(op => !cases.has(op));

@@ -1,18 +1,11 @@
 export type Tool = { slug: string; name: string; category: string; description: string; operation: string };
 
 export const tools: Tool[] = [  {
-    "slug": "url-encode",
-    "name": "URL 编码",
+    "slug": "url-codec",
+    "name": "URL 编解码",
     "category": "开发者工具",
-    "description": "把网址中的中文与特殊字符转成百分号编码",
-    "operation": "url-encode"
-  },
-  {
-    "slug": "url-decode",
-    "name": "URL 解码",
-    "category": "开发者工具",
-    "description": "把百分号编码还原为原始字符",
-    "operation": "url-decode"
+    "description": "URL 百分号编码与解码，可切换方向",
+    "operation": "url-codec"
   },
   {
     "slug": "url-parse",
@@ -36,60 +29,32 @@ export const tools: Tool[] = [  {
     "operation": "querystring-build"
   },
   {
-    "slug": "base64-encode",
-    "name": "Base64 编码",
+    "slug": "base64-codec",
+    "name": "Base64 编解码",
     "category": "开发者工具",
-    "description": "把文本编码为 Base64 字符串",
-    "operation": "base64-encode"
+    "description": "文本与 Base64 字符串互转，可切换方向",
+    "operation": "base64-codec"
   },
   {
-    "slug": "base64-decode",
-    "name": "Base64 解码",
+    "slug": "base64url-codec",
+    "name": "Base64URL 编解码",
     "category": "开发者工具",
-    "description": "把 Base64 字符串还原为原始文本",
-    "operation": "base64-decode"
+    "description": "URL 安全的 Base64 编解码，不含 +、/、= 字符，可切换方向",
+    "operation": "base64url-codec"
   },
   {
-    "slug": "base64url-encode",
-    "name": "Base64URL 编码",
+    "slug": "hex-codec",
+    "name": "十六进制编解码",
     "category": "开发者工具",
-    "description": "生成 URL 安全的 Base64 编码，不含 +、/、= 字符",
-    "operation": "base64url-encode"
+    "description": "文本与十六进制互转，可切换方向",
+    "operation": "hex-codec"
   },
   {
-    "slug": "base64url-decode",
-    "name": "Base64URL 解码",
+    "slug": "binary-codec",
+    "name": "二进制编解码",
     "category": "开发者工具",
-    "description": "解码 URL 安全的 Base64 字符串",
-    "operation": "base64url-decode"
-  },
-  {
-    "slug": "hex-encode",
-    "name": "十六进制编码",
-    "category": "开发者工具",
-    "description": "把文本转成十六进制表示",
-    "operation": "hex-encode"
-  },
-  {
-    "slug": "hex-decode",
-    "name": "十六进制解码",
-    "category": "开发者工具",
-    "description": "把十六进制还原为原始文本",
-    "operation": "hex-decode"
-  },
-  {
-    "slug": "binary-encode",
-    "name": "二进制编码",
-    "category": "开发者工具",
-    "description": "把文本转成 0/1 二进制串",
-    "operation": "binary-encode"
-  },
-  {
-    "slug": "binary-decode",
-    "name": "二进制解码",
-    "category": "开发者工具",
-    "description": "把二进制串还原为文本",
-    "operation": "binary-decode"
+    "description": "文本与 0/1 二进制串互转，可切换方向",
+    "operation": "binary-codec"
   },
   {
     "slug": "unicode-inspect",
@@ -99,32 +64,18 @@ export const tools: Tool[] = [  {
     "operation": "unicode-inspect"
   },
   {
-    "slug": "unicode-escape",
-    "name": "Unicode 转义",
+    "slug": "unicode-codec",
+    "name": "Unicode 转义 / 反转义",
     "category": "开发者工具",
-    "description": "把字符转成 \\uXXXX 形式的转义序列",
-    "operation": "unicode-escape"
+    "description": "字符与 \\uXXXX 转义序列互转，可切换方向",
+    "operation": "unicode-codec"
   },
   {
-    "slug": "unicode-unescape",
-    "name": "Unicode 反转义",
+    "slug": "html-codec",
+    "name": "HTML 编解码",
     "category": "开发者工具",
-    "description": "把 \\uXXXX 转义序列还原为字符",
-    "operation": "unicode-unescape"
-  },
-  {
-    "slug": "html-encode",
-    "name": "HTML 编码",
-    "category": "开发者工具",
-    "description": "把 <>& 等转成 HTML 实体，防止注入与乱码",
-    "operation": "html-encode"
-  },
-  {
-    "slug": "html-decode",
-    "name": "HTML 解码",
-    "category": "开发者工具",
-    "description": "把 HTML 实体还原为原始字符",
-    "operation": "html-decode"
+    "description": "HTML 实体编码与解码，可切换方向",
+    "operation": "html-codec"
   },
   {
     "slug": "jwt-decode",

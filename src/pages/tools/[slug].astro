@@ -15,7 +15,6 @@ const sameCat = tools.filter(t => t.slug !== tool.slug && t.category === tool.ca
 const related = [...sameCat, ...tools.filter(t => t.slug !== tool.slug && t.category !== tool.category)].slice(0, 3);
 // 这些页的参数输入框放在量身区域顶部，隐藏引擎的通用 #tool-controls 区（引擎去重后仍能读到量身输入框）。
 const hideControls = ['uuid-bulk','hmac-sha256'].includes(op);
-const CODEC_SWAP: Record<string, string> = { 'url-encode': 'url-decode', 'url-decode': 'url-encode', 'base64-encode': 'base64-decode', 'base64-decode': 'base64-encode', 'base64url-encode': 'base64url-decode', 'base64url-decode': 'base64url-encode', 'hex-encode': 'hex-decode', 'hex-decode': 'hex-encode', 'binary-encode': 'binary-decode', 'binary-decode': 'binary-encode', 'unicode-escape': 'unicode-unescape', 'unicode-unescape': 'unicode-escape', 'html-encode': 'html-decode', 'html-decode': 'html-encode' };
 const HINTS: Record<string, string> = {
   'jwt-decode': '粘贴 JWT（eyJ 开头），解码 Header 与 Payload；不验证签名。',
   'url-parse': '粘贴完整 URL，拆解协议、主机、路径与参数。',
@@ -44,13 +43,7 @@ const HINTS: Record<string, string> = {
 };
 // 量身布局：编解码工具顶部的算法信息条文案。
 const CODEC_INFO: Record<string, string> = {
-  'url-encode': 'URL · 百分号编码', 'url-decode': 'URL · 百分号编码',
-  'base64-encode': 'BASE64 · RFC 4648', 'base64-decode': 'BASE64 · RFC 4648',
-  'base64url-encode': 'BASE64URL · RFC 4648', 'base64url-decode': 'BASE64URL · RFC 4648',
-  'hex-encode': 'HEX · 每字节两位', 'hex-decode': 'HEX · 每字节两位',
-  'binary-encode': '二进制 · 每字节 8 位', 'binary-decode': '二进制 · 每字节 8 位',
-  'unicode-escape': 'Unicode · \\uXXXX', 'unicode-unescape': 'Unicode · \\uXXXX',
-  'html-encode': 'HTML · 实体编码', 'html-decode': 'HTML · 实体编码',
+  'url-codec': 'URL · 百分号编码', 'base64-codec': 'BASE64 · RFC 4648', 'base64url-codec': 'BASE64URL · RFC 4648', 'hex-codec': 'HEX · 每字节两位', 'binary-codec': '二进制 · 每字节 8 位', 'unicode-codec': 'Unicode · \\uXXXX', 'html-codec': 'HTML · 实体编码',
 };
 ---
 <BaseLayout title={`${tool.name} - 在线工具箱`} description={tool.description}>
@@ -321,7 +314,12 @@ const CODEC_INFO: Record<string, string> = {
 
       {HINTS[op] && <p class="bespoke-hint">{HINTS[op]}</p>}
 
-      {CODEC_SWAP[op] && <div class="bp-action-row"><button id="swap-codec" class="bp-swap-btn" type="button" data-sibling={CODEC_SWAP[op]} title="交换编解码方向">⇄</button><span class="bp-note">交换方向，跳到 {CODEC_SWAP[op]}，带上当前输入</span></div>}
+      {op.endsWith('-codec') && <div class="bp-hash-switch" role="group" aria-label="切换编解码方向">
+        <input id="codec-direction" type="hidden" value="encode" />
+        <button type="button" class="bp-chip is-active" data-codec-dir="encode">编码</button>
+        <button type="button" class="bp-chip" data-codec-dir="decode">解码</button>
+        <button id="codec-swap" class="secondary-button" type="button" title="输入输出互换并切换方向">⇄ 互换</button>
+      </div>}
 
       {CODEC_INFO[op] && <div class="bp-info-bar"><b>{CODEC_INFO[op]}</b><span>本地处理 · 不上传</span></div>}
 
@@ -477,10 +475,9 @@ const CODEC_INFO: Record<string, string> = {
         else fill.addEventListener('click', function () {
           var op = (document.querySelector('.workbench') || {}).dataset ? document.querySelector('.workbench').dataset.operation : '';
           var samples = {
-            'url-encode': 'hello world 你好', 'url-decode': 'hello%20world', 'base64-encode': 'Hello, world!', 'base64-decode': 'aGVsbG8=',
-            'base64url-encode': 'Hello, world!', 'base64url-decode': 'aGVsbG8', 'hex-encode': 'Hello', 'hex-decode': '48 65 6c 6c 6f',
-            'binary-encode': 'Hi', 'binary-decode': '01001000 01101001', 'unicode-escape': '你好', 'unicode-unescape': '\\u4f60\\u597d', 'unicode-inspect': '你好A',
-            'html-encode': '<div>hello</div>', 'html-decode': '&lt;div&gt;hello&lt;/div&gt;',
+            'url-codec': 'hello world 你好', 'base64-codec': 'Hello, world!', 'base64url-codec': 'Hello, world!', 'hex-codec': 'Hello',
+            'binary-codec': 'Hi', 'unicode-codec': '你好', 'unicode-inspect': '你好A',
+            'html-codec': '<div>hello</div>',
             'jwt-decode': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
             'url-parse': 'https://example.com/path?a=1#top', 'querystring-parse': '?q=hello&page=2', 'querystring-build': '{"q":"hello world","page":2}',
             'password-gen': 'generate', 'password-strength': 'Tr0ub4dor&3x', 'uuid-bulk': 'generate',
@@ -635,10 +632,6 @@ const CODEC_INFO: Record<string, string> = {
       var pwLength = $('pw-length');
       if (pwLength) pwLength.addEventListener('input', function () { $('pw-length-value').textContent = pwLength.value; debounceRun(); });
       ['pw-upper','pw-lower','pw-digit','pw-symbol'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', function () { debounceRun(); }); });
-      var swapCodec = $('swap-codec');
-      if (swapCodec) swapCodec.addEventListener('click', function () {
-        location.href = '/tools/' + swapCodec.dataset.sibling + '/?q=' + encodeURIComponent(input.value);
-      });
       document.querySelectorAll('[data-hash-link]').forEach(function (a) {
         a.addEventListener('click', function (e) {
           if (input.value.trim()) { e.preventDefault(); location.href = a.getAttribute('href') + '?q=' + encodeURIComponent(input.value); }

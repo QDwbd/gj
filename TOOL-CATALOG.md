@@ -1,33 +1,27 @@
 # 工具目录
 
-本站共 **48 个工具**，全部是单独的量身定做页面，没有智能工作台。每个工具页负责一个具体功能，全部本地处理、不上传。
+本站共 **41 个工具**，全部是单独的量身定做页面，没有智能工作台。每个工具页负责一个具体功能，全部本地处理、不上传。
 
 - 已删除单个 UUID 生成，只保留批量 UUID（[/tools/uuid-bulk/](/tools/uuid-bulk/)）。
 - 原智能码生成（smart-qr）已拆分为二维码与条码两个独立页面：[/tools/qr-generator/](/tools/qr-generator/)、[/tools/barcode-generator/](/tools/barcode-generator/)，码生成支持渐变。
 - 本次删除：手机自带计算器类功能与智能计算换算 hub（含日期间隔、贷款月供）、大小写切换（转大写、转小写）、琐碎排序/反转（行排序、行反转、文本反转）、随机颜色、列表随机打乱；详见文末“已删除的功能”。
 - 每个功能页的链接格式均为 `/tools/<slug>/`。
 
-## 开发者工具：编解码（19 页）
+## 开发者工具：编解码（12 页）
 
 | 页面 | 路径 | 用途 |
 |---|---|---|
-| URL 编码 | `/tools/url-encode/` | 中文与特殊字符转百分号编码 |
-| URL 解码 | `/tools/url-decode/` | 百分号编码还原为原始字符 |
+| URL 编解码 | `/tools/url-codec/` | 百分号编码与解码，可切换方向 |
 | URL 解析 | `/tools/url-parse/` | 拆解协议、域名、路径、参数与锚点 |
 | 查询参数解析 | `/tools/querystring-parse/` | 查询字符串解析成键值对 |
 | 查询参数拼接 | `/tools/querystring-build/` | 键值对拼成 URL 查询字符串 |
-| Base64 编码 | `/tools/base64-encode/` | 文本编码为 Base64 字符串 |
-| Base64 解码 | `/tools/base64-decode/` | Base64 还原为原始文本 |
-| Base64URL 编码 | `/tools/base64url-encode/` | URL 安全的 Base64 编码 |
-| Base64URL 解码 | `/tools/base64url-decode/` | 解码 URL 安全的 Base64 |
-| 十六进制编码 | `/tools/hex-encode/` | 文本转十六进制表示 |
-| 十六进制解码 | `/tools/hex-decode/` | 十六进制还原为文本 |
-| 二进制编码 | `/tools/binary-encode/` | 文本转 0/1 二进制串 |
-| 二进制解码 | `/tools/binary-decode/` | 二进制串还原为文本 |
+| Base64 编解码 | `/tools/base64-codec/` | 文本与 Base64 字符串互转，可切换方向 |
+| Base64URL 编解码 | `/tools/base64url-codec/` | URL 安全的 Base64 编解码 |
+| 十六进制编解码 | `/tools/hex-codec/` | 文本与十六进制互转，可切换方向 |
+| 二进制编解码 | `/tools/binary-codec/` | 文本与 0/1 二进制串互转，可切换方向 |
 | Unicode 查看 | `/tools/unicode-inspect/` | 逐字符查看 Unicode 码点 |
-| Unicode 转义 | `/tools/unicode-escape/` | 字符转 `\uXXXX` 转义序列 |
-| Unicode 反转义 | `/tools/unicode-unescape/` | `\uXXXX` 转义序列还原为字符 |
-| HTML 编码 | `/tools/html-encode/` | `<>&` 等转 HTML 实体 |
+| Unicode 转义 / 反转义 | `/tools/unicode-codec/` | 字符与 `\uXXXX` 转义序列互转，可切换方向 |
+| HTML 编解码 | `/tools/html-codec/` | HTML 实体编码与解码，可切换方向 |
 | HTML 解码 | `/tools/html-decode/` | HTML 实体还原为原始字符 |
 | JWT 解码 | `/tools/jwt-decode/` | 解析 JWT 头部与载荷，不校验签名 |
 
@@ -96,8 +90,8 @@
 
 - `https://example.com/?a=1` → URL 解析（`/tools/url-parse/?q=…`）
 - `eyJ…` → JWT 解码（`/tools/jwt-decode/?q=…`）
-- 含 `%XX` → URL 解码（`/tools/url-decode/?q=…`）
-- 纯 Base64 → Base64 解码（`/tools/base64-decode/?q=…`）
+- 含 `%XX` → URL 编解码（`/tools/url-codec/?q=…`）
+- 纯 Base64 → Base64 编解码（`/tools/base64-codec/?q=…`）
 
 ## 已删除的功能
 
@@ -118,5 +112,6 @@
 - 手机自带计算器类功能：表达式计算器、百分比计算、变化率计算、平均数、中位数、求和、随机数、进制转换、数字舍入、单位换算、温度换算、星期查询、日期转时间戳、时间戳转日期、数字格式化、字节换算、BMI 计算、热量估算、小费计算、折扣计算、AA 分账、日期间隔、贷款月供，以及智能计算换算 hub（smart-calc）
 - 6 个智能工作台：智能编解码中心（smart-codec）、智能安全生成器（smart-security）、智能图片工作台（smart-image）、智能 PDF 工作台（smart-pdf）、智能文件工作台（smart-file）、SQLite 智能数据库（smart-db）；工作台页本身已删除，其中的图片处理、PDF 合并、Excel 转换、SQLite 查询等功能已恢复为 12 个独立工具页（图片编辑、图片转 Base64、Base64 转图片、SVG 转 PNG、专业图片处理、合并 PDF、页面整理、PDF 转图片、Excel 转 JSON、Excel 转 HTML 表格、JSON 转 Excel、SQLite 数据库）；其中图片编辑的全部功能（亮度、对比度、旋转、裁剪、翻转、滤镜与水印）已并入专业图片处理，该页随后删除，现为 11 个
 - 图片编辑（image-editor）：功能已并入专业图片处理（16 种模式，含棕褐色效果、角落水印），独立页已删除
+- 7 对拆分的编解码工具已合并为 7 个可切换方向的编解码工具（URL 编解码、Base64 编解码、Base64URL 编解码、十六进制编解码、二进制编解码、Unicode 转义 / 反转义、HTML 编解码），独立的编码页与解码页（url-encode、url-decode、base64-encode、base64-decode、base64url-encode、base64url-decode、hex-encode、hex-decode、binary-encode、binary-decode、unicode-escape、unicode-unescape、html-encode、html-decode）已删除，引擎里的旧处理逻辑已并入新工具
 - 大小写切换：转大写、转小写
 - 琐碎排序/反转：行排序、行反转、文本反转；随机颜色；列表随机打乱
