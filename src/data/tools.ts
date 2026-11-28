@@ -5,7 +5,7 @@ export const tools: Tool[] = [
     "slug": "smart-codec",
     "name": "智能编解码中心",
     "category": "开发者工具",
-    "description": "智能编解码中心：粘贴即自动识别 Base64、URL 编码、十六进制、JWT、Unicode 等格式，一键解码，不用先选类型",
+    "description": "智能编解码中心：自动判断 Base64、URL 编码、十六进制、JWT、Unicode 等格式，一键解码，不用先选类型",
     "operation": "smart-codec"
   },
   {

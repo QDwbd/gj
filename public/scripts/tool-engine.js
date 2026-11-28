@@ -248,7 +248,7 @@ if (root) {
       if ([...sel.options].some(o => o.value === detected)) { sel.value = detected; sel.dispatchEvent(new Event('change')); document.querySelector('#run-tool')?.click(); return; }
     }
   });
-  // 从首页智能粘贴框带过来的内容：?q= 参数优先，其次 sessionStorage。
+  // 从 ?q= 参数带过来的内容（首页已去掉智能粘贴框，sessionStorage 携带已删除）。
   try {
     const params = new URLSearchParams(location.search);
     const opParam = params.get('op');
@@ -256,7 +256,7 @@ if (root) {
       const selects = [[codecOperation, renderCodecControls], [securityOperation, renderSecurityControls]].filter(([sel]) => sel);
       for (const [sel, render] of selects) { if ([...sel.options].some(o => o.value === opParam)) { sel.value = opParam; render(); break; } }
     }
-    const carried = params.get('q') || sessionStorage.getItem('gj-smart-paste') || '';
-    if (carried && input) { input.value = carried; sessionStorage.removeItem('gj-smart-paste'); updateTextStats(); if (op === 'auto') document.querySelector('#smart-detect')?.click(); }
+    const carried = params.get('q') || '';
+    if (carried && input) { input.value = carried; updateTextStats(); if (op === 'auto') document.querySelector('#smart-detect')?.click(); }
   } catch {}
 }

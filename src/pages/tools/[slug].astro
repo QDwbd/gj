@@ -24,6 +24,19 @@ const HINTS: Record<string, string> = {
   'uuid-bulk': '拖动滑块选数量，批量生成 UUID，可下载或一键复制。',
   'keypair-gen': '选密钥类型，点生成，公钥私钥以 PEM 格式呈现，可复制与下载；私钥只留在本页。',
 };
+// 量身布局：编解码工具顶部的算法信息条文案。
+const CODEC_INFO: Record<string, string> = {
+  'url-encode': 'URL · 百分号编码', 'url-decode': 'URL · 百分号编码',
+  'base64-encode': 'BASE64 · RFC 4648', 'base64-decode': 'BASE64 · RFC 4648',
+  'base64url-encode': 'BASE64URL · RFC 4648', 'base64url-decode': 'BASE64URL · RFC 4648',
+  'hex-encode': 'HEX · 每字节两位', 'hex-decode': 'HEX · 每字节两位',
+  'binary-encode': '二进制 · 每字节 8 位', 'binary-decode': '二进制 · 每字节 8 位',
+  'unicode-escape': 'Unicode · \\uXXXX', 'unicode-unescape': 'Unicode · \\uXXXX',
+  'html-encode': 'HTML · 实体编码', 'html-decode': 'HTML · 实体编码',
+};
+// Hub 页快捷切换 chips：[下拉值, 显示文字]。
+const CODEC_CHIPS: Array<[string, string]> = [['auto', '自动识别'], ['url-encode', 'URL 编码'], ['url-decode', 'URL 解码'], ['url-parse', 'URL 解析'], ['base64-encode', 'Base64 编解码'], ['hex-encode', '十六进制'], ['binary-encode', '二进制'], ['unicode-escape', 'Unicode'], ['html-encode', 'HTML'], ['jwt-decode', 'JWT']];
+const SECURITY_CHIPS: Array<[string, string]> = [['password-gen', '随机密码'], ['uuid-bulk', '批量 UUID'], ['keypair-gen', '密钥对生成'], ['password-strength', '密码强度'], ['hash-sha256', 'SHA-256'], ['hash-sha1', 'SHA-1'], ['hash-sha512', 'SHA-512'], ['hmac-sha256', 'HMAC']];
 ---
 <BaseLayout title={`${tool.name} - 在线工具箱`} description={tool.description}>
   <div class="tool-page" data-slug={tool.slug}>
@@ -44,6 +57,7 @@ const HINTS: Record<string, string> = {
     </section>}
 
     {tool.slug === 'smart-image' && <section id="image-workbench" class="workbench image-workbench" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">◐</span><div><strong>图片编辑工作台</strong><small>亮度、对比度、旋转、裁剪与水印，全部在本地浏览器处理</small></div></div>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>图片编辑工作台</strong></div><span class="privacy-label">图片在本地浏览器处理</span></div>
       <label class="field-label" for="image-file">选择图片（PNG / JPEG / WebP，最大 25 MB）</label>
       <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" />
@@ -75,6 +89,7 @@ const HINTS: Record<string, string> = {
     </section>}
 
     {tool.slug === 'smart-image' && <section id="media-workbench" class="workbench media-workbench" data-media-operation="image-to-base64" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">⇄</span><div><strong>图片转换工作台</strong><small>图片与 Base64、SVG 与 PNG 互转，本地浏览器处理</small></div></div>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>图片转换工作台</strong></div><span class="privacy-label">本地浏览器处理</span></div>
       <label class="field-label" for="media-mode">转换模式</label>
       <select id="media-mode" class="text-operation-select" data-mode-param="mediamode"><option value="image-to-base64">图片转 Base64</option><option value="base64-to-image">Base64 转图片</option><option value="svg-to-png">SVG 转 PNG</option></select>
@@ -101,6 +116,7 @@ const HINTS: Record<string, string> = {
     </section>}
 
     {isBarcode && <section id="barcode-workbench" class="workbench barcode-workbench" data-barcode-operation={tool.operation} style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>{tool.operation === 'qr-generator' ? '二维码生成工作台' : '条码生成工作台'}</strong><small>浏览器本地生成，支持前景色与渐变</small></div></div>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>{tool.operation === 'qr-generator' ? '二维码生成工作台' : '条码生成工作台'}</strong></div><span class="privacy-label">浏览器本地生成</span></div>
       {tool.operation === 'barcode-generator' && <div><label class="field-label" for="barcode-type">条码标准</label><select id="barcode-type"><option value="code128">Code 128（通用）</option><option value="code39">Code 39</option><option value="ean13">EAN-13（13 位商品码）</option><option value="ean8">EAN-8（8 位商品码）</option><option value="upca">UPC-A（12 位商品码）</option><option value="itf14">ITF-14（14 位物流码）</option></select></div>}
       <label class="field-label" for="barcode-text">编码内容</label>
@@ -126,6 +142,7 @@ const HINTS: Record<string, string> = {
     </section>}
 
     {tool.slug === 'smart-pdf' && <section id="pdf-workbench" class="workbench pdf-workbench" data-pdf-operation="pdf-merge" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">⧉</span><div><strong>PDF 合并 / 页面整理工作台</strong><small>合并多个 PDF，或重排、删除、旋转页面，文件在浏览器本地处理</small></div></div>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>PDF 合并 / 页面整理工作台</strong></div><span class="privacy-label">文件在浏览器本地处理</span></div>
       <label class="field-label" for="pdf-mode">处理模式</label>
       <select id="pdf-mode" class="text-operation-select" data-mode-param="pdfmode"><option value="pdf-merge">合并多个 PDF</option><option value="pdf-page-editor">页面整理（重排 / 删除 / 旋转）</option></select>
@@ -144,6 +161,7 @@ const HINTS: Record<string, string> = {
     </section>}
 
     {tool.slug === 'smart-pdf' && <section id="pdf-image-workbench" class="workbench pdf-image-workbench" data-pdf-operation="pdf-to-images" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>PDF 转图片工作台</strong><small>把 PDF 页面渲染为 PNG 并打包下载，浏览器本地渲染</small></div></div>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>PDF 转图片工作台</strong></div><span class="privacy-label">浏览器本地渲染</span></div>
       <label class="field-label" for="pdf-image-file">选择 PDF 文件（最大 80 MB）</label><input id="pdf-image-file" type="file" accept="application/pdf,.pdf" />
       <label class="field-label" for="pdf-image-pages">要导出的页码</label><input id="pdf-image-pages" type="text" placeholder="留空导出全部；例如 1,3-5" />
@@ -158,6 +176,7 @@ const HINTS: Record<string, string> = {
     </section>}
 
     {tool.slug === 'smart-db' && <section id="sqlite-workbench" class="workbench sqlite-workbench" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">▤</span><div><strong>SQLite 数据库工作台</strong><small>在浏览器里执行 SQL、查看结果并导出数据库</small></div></div>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>SQLite 数据库工作台</strong></div><span class="privacy-label">数据库在浏览器本地处理</span></div>
       <label class="field-label" for="sqlite-file">选择 SQLite 数据库（最大 50 MB）</label><input id="sqlite-file" type="file" accept=".db,.sqlite,.sqlite3,application/x-sqlite3,application/vnd.sqlite3" />
       <label class="field-label" for="sqlite-query">SQL 语句</label><textarea id="sqlite-query" rows="8" spellcheck="false" placeholder="打开数据库后输入 SQL，例如 SELECT name FROM sqlite_master;"></textarea>
@@ -168,6 +187,7 @@ const HINTS: Record<string, string> = {
     </section>}
 
     {tool.slug === 'smart-file' && <section id="excel-workbench" class="workbench excel-workbench" data-excel-operation="excel-to-json" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>Excel / 文件转换工作台</strong><small>Excel 与 JSON、HTML 表格互转，本地浏览器处理</small></div></div>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>Excel / 文件转换工作台</strong></div><span class="privacy-label">本地浏览器处理</span></div>
       <label class="field-label" for="excel-mode">转换模式</label>
       <select id="excel-mode" class="text-operation-select" data-mode-param="excelmode"><option value="excel-to-json">Excel 转 JSON</option><option value="excel-to-html">Excel 转 HTML 表格</option><option value="json-to-excel">JSON 转 Excel</option></select>
@@ -187,6 +207,7 @@ const HINTS: Record<string, string> = {
     </section>}
 
     {tool.slug === 'smart-image' && <section id="image-lab-workbench" class="workbench image-lab-workbench" data-image-slug="smart-image" style="display:block">
+      <div class="bp-section-head" style="padding:16px 22px 0"><span class="bp-section-icon">▧</span><div><strong>专业图片处理台</strong><small>批量处理、尺寸裁切、滤镜与水印，100% 浏览器本地处理</small></div></div>
       <div class="image-lab-top">
         <div><span class="status-dot"></span><strong>专业图片处理台</strong><span class="image-lab-local">100% 浏览器本地处理</span></div>
         <span class="image-lab-hint">支持 PNG、JPG、WebP、GIF、AVIF 等常见图片</span>
@@ -249,25 +270,32 @@ const HINTS: Record<string, string> = {
         <optgroup label="Base64 / 二进制"><option value="base64-encode">Base64 编码</option><option value="base64-decode">Base64 解码</option><option value="base64url-encode">Base64URL 编码</option><option value="base64url-decode">Base64URL 解码</option><option value="hex-encode">文本转十六进制</option><option value="hex-decode">十六进制转文本</option><option value="binary-encode">文本转二进制</option><option value="binary-decode">二进制转文本</option></optgroup>
         <optgroup label="Unicode / HTML / JWT"><option value="unicode-inspect">Unicode 查看器</option><option value="unicode-escape">Unicode 转义</option><option value="unicode-unescape">Unicode 反转义</option><option value="html-encode">HTML 实体编码</option><option value="html-decode">HTML 实体解码</option><option value="jwt-decode">JWT 解码（不验证签名）</option></optgroup>
       </select>}
+      {tool.operation === 'smart-codec' && <div class="bp-hub-chips" role="group" aria-label="快捷切换编解码功能">
+        {CODEC_CHIPS.map(([v, label]) => <button type="button" class={`bp-chip${v === 'auto' ? ' is-active' : ''}`} data-hub-op={v}>{label}</button>)}
+      </div>}
       {tool.operation === 'smart-security' && <div class="text-tool-intro"><div><span class="text-tool-kicker">SECURITY WORKSPACE</span><strong>安全生成与摘要工具箱</strong><small>密码、UUID 与哈希全部在本地生成与计算</small></div><span class="text-local-badge">本地处理 · 不上传数据</span></div>}
       {tool.operation === 'smart-security' && <label class="field-label" for="security-operation">选择安全功能</label>}
       {tool.operation === 'smart-security' && <select id="security-operation" class="text-operation-select">
         <option value="password-gen">随机密码生成器</option><option value="uuid-bulk">批量 UUID 生成</option><option value="keypair-gen">密钥对生成</option><option value="password-strength">密码强度检查</option><option value="hash-sha256">SHA-256 计算</option><option value="hash-sha1">SHA-1 计算</option><option value="hash-sha512">SHA-512 计算</option><option value="hmac-sha256">HMAC-SHA256</option>
       </select>}
+      {tool.operation === 'smart-security' && <div class="bp-hub-chips" role="group" aria-label="快捷切换安全功能">
+        {SECURITY_CHIPS.map(([v, label]) => <button type="button" class={`bp-chip${v === 'password-gen' ? ' is-active' : ''}`} data-hub-op={v}>{label}</button>)}
+      </div>}
 
       {!isGeneric && HINTS[op] && <p class="bespoke-hint">{HINTS[op]}</p>}
 
+      {!isGeneric && CODEC_SWAP[op] && <div class="bp-action-row"><button id="swap-codec" class="bp-swap-btn" type="button" data-sibling={CODEC_SWAP[op]} title="交换编解码方向">⇄</button><span class="bp-note">交换方向，跳到 {CODEC_SWAP[op]}，带上当前输入</span></div>}
 
+      {!isGeneric && CODEC_INFO[op] && <div class="bp-info-bar"><b>{CODEC_INFO[op]}</b><span>本地处理 · 不上传</span></div>}
 
+      {['hash-sha256', 'hash-sha1', 'hash-sha512'].includes(op) && <div class="bp-hash-switch" role="group" aria-label="切换哈希算法">
+        <a class={`bp-chip${op === 'hash-sha256' ? ' is-active' : ''}`} data-hash-link href="/tools/hash-sha256/">SHA-256</a>
+        <a class={`bp-chip${op === 'hash-sha1' ? ' is-active' : ''}`} data-hash-link href="/tools/hash-sha1/">SHA-1</a>
+        <a class={`bp-chip${op === 'hash-sha512' ? ' is-active' : ''}`} data-hash-link href="/tools/hash-sha512/">SHA-512</a>
+      </div>}
 
-
-
-
-
-
-      {!isGeneric && CODEC_SWAP[op] && <div class="bespoke-actions"><button id="swap-codec" class="secondary-button" type="button" data-sibling={CODEC_SWAP[op]}>⇄ 交换编解码方向</button><span class="muted">跳到{CODEC_SWAP[op]}，带上当前输入</span></div>}
-
-      {op === 'password-gen' && <div>
+      {op === 'password-gen' && <div class="bp-panel">
+        <div class="bp-panel-head"><strong>生成参数</strong><span>长度 8–64 位</span></div>
         <div class="param-row">
           <label class="param-field">密码长度 <output id="pw-length-value">20</output><input id="pw-length" type="range" min="8" max="64" value="20" /></label>
           <label class="param-check"><input id="pw-upper" type="checkbox" checked /> 大写字母</label>
@@ -277,13 +305,21 @@ const HINTS: Record<string, string> = {
         </div>
       </div>}
 
-      {op === 'uuid-bulk' && <div class="param-row">
-        <label class="param-field">生成数量 <output id="uuid-count-value">10</output><input id="uuid-count" type="range" min="1" max="100" value="10" /></label>
-        <button id="copy-uuids" class="secondary-button" type="button">复制全部</button>
-        <button id="download-uuids" class="secondary-button" type="button">下载 .txt</button>
+      {op === 'uuid-bulk' && <div class="bp-panel">
+        <div class="bp-panel-head"><strong>生成参数</strong><span>一次最多 100 条</span></div>
+        <div class="param-row">
+          <label class="param-field">生成数量 <output id="uuid-count-value">10</output><input id="uuid-count" type="range" min="1" max="100" value="10" /></label>
+          <button id="copy-uuids" class="secondary-button" type="button">复制全部</button>
+          <button id="download-uuids" class="secondary-button" type="button">下载 .txt</button>
+        </div>
       </div>}
 
-      {op === 'hmac-sha256' && <div class="param-row"><label class="param-field">HMAC 密钥<input id="secret-key" type="text" placeholder="输入密钥" /></label></div>}
+      {op === 'hmac-sha256' && <div class="bp-panel">
+        <div class="bp-panel-head"><strong>密钥</strong><span>HMAC-SHA256 签名密钥</span></div>
+        <div class="param-row"><label class="param-field">HMAC 密钥<input id="secret-key" type="text" placeholder="输入密钥" /></label></div>
+      </div>}
+
+      {op === 'keypair-gen' && <div class="bp-section-head"><span class="bp-section-icon">⚿</span><div><strong>密钥对生成</strong><small>选择密钥类型，公钥私钥均在本地生成，不上传、不写本地存储</small></div></div>}
 
       {op === 'keypair-gen' && <section id="keypair-bespoke" class="keypair-bespoke" aria-label="密钥对生成">
         <div class="keypair-type-grid" role="group" aria-label="密钥类型">
@@ -335,27 +371,33 @@ const HINTS: Record<string, string> = {
 
       {op !== 'keypair-gen' && <div id="tool-controls" class="tool-controls"></div>}
 
-      {op !== 'keypair-gen' && <div class="text-tool-editor">
-        <div class="text-editor-panel">
-          <div class="text-editor-heading"><label class="field-label" for="tool-input">输入文本</label><span id="text-input-stats">0 字符 · 0 行</span></div>
-          <textarea id="tool-input" rows="14" spellcheck="false" placeholder="在这里输入或粘贴文本…"></textarea>
-          <div class="text-editor-footer"><span>支持直接粘贴，也可使用 Ctrl / ⌘ + Enter 运行</span><button id="clear-tool" class="text-quiet-button" type="button">清空输入</button></div>
+      {op !== 'keypair-gen' && <div class="bp-layout">
+        <div class="bp-panel">
+          <div class="bp-panel-head"><strong>输入</strong><span id="text-input-stats">0 字符 · 0 行</span></div>
+          <label class="field-label" for="tool-input">输入文本</label>
+          <textarea id="tool-input" rows="12" spellcheck="false" placeholder="在这里输入或粘贴文本…"></textarea>
+          <div class="bp-action-row"><button id="clear-tool" class="secondary-button" type="button">清空输入</button><span class="bp-note">支持直接粘贴，也可使用 Ctrl / ⌘ + Enter 运行</span></div>
         </div>
-        <div class="text-editor-panel text-output-panel">
-          <div class="text-editor-heading"><label class="field-label output-label" for="tool-output">处理结果</label><span id="text-output-stats">等待处理</span></div>
-          <textarea id="tool-output" rows="14" readonly spellcheck="false" placeholder="处理结果会显示在这里…"></textarea>
-          <div class="text-editor-footer"><span id="output-meta">结果仅在本页显示</span><button id="copy-tool" class="text-quiet-button" type="button">复制结果</button></div>
+        <div class="bp-panel bp-result">
+          <div class="bp-panel-head"><strong>处理结果</strong><span id="text-output-stats">等待处理</span></div>
+          <label class="field-label output-label" for="tool-output">处理结果</label>
+          <textarea id="tool-output" rows="12" readonly spellcheck="false" placeholder="处理结果会显示在这里…"></textarea>
+          <div class="bp-action-row"><button id="copy-tool" class="secondary-button" type="button">复制结果</button><span id="output-meta" class="bp-note">结果仅在本页显示</span></div>
         </div>
       </div>}
 
-      {op !== 'keypair-gen' && <div class="text-tool-actions"><button id="run-tool" class="primary-button" type="button">运行工具 <span>→</span></button><span id="tool-status" role="status">等待输入</span></div>}
+      {op !== 'keypair-gen' && <div class="bp-action-row"><button id="run-tool" class="primary-button" type="button">运行工具 <span>→</span></button><span id="tool-status" role="status">等待输入</span></div>}
 
-      {op === 'jwt-decode' && <div id="jwt-cards" class="jwt-cards"><div class="jwt-card"><h3>Header</h3><pre id="jwt-header"></pre></div><div class="jwt-card"><h3>Payload</h3><pre id="jwt-payload"></pre></div></div>}
-      {op === 'url-parse' && <table class="kv-table"><tbody id="url-table-body"></tbody></table>}
+      {op === 'jwt-decode' && <div id="jwt-cards" class="jwt-cards"><div class="jwt-card"><h3>Header</h3><pre id="jwt-header"></pre></div><div class="jwt-card"><h3>Payload</h3><pre id="jwt-payload"></pre></div><div class="jwt-card"><h3>Signature</h3><div id="jwt-signature"></div></div></div>}
+      {op === 'url-parse' && <div class="bp-kv"><table class="kv-table"><tbody id="url-table-body"></tbody></table></div>}
+      {op === 'querystring-parse' && <div class="bp-kv"><table><thead><tr><th>参数</th><th>值</th></tr></thead><tbody id="qs-table-body"></tbody></table></div>}
+      {op === 'querystring-build' && <div class="bp-kv"><table><thead><tr><th>参数</th><th>值（编码后）</th></tr></thead><tbody id="qs-build-body"></tbody></table></div>}
+      {op === 'unicode-inspect' && <div id="unicode-chars" class="bp-char-grid"></div>}
       {op === 'password-gen' && <div id="pw-list" class="pw-list"></div>}
-      {op === 'password-strength' && <div><div class="strength-track"><div id="strength-bar" class="strength-bar"></div></div><ul id="strength-tips" class="strength-tips"></ul></div>}
+      {op === 'password-gen' && <p class="bp-note">每次生成 5 条，刷新页面即消失。</p>}
+      {op === 'password-strength' && <div><div class="strength-track"><div id="strength-bar" class="strength-bar"></div></div><div id="strength-verdict" class="bp-verdict"><span>强度</span><span class="bp-verdict-badge">等待输入</span></div><ul id="strength-tips" class="strength-tips"></ul></div>}
       {op === 'uuid-bulk' && <div id="uuid-list" class="uuid-list"></div>}
-      {['hash-sha256','hash-sha1','hash-sha512','hmac-sha256'].includes(op) && <div><div id="hash-big" class="hash-big"></div><div class="bespoke-actions"><button id="copy-hash" class="secondary-button" type="button">复制哈希</button></div></div>}
+      {['hash-sha256','hash-sha1','hash-sha512','hmac-sha256'].includes(op) && <div><div id="hash-big" class="hash-big"></div><div class="bp-action-row"><button id="copy-hash" class="secondary-button" type="button">复制哈希</button></div></div>}
     </section>}
 
     {isGeneric && children.length > 0 && <section class="related-panel hub-children">
@@ -464,10 +506,11 @@ const HINTS: Record<string, string> = {
         var jwtH = $('jwt-header');
         if (jwtH) {
           var jwtP = $('jwt-payload');
+          var jwtS = $('jwt-signature');
           if (done) {
-            try { var j = JSON.parse(outVal); jwtH.textContent = JSON.stringify(j.header, null, 2); jwtP.textContent = JSON.stringify(j.payload, null, 2); }
-            catch (e) { jwtH.textContent = ''; jwtP.textContent = ''; }
-          } else { jwtH.textContent = ''; jwtP.textContent = ''; }
+            try { var j = JSON.parse(outVal); jwtH.textContent = JSON.stringify(j.header, null, 2); jwtP.textContent = JSON.stringify(j.payload, null, 2); if (jwtS) jwtS.textContent = j.warning || '仅解码，不验证签名'; }
+            catch (e) { jwtH.textContent = ''; jwtP.textContent = ''; if (jwtS) jwtS.textContent = ''; }
+          } else { jwtH.textContent = ''; jwtP.textContent = ''; if (jwtS) jwtS.textContent = ''; }
         }
         var urlBody = $('url-table-body');
         if (urlBody) {
@@ -479,6 +522,41 @@ const HINTS: Record<string, string> = {
                 return '<tr><th>' + pair[0] + '</th><td>' + esc(u[pair[1]] == null ? '' : String(u[pair[1]])) + '</td></tr>';
               }).join('');
             } catch (e) { urlBody.innerHTML = ''; }
+          }
+        }
+        var qsBody = $('qs-table-body');
+        if (qsBody) {
+          if (!done) qsBody.innerHTML = '';
+          else {
+            try {
+              var qo = JSON.parse(outVal);
+              qsBody.innerHTML = Object.keys(qo).map(function (k) {
+                return '<tr><th>' + esc(k) + '</th><td>' + esc(String(qo[k])) + '</td></tr>';
+              }).join('');
+            } catch (e) { qsBody.innerHTML = ''; }
+          }
+        }
+        var qsBuild = $('qs-build-body');
+        if (qsBuild) {
+          if (!done) qsBuild.innerHTML = '';
+          else {
+            try {
+              var bo = JSON.parse(inVal);
+              qsBuild.innerHTML = Object.keys(bo).map(function (k) {
+                return '<tr><th>' + esc(k) + '</th><td><code>' + esc(encodeURIComponent(String(bo[k]))) + '</code></td></tr>';
+              }).join('');
+            } catch (e) { qsBuild.innerHTML = ''; }
+          }
+        }
+        var uniChars = $('unicode-chars');
+        if (uniChars) {
+          if (!done) uniChars.innerHTML = '';
+          else {
+            uniChars.innerHTML = outVal.split(/\r?\n/).filter(Boolean).map(function (line) {
+              var m = line.match(/^(.*?)\s+(U\+[0-9A-F]+)\s+UTF-16:\s*(.*)$/);
+              if (!m) return '';
+              return '<div class="bp-char-card"><span class="bp-char-glyph">' + esc(m[1]) + '</span><code>' + esc(m[2]) + '</code><small>UTF-16: ' + esc(m[3]) + '</small></div>';
+            }).join('');
           }
         }
         var pwList = $('pw-list');
@@ -494,6 +572,8 @@ const HINTS: Record<string, string> = {
             var pct = ({ '很弱': 14, '较弱': 30, '一般': 50, '较强': 68, '强': 84, '很强': 100 })[label] || 0;
             sBar.style.width = pct + '%';
           }
+          var verdictBadge = document.querySelector('#strength-verdict .bp-verdict-badge');
+          if (verdictBadge) verdictBadge.textContent = done ? ((outVal.match(/强度估算：(\S+)/) || [])[1] || '—') : '等待输入';
           var tips = $('strength-tips');
           if (tips) {
             var t = [];
@@ -532,6 +612,21 @@ const HINTS: Record<string, string> = {
       var swapCodec = $('swap-codec');
       if (swapCodec) swapCodec.addEventListener('click', function () {
         location.href = '/tools/' + swapCodec.dataset.sibling + '/?q=' + encodeURIComponent(input.value);
+      });
+      document.querySelectorAll('[data-hash-link]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          if (input.value.trim()) { e.preventDefault(); location.href = a.getAttribute('href') + '?q=' + encodeURIComponent(input.value); }
+        });
+      });
+      var hubChips = document.querySelectorAll('.bp-hub-chips [data-hub-op]');
+      hubChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var sel = $('codec-operation') || $('security-operation');
+          if (!sel) return;
+          sel.value = chip.dataset.hubOp;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          hubChips.forEach(function (c) { c.classList.toggle('is-active', c === chip); });
+        });
       });
       var dlUuids = $('download-uuids');
       if (dlUuids) dlUuids.addEventListener('click', function () { downloadFile('uuids.txt', output.value); });

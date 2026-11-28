@@ -168,6 +168,12 @@ if (!pdfRenderSource.includes('previous.destroy().catch(()=>{})')) failures.push
 if (!mediaSource.includes('actualMime=dataMime?dataMime[1].toLowerCase():mime.value') || !mediaSource.includes('ready=false;canvas.hidden=true;')) failures.push({op:'media output state and MIME',status:'FAIL',detail:'Base64 Data URL MIME and SVG conversion state must match the actual output'});
 if (!imageEditorSource.includes("URL.revokeObjectURL(sourceUrl);sourceUrl='';") || !imageEditorSource.includes('download.disabled=true;setStatus(\'无法读取图片')) failures.push({op:'image editor URL lifecycle',status:'FAIL',detail:'Invalid or oversized source images must release object URLs and disable stale exports'});
 if (!mediaSource.includes("op === 'image-to-base64'") || !mediaSource.includes("op === 'base64-to-image'") || !mediaSource.includes("op === 'svg-to-png'") || !pageSource.includes('id=\"media-workbench\"')) failures.push({op:'media tools UI coverage',status:'FAIL',detail:'Missing browser-side media handlers or UI'});
+if (indexSource.includes('smart-paste') || indexSource.includes('detect(') || indexSource.includes('智能识别') || indexSource.includes('智能粘贴')) failures.push({op:'homepage smart paste removed',status:'FAIL',detail:'首页仍有智能粘贴入口'});
+if (pageSource.includes('text-tool-editor')) failures.push({op:'generic workbench template removed',status:'FAIL',detail:'工具页仍在使用通用双栏模板'});
+if (!pageSource.includes('bp-')) failures.push({op:'bespoke layout markers',status:'FAIL',detail:'工具页缺少量身布局标记'});
+const bespokeMarkers = ['unicode-chars','qs-table-body','qs-build-body','jwt-signature','strength-verdict','data-hash-link'];
+const missingMarkers = bespokeMarkers.filter(m => !pageSource.includes(m));
+if (missingMarkers.length) failures.push({op:'bespoke per-op markers',status:'FAIL',detail:'缺少量身标记：' + missingMarkers.join(', ')});
 console.log(`Smoke test: ${passed}/${operations.length} operations returned success.`);
 if(failures.length) { console.log(JSON.stringify(failures,null,2)); process.exitCode=1; }
 

@@ -1,6 +1,6 @@
 # 工具目录
 
-本站共 **35 个页面**：6 个智能工作台（hub 总览页）+ 每个功能单独一页。hub 负责智能识别与聚合入口，单页负责一个具体功能，全部本地处理、不上传。
+本站共 **35 个页面**：6 个智能工作台（hub 总览页）+ 每个功能单独一页。hub 负责聚合入口与功能切换，单页负责一个具体功能，全部本地处理、不上传。
 
 - 已删除单个 UUID 生成，只保留批量 UUID（[/tools/uuid-bulk/](/tools/uuid-bulk/)）。
 - 原智能码生成（smart-qr）已拆分为二维码与条码两个独立页面：[/tools/qr-generator/](/tools/qr-generator/)、[/tools/barcode-generator/](/tools/barcode-generator/)，码生成支持渐变。
@@ -11,7 +11,7 @@
 
 | 页面 | 路径 | 用途 |
 |---|---|---|
-| 智能编解码中心 | `/tools/smart-codec/` | 编解码总览：粘贴即自动识别格式，一键解码 |
+| 智能编解码中心 | `/tools/smart-codec/` | 编解码总览：自动判断格式，一键解码，也可手动选择功能 |
 | URL 编码 | `/tools/url-encode/` | 中文与特殊字符转百分号编码 |
 | URL 解码 | `/tools/url-decode/` | 百分号编码还原为原始字符 |
 | URL 解析 | `/tools/url-parse/` | 拆解协议、域名、路径、参数与锚点 |
@@ -62,16 +62,14 @@
 | 智能文件工作台 | `/tools/smart-file/` | Excel 转 JSON、Excel 转 HTML 表格、JSON 转 Excel |
 | SQLite 智能数据库 | `/tools/smart-db/` | 在浏览器中打开数据库、执行 SQL 查询与修改并导出 |
 
-## 智能识别
+## 打开即用
 
-首页智能粘贴框与各工作台顶部的“智能识别”按内容特征推荐：
+首页打开就是全部工具：搜索框输入关键词直达目标工具，工作台内可通过下拉切换同类功能；也可以用 `?q=` 参数把内容带进工具页，打开后直接处理。
 
 - `https://example.com/?a=1` → 智能编解码中心（URL 解析）
 - `eyJ…` → 智能编解码中心（JWT 解码）
 - 含 `%XX` → 智能编解码中心（URL 解码）
 - 纯 Base64 → 智能编解码中心（Base64 解码）
-
-识别后内容通过 `?q=` 参数或 sessionStorage 带到目标工作台，自动填入。
 
 ## 已删除的功能
 
