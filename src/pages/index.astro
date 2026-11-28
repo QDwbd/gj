@@ -6,6 +6,12 @@ const hubs = tools.filter(t => HUB_OPS.includes(t.operation));
 const children = tools.filter(t => !HUB_OPS.includes(t.operation));
 const categories = [...new Set(children.map(t => t.category))];
 const groups = categories.map(cat => ({ category: cat, hubs: hubs.filter(h => h.category === cat), items: children.filter(t => t.category === cat) }));
+// 图片与颜色处理单独列为一个大列：从分组里抽出“图片工具”，单独成区
+const visualGroup = groups.find(g => g.category === '图片工具');
+const otherGroups = groups.filter(g => g.category !== '图片工具');
+const visualColorItems = visualGroup ? visualGroup.items.filter(t => t.operation.startsWith('color-')) : [];
+const visualImageItems = visualGroup ? visualGroup.items.filter(t => !t.operation.startsWith('color-') && t.slug !== 'smart-image') : [];
+const visualImageHub = tools.find(t => t.slug === 'smart-image');
 const meta: Record<string, { icon: string; chips: string[] }> = {
   'smart-text': { icon: 'Aa', chips: ['字数统计', '行整理', '查找替换', '文本对比'] },
   'smart-data': { icon: '{}', chips: ['JSON 格式化', 'YAML / CSV', '字段提取', '转 TypeScript'] },
@@ -20,7 +26,7 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
   'smart-db': { icon: '◇', chips: ['SQL 查询', '表浏览', '导出数据库'] },
 };
 ---
-<BaseLayout title="工具箱 — 智能在线工作台" description="智能工作台与量身定做的单功能工具：粘贴即识别，文本、数据、编解码、颜色、安全、码生成，全部本地处理。">
+<BaseLayout title="工具箱 — 智能在线工作台" description="智能工作台与量身定做的单功能工具：粘贴即识别，文本、数据、编解码、颜色、图片、安全、码生成，全部本地处理。">
   <section class="hero">
     <div class="hero-badge"><span class="pulse"></span> SMART UTILITY HUB · 粘贴即识别</div>
     <h1>粘贴内容，<span>工具自己找上门。</span></h1>
@@ -57,7 +63,48 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
     <div class="empty-state" id="empty-state" hidden>没有找到匹配的工具，试试其他关键词。</div>
   </section>
 
-  {groups.map(g => <section class="section hub-group" data-category={g.category}>
+  {visualGroup && <section class="section visual-feature hub-group" id="visual" data-category="图片工具">
+    <div class="section-heading"><div><span class="eyebrow">VISUAL & COLOR · 图片与颜色</span><h2>图片与颜色处理</h2></div><span class="muted">{visualGroup.hubs.length + visualGroup.items.length} 个工具 · 全部本地处理</span></div>
+    <div class="visual-columns">
+      <div class="visual-col">
+        <div class="visual-col-head"><h3>颜色工具</h3>{visualGroup.hubs.map(h => <a class="more-link" href={`/tools/${h.slug}/`}>{h.name} →</a>)}</div>
+        <div class="tool-grid visual-child-grid">
+          {visualColorItems.map(t => <article class="tool-card workbench-card child-card" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${(meta[t.slug]?.chips || []).join(' ')}`} data-slug={t.slug}>
+            <a class="workbench-card-link" href={`/tools/${t.slug}/`}>
+              <span class="tool-symbol">{meta[t.slug]?.icon || t.name.slice(0,1)}</span>
+              <span class="tool-copy"><strong>{t.name}</strong><small>{t.description}</small></span>
+              <span class="card-arrow">→</span>
+            </a>
+            <div class="workbench-card-foot"><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button><span class="muted">{t.category}</span></div>
+          </article>)}
+        </div>
+      </div>
+      <div class="visual-col">
+        <div class="visual-col-head"><h3>图片处理</h3><a class="more-link" href="/tools/smart-image/">智能图片工作台 →</a></div>
+        <div class="tool-grid visual-child-grid">
+          {visualImageHub && <article class="tool-card workbench-card child-card" data-search={`${visualImageHub.name} ${visualImageHub.description} ${visualImageHub.category} ${visualImageHub.slug} ${(meta[visualImageHub.slug]?.chips || []).join(' ')}`} data-slug={visualImageHub.slug}>
+            <a class="workbench-card-link" href={`/tools/${visualImageHub.slug}/`}>
+              <span class="tool-symbol">{meta[visualImageHub.slug]?.icon || visualImageHub.name.slice(0,1)}</span>
+              <span class="tool-copy"><strong>{visualImageHub.name}</strong><small>{visualImageHub.description}</small></span>
+              <span class="card-arrow">→</span>
+            </a>
+            <div class="chips">{(meta[visualImageHub.slug]?.chips || []).map(c => <span class="chip">{c}</span>)}</div>
+            <div class="workbench-card-foot"><button class="fav-button" type="button" data-fav={visualImageHub.slug} aria-label={`收藏 ${visualImageHub.name}`}>☆ 收藏</button><span class="muted">{visualImageHub.category}</span></div>
+          </article>}
+          {visualImageItems.map(t => <article class="tool-card workbench-card child-card" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${(meta[t.slug]?.chips || []).join(' ')}`} data-slug={t.slug}>
+            <a class="workbench-card-link" href={`/tools/${t.slug}/`}>
+              <span class="tool-symbol">{meta[t.slug]?.icon || t.name.slice(0,1)}</span>
+              <span class="tool-copy"><strong>{t.name}</strong><small>{t.description}</small></span>
+              <span class="card-arrow">→</span>
+            </a>
+            <div class="workbench-card-foot"><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button><span class="muted">{t.category}</span></div>
+          </article>)}
+        </div>
+      </div>
+    </div>
+  </section>}
+
+  {otherGroups.map(g => <section class="section hub-group" data-category={g.category}>
     <div class="section-heading"><div><span class="eyebrow">{g.category}</span><h2>{g.category}</h2></div>{g.hubs.map(h => <a class="more-link" href={`/tools/${h.slug}/`}>{h.name} →</a>)}</div>
     <div class="tool-grid child-grid">
       {g.items.map(t => <article class="tool-card workbench-card child-card" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${(meta[t.slug]?.chips || []).join(' ')}`} data-slug={t.slug}>

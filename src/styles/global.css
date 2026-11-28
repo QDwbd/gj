@@ -400,9 +400,20 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:32px 24px
 .child-card{flex-direction:column;align-items:stretch}
 .child-card .workbench-card-link{flex:1}
 
+/* 图片与颜色处理：单独的大列 */
+.visual-feature{border:1px solid #dbe2ff;border-radius:20px;background:linear-gradient(180deg,#f7f8ff,var(--card));padding:32px 28px;margin-top:24px}
+[data-theme="dark"] .visual-feature{background:linear-gradient(180deg,#171d33,var(--card));border-color:#2a3358}
+.visual-columns{display:grid;grid-template-columns:1.35fr 1fr;gap:28px}
+.visual-col-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.visual-col-head h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.3px}
+.visual-col-head .more-link{margin-top:0;white-space:nowrap}
+.visual-child-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
 @media(max-width:850px){
   .stat-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
   .hub-group .child-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .visual-columns{grid-template-columns:1fr}
+  .visual-feature{padding:20px}
 }
 @media(max-width:760px){
   .bespoke-dual{grid-template-columns:1fr}
@@ -411,6 +422,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:32px 24px
 @media(max-width:560px){
   .stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hub-group .child-grid{grid-template-columns:1fr}
+  .visual-child-grid{grid-template-columns:1fr}
   .param-row{flex-direction:column;align-items:stretch}
   .param-field{min-width:0}
 }

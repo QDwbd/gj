@@ -14,6 +14,7 @@ const mediaSource = fs.readFileSync(new URL('../public/scripts/media-tools.js', 
 const imageEditorSource = fs.readFileSync(new URL('../public/scripts/image-editor.js', import.meta.url), 'utf8');
 const imageLabSource = fs.readFileSync(new URL('../public/scripts/image-lab.js', import.meta.url), 'utf8');
 const pageSource = fs.readFileSync(new URL('../src/pages/tools/[slug].astro', import.meta.url), 'utf8');
+const indexSource = fs.readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
 const barcodeSource = fs.readFileSync(new URL('../src/scripts/barcode-tools.js', import.meta.url), 'utf8');
 const pdfSource = fs.readFileSync(new URL('../src/scripts/pdf-tools.js', import.meta.url), 'utf8');
 const pdfRenderSource = fs.readFileSync(new URL('../src/scripts/pdf-render.js', import.meta.url), 'utf8');
@@ -156,6 +157,8 @@ const extraCases = [...cases].filter(c => !allToolOps.has(c));
 if (extraCases.length) failures.push({op:'dead engine cases',status:'FAIL',detail:`引擎里有无页面/下拉引用的 case：${extraCases.join(', ')}`});
 if (!pageSource.includes('id="json-operation"') || !toolText.includes('"operation": "json-workbench"')) failures.push({op:'JSON workbench UI coverage',status:'FAIL',detail:'Missing unified JSON selector or editor'});
 if (!pageSource.includes('id="color-operation"') || !toolText.includes('"operation": "color-workbench"')) failures.push({op:'Color workbench UI coverage',status:'FAIL',detail:'Missing unified color selector or editor'});
+// 图片与颜色处理单独成大列：首页有专区，图片工具不再混在普通分组里
+if (!indexSource.includes('id="visual"') || !indexSource.includes('图片与颜色处理') || !indexSource.includes('otherGroups.map') || indexSource.includes('groups.map(g => <section')) failures.push({op:'Visual & color featured section',status:'FAIL',detail:'Missing dedicated image & color section on homepage'});
 for (const op of operations) {
   const elements = new Map();
   for (const id of ['tool-input','tool-output','tool-status','tool-controls','output-meta','run-tool','clear-tool','copy-tool']) elements.set('#'+id,makeElement(id));
