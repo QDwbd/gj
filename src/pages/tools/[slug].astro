@@ -1,12 +1,61 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { tools } from '../../data/tools';
+// 已删除的功能：不再生成单独页，不出现在下拉、相关链接、示例与文案中。
+// （计算类只保留 loan-payment、date-diff；smart-calc hub 已删除。）
+const REMOVED_SLUGS = new Set(['calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','smart-calc','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle','uuid-gen']);
+const visibleTools = tools.filter(t => !REMOVED_SLUGS.has(t.slug));
 export function getStaticPaths() {
-  return tools.map(tool => ({ params: { slug: tool.slug }, props: { tool } }));
+  // 注意：getStaticPaths 在独立上下文执行，读不到本文件 frontmatter 的顶层 const，
+  // 所以删除集合在这里再写一份（与下方 REMOVED_SLUGS 保持一致）。
+  const removed = new Set(['calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','smart-calc','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle','uuid-gen']);
+  return tools.filter(t => !removed.has(t.slug)).map(tool => ({ params: { slug: tool.slug }, props: { tool } }));
 }
 const { tool } = Astro.props;
-const isGeneric = ['text-workbench','json-workbench','smart-codec','color-workbench','smart-security','smart-calc'].includes(tool.operation);
-const related = tools.filter(t => t.slug !== tool.slug).slice(0, 3);
+const HUB_OPS = ['text-workbench','json-workbench','smart-codec','color-workbench','smart-security'];
+const isGeneric = HUB_OPS.includes(tool.operation);
+const isFileTool = ['smart-image','smart-pdf','smart-file','smart-db'].includes(tool.slug);
+const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
+const showGeneric = !isFileTool && !isBarcode;
+const op = tool.operation;
+const children = isGeneric ? visibleTools.filter(t => t.category === tool.category && t.slug !== tool.slug && !HUB_OPS.includes(t.operation)) : [];
+const sameCat = visibleTools.filter(t => t.slug !== tool.slug && t.category === tool.category);
+const related = [...sameCat.filter(t => !HUB_OPS.includes(t.operation)), ...sameCat.filter(t => HUB_OPS.includes(t.operation)), ...visibleTools.filter(t => t.slug !== tool.slug && t.category !== tool.category)].slice(0, 3);
+// 这些页的参数输入框放在量身区域顶部，隐藏引擎的通用 #tool-controls 区（引擎去重后仍能读到量身输入框）。
+const hideControls = ['text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract','text-replace','uuid-bulk','date-diff','json-pick-fields','json-merge','json-to-xml','json-to-typescript','json-to-go','json-to-kotlin','json-to-rust','json-to-cpp','json-to-sql-table','hmac-sha256'].includes(op);
+const LINE_OPS = ['line-dedupe','trim-lines','blank-lines','text-clean'];
+const CONVERT_OPS = ['case-title','case-sentence','comma-to-lines','lines-to-comma','text-escape-regex','text-unique-words','text-to-slug'];
+const LIST_OPS = ['list-chunk','list-random-pick','list-group-random'];
+const INTERCHANGE_OPS = ['csv-to-json','json-to-csv','json-to-yaml','yaml-to-json','json-to-xml','xml-to-json','ini-to-json','json-to-ini','list-to-json','json-to-list'];
+const CODEGEN: Record<string, { lang: string; ext: string }> = {
+  'json-to-js-object': { lang: 'JavaScript', ext: '.js' },
+  'json-to-typescript': { lang: 'TypeScript', ext: '.ts' },
+  'json-to-go': { lang: 'Go', ext: '.go' },
+  'json-to-rust': { lang: 'Rust', ext: '.rs' },
+  'json-to-cpp': { lang: 'C++', ext: '.cpp' },
+  'json-to-java': { lang: 'Java', ext: '.java' },
+  'json-to-kotlin': { lang: 'Kotlin', ext: '.kt' },
+  'json-to-csharp': { lang: 'C#', ext: '.cs' },
+  'json-to-php': { lang: 'PHP', ext: '.php' },
+  'json-to-sql-table': { lang: 'SQL', ext: '.sql' },
+  'json-to-html-table': { lang: 'HTML', ext: '.html' },
+};
+const isCodegen = Object.prototype.hasOwnProperty.call(CODEGEN, op);
+const CODEC_SWAP: Record<string, string> = { 'url-encode': 'url-decode', 'url-decode': 'url-encode', 'base64-encode': 'base64-decode', 'base64-decode': 'base64-encode', 'base64url-encode': 'base64url-decode', 'base64url-decode': 'base64url-encode', 'hex-encode': 'hex-decode', 'hex-decode': 'hex-encode', 'binary-encode': 'binary-decode', 'binary-decode': 'binary-encode', 'unicode-escape': 'unicode-unescape', 'unicode-unescape': 'unicode-escape', 'html-encode': 'html-decode', 'html-decode': 'html-encode' };
+const COLOR_OPS = ['color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-luminance','color-invert','color-palette'];
+const HINTS: Record<string, string> = {
+  'text-count': '输入即实时统计字符、单词、行、段落、字节与中文字符。',
+  'text-diff': '左右各贴一份文本，逐行对比：新增为绿、删除为红、相同为灰。',
+  'json-validate': '粘贴 JSON，立即校验是否有效，并显示错误原因。',
+  'jwt-decode': '粘贴 JWT（eyJ 开头），解码 Header 与 Payload；不验证签名。',
+  'url-parse': '粘贴完整 URL，拆解协议、主机、路径与参数。',
+  'password-gen': '拖动滑块调长度，勾选字符集，生成 5 条随机密码。',
+  'uuid-bulk': '拖动滑块选数量，批量生成 UUID，可下载或一键复制。',
+  'loan-payment': '拖动滑块调本金、年利率与年限，月供、总利息与总还款实时算出。',
+  'date-diff': '选两个日期，相差天数、周数与月数实时算出。',
+  'color-contrast': '输入两种 HEX 颜色，实时预览 Aa 文字并给出 WCAG 等级。',
+  'color-palette': '输入主色，生成 5 色配色板，点击色块复制 HEX。',
+};
 ---
 <BaseLayout title={`${tool.name} - 在线工具箱`} description={tool.description}>
   <div class="tool-page" data-slug={tool.slug}>
@@ -83,21 +132,26 @@ const related = tools.filter(t => t.slug !== tool.slug).slice(0, 3);
       <p id="media-status" role="status">选择文件或输入内容开始转换。数据不会主动上传到服务器。</p>
     </section>}
 
-    {tool.slug === 'smart-qr' && <section id="barcode-workbench" class="workbench barcode-workbench" data-barcode-operation="qr-generator" style="display:block">
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>智能码生成工作台</strong></div><span class="privacy-label">浏览器本地生成</span></div>
-      <label class="field-label" for="qr-mode">码类型</label>
-      <select id="qr-mode" class="text-operation-select" data-mode-param="qrmode"><option value="qr-generator">二维码</option><option value="barcode-generator">条码（Code 128 / EAN / UPC）</option></select>
-      <div class="barcode-only"><label class="field-label" for="barcode-type">条码标准</label><select id="barcode-type"><option value="code128">Code 128（通用）</option><option value="code39">Code 39</option><option value="ean13">EAN-13（13 位商品码）</option><option value="ean8">EAN-8（8 位商品码）</option><option value="upca">UPC-A（12 位商品码）</option><option value="itf14">ITF-14（14 位物流码）</option></select></div>
+    {isBarcode && <section id="barcode-workbench" class="workbench barcode-workbench" data-barcode-operation={tool.operation} style="display:block">
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>{tool.operation === 'qr-generator' ? '二维码生成工作台' : '条码生成工作台'}</strong></div><span class="privacy-label">浏览器本地生成</span></div>
+      {tool.operation === 'barcode-generator' && <div><label class="field-label" for="barcode-type">条码标准</label><select id="barcode-type"><option value="code128">Code 128（通用）</option><option value="code39">Code 39</option><option value="ean13">EAN-13（13 位商品码）</option><option value="ean8">EAN-8（8 位商品码）</option><option value="upca">UPC-A（12 位商品码）</option><option value="itf14">ITF-14（14 位物流码）</option></select></div>}
       <label class="field-label" for="barcode-text">编码内容</label>
       <textarea id="barcode-text" rows="4" spellcheck="false" placeholder="输入网址、文本或符合所选标准的条码数字"></textarea>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0">
         <label>缩放倍率 <input id="barcode-scale" type="number" min="1" max="10" value="3" /></label>
         <label>边距 <input id="barcode-padding" type="number" min="0" max="30" value="10" /></label>
-        <div class="barcode-only"><label>条码高度（毫米） <input id="barcode-height" type="number" min="5" max="100" value="15" /></label></div>
+        {tool.operation === 'barcode-generator' && <div><label>条码高度（毫米） <input id="barcode-height" type="number" min="5" max="100" value="15" /></label></div>}
         <label>前景色 <input id="barcode-foreground" type="color" value="#000000" /></label>
         <label>背景色 <input id="barcode-background" type="color" value="#ffffff" /></label>
       </div>
-      <div class="barcode-only"><label><input id="barcode-human-readable" type="checkbox" checked /> 显示可读数字</label></div>
+      {tool.operation === 'barcode-generator' && <div><label><input id="barcode-human-readable" type="checkbox" checked /> 显示可读数字</label></div>}
+      <div class="gradient-controls">
+        <label class="param-field">前景模式 <select id="gradient-mode"><option value="solid">纯色</option><option value="gradient">渐变</option></select></label>
+        <label class="param-field">渐变起始色 <input id="gradient-from" type="color" value="#4263eb" /></label>
+        <label class="param-field">渐变结束色 <input id="gradient-to" type="color" value="#7a5cff" /></label>
+        <label class="param-field">渐变格式 <select id="gradient-type"><option value="linear-x">线性横向</option><option value="linear-y">线性纵向</option><option value="linear-diag">线性对角（左上→右下）</option><option value="linear-diag2">线性对角（右上→左下）</option><option value="radial">径向（中心向外）</option><option value="conic">锥形（中心旋转）</option></select></label>
+      </div>
+      <div id="gradient-preview" class="gradient-preview" title="渐变预览"></div>
       <div class="action-row" style="margin-top:16px"><button id="barcode-generate" class="primary-button" type="button">生成</button><button id="barcode-download" class="secondary-button" type="button" disabled>下载 PNG</button><button id="barcode-reset" class="secondary-button" type="button">重置</button></div>
       <div style="margin-top:18px;overflow:auto;text-align:center"><canvas id="barcode-canvas" hidden style="max-width:100%;height:auto"></canvas></div>
       <p id="barcode-status" role="status">生成在本地完成；条码数字格式会按所选标准校验。</p>
@@ -217,14 +271,14 @@ const related = tools.filter(t => t.slug !== tool.slug).slice(0, 3);
       </div>
     </section>}
 
-    {isGeneric && <section class="workbench" data-operation={tool.operation} data-tool-name={tool.name}>
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>在线工作台</strong></div><span class="privacy-label">在浏览器中处理</span></div>
+    {showGeneric && <section class={`workbench${hideControls ? ' hide-controls' : ''}`} data-operation={tool.operation} data-tool-name={tool.name}>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>{isGeneric ? '在线工作台' : tool.name}</strong></div><span class="privacy-label">在浏览器中处理</span></div>
       {tool.operation === 'text-workbench' && <div class="text-tool-intro"><div><span class="text-tool-kicker">TEXT WORKSPACE</span><strong>简洁、高效的文本处理空间</strong><small>输入内容后运行工具，结果可直接复制或继续编辑</small></div><span class="text-local-badge">本地处理 · 不上传文本</span></div>}
       {tool.operation === 'text-workbench' && <label class="field-label" for="text-operation">选择文本功能</label>}
       {tool.operation === 'text-workbench' && <select id="text-operation" class="text-operation-select">
         <optgroup label="文本分析"><option value="text-count">字数统计</option><option value="text-diff">文本差异对比</option><option value="text-filter">正则文本过滤</option></optgroup>
-        <optgroup label="文本整理"><option value="line-sort">文本行排序</option><option value="line-dedupe">文本行去重</option><option value="line-reverse">文本行反转</option><option value="trim-lines">清理行首尾空格</option><option value="blank-lines">删除空白行</option><option value="text-clean">文本清理</option><option value="list-duplicates">列表重复项分析</option><option value="list-shuffle">列表随机打乱</option><option value="list-chunk">列表分组切片</option><option value="list-random-pick">名单随机抽取</option><option value="list-group-random">名单随机分组</option></optgroup>
-        <optgroup label="文本转换"><option value="case-upper">转大写</option><option value="case-lower">转小写</option><option value="case-title">标题格式转换</option><option value="case-sentence">句首大写</option><option value="text-reverse">文本反转</option><option value="text-replace">查找替换</option><option value="text-to-slug">Slug 生成器</option><option value="comma-to-lines">逗号转行</option><option value="lines-to-comma">行转逗号</option><option value="text-escape-regex">正则转义</option><option value="text-unique-words">唯一单词</option><option value="text-prefix">批量添加前缀</option><option value="text-suffix">批量添加后缀</option><option value="text-wrap-quotes">逐行添加引号</option><option value="substring-extract">子字符串提取</option></optgroup>
+        <optgroup label="文本整理"><option value="line-dedupe">文本行去重</option><option value="trim-lines">清理行首尾空格</option><option value="blank-lines">删除空白行</option><option value="text-clean">文本清理</option><option value="list-duplicates">列表重复项分析</option><option value="list-chunk">列表分组切片</option><option value="list-random-pick">名单随机抽取</option><option value="list-group-random">名单随机分组</option></optgroup>
+        <optgroup label="文本转换"><option value="case-title">标题格式转换</option><option value="case-sentence">句首大写</option><option value="text-replace">查找替换</option><option value="text-to-slug">Slug 生成器</option><option value="comma-to-lines">逗号转行</option><option value="lines-to-comma">行转逗号</option><option value="text-escape-regex">正则转义</option><option value="text-unique-words">唯一单词</option><option value="text-prefix">批量添加前缀</option><option value="text-suffix">批量添加后缀</option><option value="text-wrap-quotes">逐行添加引号</option><option value="substring-extract">子字符串提取</option></optgroup>
       </select>}
       {tool.operation === 'json-workbench' && <div class="text-tool-intro"><div><span class="text-tool-kicker">JSON & DATA WORKSPACE</span><strong>JSON 与数据格式处理中心</strong><small>格式整理、结构转换、字段处理和代码模型生成集中完成</small></div><span class="text-local-badge">本地处理 · 不上传数据</span></div>}
       {tool.operation === 'json-workbench' && <label class="field-label" for="json-operation">选择处理功能</label>}
@@ -239,14 +293,7 @@ const related = tools.filter(t => t.slug !== tool.slug).slice(0, 3);
       {tool.operation === 'smart-security' && <div class="text-tool-intro"><div><span class="text-tool-kicker">SECURITY WORKSPACE</span><strong>安全生成与摘要工具箱</strong><small>密码、UUID 与哈希全部在本地生成与计算</small></div><span class="text-local-badge">本地处理 · 不上传数据</span></div>}
       {tool.operation === 'smart-security' && <label class="field-label" for="security-operation">选择安全功能</label>}
       {tool.operation === 'smart-security' && <select id="security-operation" class="text-operation-select">
-        <option value="password-gen">随机密码生成器</option><option value="uuid-gen">UUID 生成器</option><option value="uuid-bulk">批量 UUID 生成</option><option value="password-strength">密码强度检查</option><option value="hash-sha256">SHA-256 计算</option><option value="hash-sha1">SHA-1 计算</option><option value="hash-sha512">SHA-512 计算</option><option value="hmac-sha256">HMAC-SHA256</option>
-      </select>}
-      {tool.operation === 'smart-calc' && <div class="text-tool-intro"><div><span class="text-tool-kicker">SMART CALCULATOR</span><strong>计算与换算中心</strong><small>表达式、统计、单位、温度、日期与日常费用一次算清</small></div><span class="text-local-badge">本地计算 · 不上传数据</span></div>}
-      {tool.operation === 'smart-calc' && <label class="field-label" for="calc-operation">选择计算功能</label>}
-      {tool.operation === 'smart-calc' && <select id="calc-operation" class="text-operation-select">
-        <optgroup label="计算"><option value="calculator">计算器（表达式）</option><option value="percentage">百分比计算</option><option value="percent-change">百分比变化</option><option value="average">平均值</option><option value="median">中位数</option><option value="sum">求和</option><option value="random-number">随机数生成</option><option value="number-base">进制转换</option><option value="round-number">数字舍入</option></optgroup>
-        <optgroup label="换算与日期"><option value="unit-convert">长度单位换算</option><option value="temperature">温度换算</option><option value="date-diff">日期间隔计算</option><option value="weekday">星期计算</option><option value="date-timestamp">日期转时间戳</option><option value="timestamp-date">时间戳转日期</option><option value="number-format">数字千分位格式化</option><option value="byte-convert">字节单位换算</option></optgroup>
-        <optgroup label="生活"><option value="bmi">BMI 计算器</option><option value="calorie-estimate">每日热量估算</option><option value="tip-calculator">小费计算器</option><option value="loan-payment">贷款月供计算</option><option value="discount">折扣计算器</option><option value="split-bill">账单分摊</option></optgroup>
+        <option value="password-gen">随机密码生成器</option><option value="uuid-bulk">批量 UUID 生成</option><option value="password-strength">密码强度检查</option><option value="hash-sha256">SHA-256 计算</option><option value="hash-sha1">SHA-1 计算</option><option value="hash-sha512">SHA-512 计算</option><option value="hmac-sha256">HMAC-SHA256</option>
       </select>}
       {tool.operation === 'color-workbench' && <label class="field-label" for="color-operation">选择颜色功能</label>}
       {tool.operation === 'json-workbench' && <select id="json-operation" class="text-operation-select">
@@ -257,10 +304,127 @@ const related = tools.filter(t => t.slug !== tool.slug).slice(0, 3);
       </select>}
       {tool.operation === 'color-workbench' && <select id="color-operation" class="text-operation-select">
         <optgroup label="颜色格式转换"><option value="color-hex-rgb">HEX 转 RGB</option><option value="color-rgb-hex">RGB 转 HEX</option><option value="color-rgb-hsl">RGB 转 HSL</option><option value="color-hsl-rgb">HSL 转 RGB</option></optgroup>
-        <optgroup label="颜色分析与生成"><option value="color-contrast">颜色对比度</option><option value="color-luminance">相对亮度</option><option value="color-invert">颜色反转</option><option value="color-random">随机颜色</option><option value="color-palette">配色板生成</option></optgroup>
+        <optgroup label="颜色分析与生成"><option value="color-contrast">颜色对比度</option><option value="color-luminance">相对亮度</option><option value="color-invert">颜色反转</option><option value="color-palette">配色板生成</option></optgroup>
       </select>}
+
+      {!isGeneric && HINTS[op] && <p class="bespoke-hint">{HINTS[op]}</p>}
+
+      {op === 'text-count' && <div>
+        <div class="stat-cards" id="stat-cards">
+          <div class="stat-card"><span>字符（含空格）</span><strong id="stat-chars">0</strong></div>
+          <div class="stat-card"><span>单词</span><strong id="stat-words">0</strong></div>
+          <div class="stat-card"><span>行</span><strong id="stat-lines">0</strong></div>
+          <div class="stat-card"><span>段落</span><strong id="stat-paragraphs">0</strong></div>
+          <div class="stat-card"><span>字节</span><strong id="stat-bytes">0</strong></div>
+          <div class="stat-card"><span>中文字符</span><strong id="stat-cjk">0</strong></div>
+        </div>
+        <div class="bespoke-actions"><button id="copy-stats" class="secondary-button" type="button">复制统计结果</button><span class="muted">输入即实时统计</span></div>
+      </div>}
+
+      {LINE_OPS.includes(op) && <div class="bespoke-actions">
+        <button id="bespoke-sample" class="secondary-button" type="button">✦ 填入示例</button>
+        <button id="swap-io" class="secondary-button" type="button">⇄ 交换输入输出</button>
+        <span id="line-count-card" class="line-count-card">处理前 0 行 → 处理后 —</span>
+      </div>}
+
+      {op === 'text-replace' && <div>
+        <div class="param-row">
+          <label class="param-field">查找内容<input id="find-text" type="text" placeholder="例如 hello" /></label>
+          <label class="param-field">替换为<input id="replace-text" type="text" placeholder="例如 你好" /></label>
+          <label class="param-check"><input id="replace-case" type="checkbox" /> 区分大小写</label>
+          <label class="param-check"><input id="replace-all" type="checkbox" checked /> 全部替换</label>
+        </div>
+        <p class="muted">开关仅作展示说明：替换由引擎按查找内容执行。</p>
+      </div>}
+
+      {['text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract'].includes(op) && <div class="param-row">
+        {op === 'text-filter' && <><label class="param-field">正则表达式<input id="filter-pattern" type="text" value="error|warn" placeholder="例如 error|warn" /></label><label class="param-field">正则标志<input id="filter-flags" type="text" value="i" placeholder="例如 i" /></label></>}
+        {op === 'text-prefix' && <label class="param-field">添加的前缀<input id="line-prefix" type="text" placeholder="例如 >> " /></label>}
+        {op === 'text-suffix' && <label class="param-field">添加的后缀<input id="line-suffix" type="text" placeholder="例如 ;" /></label>}
+        {op === 'text-wrap-quotes' && <label class="param-field">每行使用的引号<input id="line-quote" type="text" value={'"'} placeholder='"' /></label>}
+        {op === 'substring-extract' && <><label class="param-field">开始标记<input id="substring-start" type="text" value="<title>" placeholder="例如 <title>" /></label><label class="param-field">结束标记<input id="substring-end" type="text" value="</title>" placeholder="例如 </title>" /></label></>}
+      </div>}
+
+      {LIST_OPS.includes(op) && <div class="param-row">
+        {op === 'list-chunk' && <label class="param-field">每组数量<input id="chunk-size" type="number" min="1" max="10000" value="5" /></label>}
+        {op === 'list-random-pick' && <label class="param-field">抽取数量<input id="pick-count" type="number" min="1" value="1" /></label>}
+        {op === 'list-group-random' && <label class="param-field">分组数量<input id="group-count" type="number" min="1" value="3" /></label>}
+        <span class="muted">结果按组分块展示，可再抽一次。</span>
+      </div>}
+
+      {['json-format','json-minify','json-validate'].includes(op) && <div id="json-status-bar" class="json-status-bar" role="status">等待输入</div>}
+      {['json-format','json-minify'].includes(op) && <div class="bespoke-actions"><button id="download-json" class="secondary-button" type="button">下载 .json</button></div>}
+
+      {op === 'json-pick-fields' && <div class="param-row"><label class="param-field">要提取的字段（逗号分隔）<input id="json-fields" type="text" value="id,name" placeholder="例如 id,name" /></label></div>}
+      {op === 'json-merge' && <div><label class="field-label" for="json-second">第二份 JSON（合并到第一份）</label><textarea id="json-second" rows="4" spellcheck="false" placeholder="{}"></textarea></div>}
+      {op === 'json-to-xml' && <div class="param-row"><label class="param-field">XML 根节点名称<input id="xml-root-name" type="text" value="root" placeholder="例如 root" /></label></div>}
+
+      {isCodegen && <div>
+        <div class="codegen-bar"><span class="codegen-lang">{CODEGEN[op].lang}</span><button id="download-code" class="secondary-button" type="button" data-ext={CODEGEN[op].ext}>下载文件（{CODEGEN[op].ext}）</button></div>
+        <div class="param-row">
+          {op === 'json-to-typescript' && <label class="param-field">根接口名称<input id="ts-interface-name" type="text" value="Root" placeholder="例如 Root" /></label>}
+          {['json-to-go','json-to-kotlin','json-to-rust','json-to-cpp'].includes(op) && <label class="param-field">类型名称<input id="model-name" type="text" value="Root" placeholder="例如 Root" /></label>}
+          {op === 'json-to-sql-table' && <label class="param-field">表名<input id="sql-table-name" type="text" value="items" placeholder="例如 items" /></label>}
+        </div>
+      </div>}
+
+      {!isGeneric && CODEC_SWAP[op] && <div class="bespoke-actions"><button id="swap-codec" class="secondary-button" type="button" data-sibling={CODEC_SWAP[op]}>⇄ 交换编解码方向</button><span class="muted">跳到{CODEC_SWAP[op]}，带上当前输入</span></div>}
+
+      {!isGeneric && COLOR_OPS.includes(op) && <div>
+        <div class="color-preview" id="color-preview"><span id="color-preview-text">#4263EB</span></div>
+        <div class="param-row"><label class="param-field">取色器<input id="color-picker" type="color" value="#4263eb" /></label><span class="muted">改取色器即写入输入并运行</span></div>
+        {op === 'color-contrast' && <div class="contrast-demo"><p id="contrast-preview" class="contrast-aa">Aa 示例文字</p><span id="wcag-badge" class="wcag-badge">—</span></div>}
+      </div>}
+
+      {op === 'password-gen' && <div>
+        <div class="param-row">
+          <label class="param-field">密码长度 <output id="pw-length-value">20</output><input id="pw-length" type="range" min="8" max="64" value="20" /></label>
+          <label class="param-check"><input id="pw-upper" type="checkbox" checked /> 大写字母</label>
+          <label class="param-check"><input id="pw-lower" type="checkbox" checked /> 小写字母</label>
+          <label class="param-check"><input id="pw-digit" type="checkbox" checked /> 数字</label>
+          <label class="param-check"><input id="pw-symbol" type="checkbox" checked /> 符号</label>
+        </div>
+      </div>}
+
+      {op === 'uuid-bulk' && <div class="param-row">
+        <label class="param-field">生成数量 <output id="uuid-count-value">10</output><input id="uuid-count" type="range" min="1" max="100" value="10" /></label>
+        <button id="copy-uuids" class="secondary-button" type="button">复制全部</button>
+        <button id="download-uuids" class="secondary-button" type="button">下载 .txt</button>
+      </div>}
+
+      {op === 'hmac-sha256' && <div class="param-row"><label class="param-field">HMAC 密钥<input id="secret-key" type="text" placeholder="输入密钥" /></label></div>}
+
+      {op === 'loan-payment' && <div class="slider-grid">
+        <label class="slider-field">贷款本金 <output id="loan-principal-value">200,000</output><input id="loan-principal" type="range" min="10000" max="1000000" step="10000" value="200000" /><span class="muted">10,000 – 1,000,000 元</span></label>
+        <label class="slider-field">年利率 <output id="loan-rate-value">4.5%</output><input id="loan-rate" type="range" min="0" max="20" step="0.1" value="4.5" /><span class="muted">0 – 20%</span></label>
+        <label class="slider-field">贷款年限 <output id="loan-years-value">30 年</output><input id="loan-years" type="range" min="1" max="30" step="1" value="30" /><span class="muted">1 – 30 年</span></label>
+      </div>}
+
+      {op === 'date-diff' && <div class="param-row">
+        <label class="param-field">开始日期<input id="date-start" type="date" value="2026-01-01" /></label>
+        <label class="param-field">结束日期<input id="date-end" type="date" value="2026-12-31" /></label>
+      </div>}
+
       <div id="tool-controls" class="tool-controls"></div>
-      {(tool.category === '文本工具' || tool.operation === 'json-workbench' || tool.operation === 'color-workbench' || ['smart-codec','smart-security','smart-calc'].includes(tool.operation)) ? <div class="text-tool-editor">
+
+      {op === 'text-diff' ? <div>
+        <div class="bespoke-dual diff-layout">
+          <div class="text-editor-panel">
+            <div class="text-editor-heading"><label class="field-label" for="tool-input">第一份文本</label><span id="text-input-stats">0 字符 · 0 行</span></div>
+            <textarea id="tool-input" rows="12" spellcheck="false" placeholder="粘贴第一份文本…"></textarea>
+            <div class="text-editor-footer"><span>与第二份逐行对比</span><button id="clear-tool" class="text-quiet-button" type="button">清空输入</button></div>
+          </div>
+          <div class="text-editor-panel">
+            <div class="text-editor-heading"><label class="field-label" for="diff-second">第二份文本</label><span>对比文本</span></div>
+            <textarea id="diff-second" rows="12" spellcheck="false" placeholder="粘贴第二份文本…"></textarea>
+            <div class="text-editor-footer"><span>修改后自动重新对比</span><span></span></div>
+          </div>
+        </div>
+        <div id="diff-view" class="diff-view" aria-live="polite"></div>
+        <label class="field-label output-label" for="tool-output">对比结果（文本）</label>
+        <textarea id="tool-output" rows="9" readonly spellcheck="false" placeholder="对比结果会显示在这里…"></textarea>
+        <div class="text-editor-footer"><span id="output-meta">结果仅在本页显示</span><button id="copy-tool" class="text-quiet-button" type="button">复制结果</button></div>
+      </div> : <div class="text-tool-editor">
         <div class="text-editor-panel">
           <div class="text-editor-heading"><label class="field-label" for="tool-input">输入文本</label><span id="text-input-stats">0 字符 · 0 行</span></div>
           <textarea id="tool-input" rows="14" spellcheck="false" placeholder="在这里输入或粘贴文本…"></textarea>
@@ -271,14 +435,30 @@ const related = tools.filter(t => t.slug !== tool.slug).slice(0, 3);
           <textarea id="tool-output" rows="14" readonly spellcheck="false" placeholder="处理结果会显示在这里…"></textarea>
           <div class="text-editor-footer"><span id="output-meta">结果仅在本页显示</span><button id="copy-tool" class="text-quiet-button" type="button">复制结果</button></div>
         </div>
-      </div>
+      </div>}
+
       <div class="text-tool-actions"><button id="run-tool" class="primary-button" type="button">运行工具 <span>→</span></button><span id="tool-status" role="status">等待输入</span></div>
-      : <><label class="field-label" for="tool-input">输入内容</label>
-      <textarea id="tool-input" rows="9" spellcheck="false" placeholder="在这里输入或粘贴内容…"></textarea>
-      <div class="action-row"><button id="run-tool" class="primary-button">运行工具 <span>→</span></button><button id="clear-tool" class="secondary-button">清空</button><span id="tool-status" role="status"></span></div>
-      <label class="field-label output-label" for="tool-output">处理结果</label>
-      <textarea id="tool-output" rows="9" readonly spellcheck="false" placeholder="结果将显示在这里…"></textarea>
-      <div class="action-row bottom-actions"><span id="output-meta">结果仅在本页显示</span><button id="copy-tool" class="secondary-button">复制结果</button></div></>}
+
+      {op === 'text-to-slug' && <div id="slug-preview" class="slug-preview">https://example.com/…</div>}
+      {LIST_OPS.includes(op) && <div><div id="list-view" class="group-list"></div><div class="bespoke-actions"><button id="rerun-tool" class="secondary-button" type="button">再抽一次</button></div></div>}
+      {op === 'json-validate' && <div id="validate-card" class="validate-card"><span class="validate-mark">?</span><strong>等待校验</strong></div>}
+      {INTERCHANGE_OPS.includes(op) && <div id="table-preview" class="table-preview" hidden></div>}
+      {op === 'jwt-decode' && <div id="jwt-cards" class="jwt-cards"><div class="jwt-card"><h3>Header</h3><pre id="jwt-header"></pre></div><div class="jwt-card"><h3>Payload</h3><pre id="jwt-payload"></pre></div></div>}
+      {op === 'url-parse' && <table class="kv-table"><tbody id="url-table-body"></tbody></table>}
+      {op === 'color-palette' && <div id="palette-swatches" class="palette-swatches"></div>}
+      {op === 'password-gen' && <div id="pw-list" class="pw-list"></div>}
+      {op === 'password-strength' && <div><div class="strength-track"><div id="strength-bar" class="strength-bar"></div></div><ul id="strength-tips" class="strength-tips"></ul></div>}
+      {op === 'uuid-bulk' && <div id="uuid-list" class="uuid-list"></div>}
+      {['hash-sha256','hash-sha1','hash-sha512','hmac-sha256'].includes(op) && <div><div id="hash-big" class="hash-big"></div><div class="bespoke-actions"><button id="copy-hash" class="secondary-button" type="button">复制哈希</button></div></div>}
+      {op === 'loan-payment' && <div><div id="big-result" class="big-result">—</div><div class="stat-cards"><div class="stat-card"><span>总利息</span><strong id="loan-interest">—</strong></div><div class="stat-card"><span>总还款</span><strong id="loan-total">—</strong></div></div></div>}
+      {op === 'date-diff' && <div class="stat-cards"><div class="stat-card"><span>相差天数</span><strong id="dd-days">—</strong></div><div class="stat-card"><span>约合周数</span><strong id="dd-weeks">—</strong></div><div class="stat-card"><span>约合月数</span><strong id="dd-months">—</strong></div></div>}
+    </section>}
+
+    {isGeneric && children.length > 0 && <section class="related-panel hub-children">
+      <div class="section-heading"><div><span class="eyebrow">SUB TOOLS</span><h2>本组子功能</h2></div><a class="more-link" href="/#all-tools">查看全部 →</a></div>
+      <div class="tool-grid">
+        {children.map(t => <a class="tool-card" href={`/tools/${t.slug}/`}><span class="tool-symbol">{t.name.slice(0,1)}</span><span class="tool-copy"><strong>{t.name}</strong><small>{t.description}</small></span><span class="card-arrow">→</span></a>)}
+      </div>
     </section>}
 
     <section class="related-panel">
@@ -317,7 +497,6 @@ const related = tools.filter(t => t.slug !== tool.slug).slice(0, 3);
       bindMode('pdf-mode', 'pdfmode', function (v) { var r = document.querySelector('#pdf-workbench'); if (r) r.dataset.pdfOperation = v; prune('data-pdf-variant', v); var b = document.querySelector('#pdf-process'); if (b) b.textContent = v === 'pdf-page-editor' ? '应用页面设置' : '合并 PDF'; });
       bindMode('excel-mode', 'excelmode', function (v) { var r = document.querySelector('#excel-workbench'); if (r) r.dataset.excelOperation = v; prune('data-excel-variant', v); });
       bindMode('media-mode', 'mediamode', function (v) { var r = document.querySelector('#media-workbench'); if (r) r.dataset.mediaOperation = v; prune('data-media-variant', v); });
-      bindMode('qr-mode', 'qrmode', function (v) { var r = document.querySelector('#barcode-workbench'); if (r) r.dataset.barcodeOperation = v; var only = document.querySelectorAll('.barcode-only'); only.forEach(function (el) { el.hidden = v !== 'barcode-generator'; }); });
       bindMode('lab-smart-mode', 'labmode', function (v) { var r = document.querySelector('#image-lab-workbench'); if (r) r.dataset.imageSlug = v; });
       var fill = document.getElementById('example-fill');
       if (fill) {
@@ -325,15 +504,365 @@ const related = tools.filter(t => t.slug !== tool.slug).slice(0, 3);
         if (!input) { fill.hidden = true; }
         else fill.addEventListener('click', function () {
           var op = (document.querySelector('.workbench') || {}).dataset ? document.querySelector('.workbench').dataset.operation : '';
-          var samples = { 'text-workbench': 'Hello World\nhello world\nHello World', 'json-workbench': '{\n  "name": "Alice",\n  "count": 3\n}', 'smart-codec': 'aGVsbG8=', 'color-workbench': '#4263eb', 'smart-security': 'generate', 'smart-calc': '(12 + 8) * 3' };
+          var samples = { 'text-workbench': 'Hello World\nhello world\nHello World', 'json-workbench': '{\n  "name": "Alice",\n  "count": 3\n}', 'smart-codec': 'aGVsbG8=', 'color-workbench': '#4263eb', 'smart-security': 'generate',
+            'text-count': 'Hello World\n你好，世界\nHello World', 'text-diff': 'apple\nbanana\norange', 'text-filter': 'INFO startup\nERROR request failed\nWARN slow response',
+            'line-dedupe': 'apple\nbanana\napple\norange', 'trim-lines': '  apple  \n  banana  ', 'blank-lines': 'apple\n\nbanana\n\norange', 'text-clean': 'hello   world',
+            'case-title': 'hello world from muse', 'case-sentence': 'hello world. this is a test.', 'text-replace': 'foo foo foo', 'text-to-slug': 'Hello World 你好世界',
+            'comma-to-lines': 'apple, banana, orange', 'lines-to-comma': 'apple\nbanana\norange', 'text-escape-regex': 'a+b?c*d', 'text-unique-words': 'one two one three two',
+            'text-prefix': 'apple\nbanana', 'text-suffix': 'apple\nbanana', 'text-wrap-quotes': 'apple\nbanana', 'substring-extract': '<title>Example Page</title>',
+            'list-chunk': 'a\nb\nc\nd\ne', 'list-random-pick': '张三\n李四\n王五\n赵六', 'list-group-random': '张三\n李四\n王五\n赵六\n钱七\n孙八',
+            'json-format': '{\n  "name": "Alice",\n  "count": 3\n}', 'json-minify': '{\n  "name": "Alice",\n  "count": 3\n}', 'json-validate': '{\n  "ok": true\n}',
+            'json-to-yaml': '{\n  "site": "demo",\n  "enabled": true\n}', 'yaml-to-json': 'site: demo\nenabled: true', 'json-to-csv': '[{"name":"Alice","age":30},{"name":"Bob","age":28}]',
+            'csv-to-json': 'name,age\nAlice,30\nBob,28', 'json-to-typescript': '{\n  "name": "Alice",\n  "age": 30\n}', 'json-to-go': '{\n  "name": "Ada",\n  "age": 30\n}',
+            'json-to-sql-table': '[{"id":1,"name":"Ada"}]', 'json-to-html-table': '[{"name":"Ada","age":30}]', 'json-pick-fields': '[{"id":1,"name":"Alice","secret":"x"}]',
+            'json-merge': '{"a":1,"nested":{"x":1}}', 'json-to-xml': '{"name":"Ada","active":true}', 'xml-to-json': '<root><name>Ada</name><id>3</id></root>',
+            'ini-to-json': 'app=Demo\n[database]\nhost=localhost', 'json-to-ini': '{"app":"Demo","database":{"host":"localhost"}}',
+            'list-to-json': 'apple\nbanana\norange', 'json-to-list': '["apple","banana"]',
+            'url-encode': 'hello world 你好', 'url-decode': 'hello%20world', 'base64-encode': 'Hello, world!', 'base64-decode': 'aGVsbG8=',
+            'base64url-encode': 'Hello, world!', 'base64url-decode': 'aGVsbG8', 'hex-encode': 'Hello', 'hex-decode': '48 65 6c 6c 6f',
+            'binary-encode': 'Hi', 'binary-decode': '01001000 01101001', 'unicode-escape': '你好', 'unicode-unescape': '\\u4f60\\u597d', 'unicode-inspect': '你好A',
+            'html-encode': '<div>hello</div>', 'html-decode': '&lt;div&gt;hello&lt;/div&gt;',
+            'jwt-decode': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
+            'url-parse': 'https://example.com/path?a=1#top', 'querystring-parse': '?q=hello&page=2', 'querystring-build': '{"q":"hello world","page":2}',
+            'color-hex-rgb': '#4263eb', 'color-rgb-hex': '66, 99, 235', 'color-rgb-hsl': '255, 0, 0', 'color-hsl-rgb': '120, 100, 50',
+            'color-contrast': '#000000 #ffffff', 'color-luminance': '#4263eb', 'color-invert': '#4263eb', 'color-palette': '#4263eb',
+            'password-gen': 'generate', 'password-strength': 'Tr0ub4dor&3x', 'uuid-bulk': 'generate',
+            'hash-sha256': 'hello', 'hash-sha1': 'hello', 'hash-sha512': 'hello', 'hmac-sha256': 'hello',
+            'loan-payment': '200000 4.5 30', 'date-diff': '2026-01-01 → 2026-12-31' };
           input.value = samples[op] || 'Hello, world!';
+          if (op === 'text-diff') { var second = document.getElementById('diff-second'); if (second) second.value = 'apple\nbanana\ngrape'; }
+          if (op === 'date-diff') { var ds = document.getElementById('date-start'); if (ds) ds.value = '2026-01-01'; var de = document.getElementById('date-end'); if (de) de.value = '2026-12-31'; }
+          if (op === 'json-merge') { var js = document.getElementById('json-second'); if (js) js.value = '{"b":2,"nested":{"y":2}}'; }
           input.dispatchEvent(new Event('input', { bubbles: true }));
           input.focus();
+          var runBtn = document.getElementById('run-tool');
+          if (runBtn) runBtn.click();
         });
       }
     })();
   </script>
-  {isGeneric && <script type="module" src="/scripts/tool-engine.js"></script>}
+  <script>
+    // 量身 UI（bespoke）：只做展示与参数同步，执行仍走引擎的 #run-tool。
+    // 在引擎模块脚本之前执行，靠监听 #tool-status 文案变化来刷新专属展示。
+    (function () {
+      var root = document.querySelector('.workbench[data-operation]');
+      if (!root) return;
+      var op = root.dataset.operation || '';
+      var input = document.getElementById('tool-input');
+      var output = document.getElementById('tool-output');
+      var status = document.getElementById('tool-status');
+      var meta = document.getElementById('output-meta');
+      var runBtn = document.getElementById('run-tool');
+      if (!input || !output || !runBtn) return;
+      function $(id) { return document.getElementById(id); }
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+      function run() { runBtn.click(); }
+      var timer = null;
+      function debounceRun(ms) { clearTimeout(timer); timer = setTimeout(run, ms == null ? 250 : ms); }
+      function copyText(text, btn, label) {
+        var done = function () { if (!btn) return; btn.textContent = '已复制 ✓'; setTimeout(function () { btn.textContent = label; }, 1200); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+        else { fallbackCopy(text); done(); }
+      }
+      function fallbackCopy(text) { try { output.focus(); output.select(); document.execCommand('copy'); } catch (e) {} }
+      function downloadFile(name, text) {
+        var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = name; a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      }
+      var AUTO_RUN = ['text-count','case-title','case-sentence','comma-to-lines','lines-to-comma','text-escape-regex','text-unique-words','text-to-slug','line-dedupe','trim-lines','blank-lines','text-clean','text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract','text-replace','password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256','color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-luminance','color-invert','color-palette'];
+      function updateStats() {
+        if (!$('stat-chars')) return;
+        var v = input.value;
+        $('stat-chars').textContent = [...v].length;
+        $('stat-words').textContent = v.trim() ? v.trim().split(/\s+/).length : 0;
+        $('stat-lines').textContent = v ? v.split(/\r?\n/).length : 0;
+        $('stat-paragraphs').textContent = v.trim() ? v.trim().split(/\n\s*\n/).length : 0;
+        $('stat-bytes').textContent = new TextEncoder().encode(v).length;
+        $('stat-cjk').textContent = (v.match(/[\u3400-\u9fff\uf900-\ufaff]/g) || []).length;
+      }
+      function colorFromOutputOrInput() {
+        var m = (output.value.match(/#[0-9a-fA-F]{6}\b/) || [])[0];
+        if (m) return m;
+        var rgb = output.value.match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/);
+        if (rgb) return '#' + [1, 2, 3].map(function (i) { return parseInt(rgb[i], 10).toString(16).padStart(2, '0'); }).join('');
+        return (input.value.match(/#[0-9a-fA-F]{6}\b/) || [])[0] || '';
+      }
+      function renderBespoke() {
+        var inVal = input.value, outVal = output.value;
+        var done = status.textContent === '处理完成';
+        var failed = status.textContent === '处理失败';
+        updateStats();
+        var lc = $('line-count-card');
+        if (lc) {
+          var before = inVal ? inVal.split(/\r?\n/).length : 0;
+          var after = done && outVal ? outVal.split(/\r?\n/).length : 0;
+          lc.textContent = '处理前 ' + before + ' 行 → 处理后 ' + (done ? after + ' 行' : '—');
+        }
+        var diffView = $('diff-view');
+        if (diffView) {
+          if (!done || !outVal) diffView.innerHTML = '';
+          else diffView.innerHTML = outVal.split(/\r?\n/).map(function (line) {
+            var cls = 'diff-same', text = line;
+            if (line.indexOf('- ') === 0) { cls = 'diff-del'; text = line.slice(2); }
+            else if (line.indexOf('+ ') === 0) { cls = 'diff-add'; text = line.slice(2); }
+            else if (line.indexOf('  ') === 0) text = line.slice(2);
+            return '<div class="' + cls + '">' + esc(text) + '</div>';
+          }).join('');
+        }
+        var slugPrev = $('slug-preview');
+        if (slugPrev) slugPrev.textContent = 'https://example.com/' + (outVal ? outVal.trim() : '…');
+        var listView = $('list-view');
+        if (listView) {
+          if (!done || !outVal) listView.innerHTML = '';
+          else {
+            var groups = outVal.split(/\n\s*\n/).filter(function (g) { return g.trim(); });
+            listView.innerHTML = groups.map(function (g, gi) {
+              var lines = g.split(/\r?\n/);
+              var hasHead = lines[0].indexOf('第 ') === 0;
+              var title = hasHead ? lines[0] : '第 ' + (gi + 1) + ' 组（' + lines.length + ' 项）';
+              var items = hasHead ? lines.slice(1) : lines;
+              return '<div class="group-card"><strong>' + esc(title) + '</strong><ul>' + items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') + '</ul></div>';
+            }).join('');
+          }
+        }
+        var jsonBar = $('json-status-bar');
+        if (jsonBar) {
+          if (done) {
+            var ok = false;
+            if (op === 'json-validate') ok = outVal.indexOf('有效') >= 0;
+            else { try { JSON.parse(outVal); ok = true; } catch (e) { ok = false; } }
+            jsonBar.textContent = ok ? '✓ JSON 有效' : '✗ JSON 无效：' + (meta.textContent || '请检查格式');
+            jsonBar.classList.toggle('is-ok', ok); jsonBar.classList.toggle('is-bad', !ok);
+          } else if (failed) {
+            jsonBar.textContent = '✗ 无效：' + (meta.textContent || '请检查输入格式');
+            jsonBar.classList.add('is-bad'); jsonBar.classList.remove('is-ok');
+          } else { jsonBar.textContent = '等待输入'; jsonBar.classList.remove('is-ok'); jsonBar.classList.remove('is-bad'); }
+        }
+        var vCard = $('validate-card');
+        if (vCard) {
+          if (done) {
+            var okV = outVal.indexOf('有效') >= 0;
+            vCard.innerHTML = okV ? '<span class="validate-mark ok">✓</span><strong>JSON 有效</strong>' : '<span class="validate-mark bad">✗</span><strong>JSON 无效</strong><span>' + esc(meta.textContent || '') + '</span>';
+          } else if (failed) vCard.innerHTML = '<span class="validate-mark bad">✗</span><strong>JSON 无效</strong><span>' + esc(meta.textContent || '') + '</span>';
+          else vCard.innerHTML = '<span class="validate-mark">?</span><strong>等待校验</strong>';
+        }
+        var tablePrev = $('table-preview');
+        if (tablePrev) {
+          tablePrev.innerHTML = ''; tablePrev.hidden = true;
+          if (done && outVal) {
+            if (op === 'csv-to-json') {
+              try {
+                var rows = JSON.parse(outVal);
+                if (Array.isArray(rows) && rows.length) {
+                  var cols = [];
+                  rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (cols.indexOf(k) < 0) cols.push(k); }); });
+                  var html = '<table><thead><tr>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+                  rows.slice(0, 5).forEach(function (r) { html += '<tr>' + cols.map(function (c) { return '<td>' + esc(r[c] == null ? '' : String(r[c])) + '</td>'; }).join('') + '</tr>'; });
+                  tablePrev.innerHTML = html + '</tbody></table><p class="muted">仅预览前 5 行；完整结果见上方文本框。</p>';
+                  tablePrev.hidden = false;
+                }
+              } catch (e) {}
+            } else if (op === 'json-to-csv') {
+              var lines = outVal.split(/\r?\n/).filter(Boolean);
+              if (lines.length > 1) {
+                var parseRow = function (line) { return line.split(',').map(function (c) { return c.replace(/^"|"$/g, '').replace(/""/g, '"'); }); };
+                var head = parseRow(lines[0]);
+                var html2 = '<table><thead><tr>' + head.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+                lines.slice(1, 6).forEach(function (line) { html2 += '<tr>' + parseRow(line).map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; });
+                tablePrev.innerHTML = html2 + '</tbody></table><p class="muted">仅预览前 5 行；完整结果见上方文本框。</p>';
+                tablePrev.hidden = false;
+              }
+            }
+          }
+        }
+        var jwtH = $('jwt-header');
+        if (jwtH) {
+          var jwtP = $('jwt-payload');
+          if (done) {
+            try { var j = JSON.parse(outVal); jwtH.textContent = JSON.stringify(j.header, null, 2); jwtP.textContent = JSON.stringify(j.payload, null, 2); }
+            catch (e) { jwtH.textContent = ''; jwtP.textContent = ''; }
+          } else { jwtH.textContent = ''; jwtP.textContent = ''; }
+        }
+        var urlBody = $('url-table-body');
+        if (urlBody) {
+          if (!done) urlBody.innerHTML = '';
+          else {
+            try {
+              var u = JSON.parse(outVal);
+              urlBody.innerHTML = [['协议', 'protocol'], ['主机', 'host'], ['主机名', 'hostname'], ['端口', 'port'], ['路径', 'pathname'], ['查询', 'search'], ['锚点', 'hash'], ['完整地址', 'href']].map(function (pair) {
+                return '<tr><th>' + pair[0] + '</th><td>' + esc(u[pair[1]] == null ? '' : String(u[pair[1]])) + '</td></tr>';
+              }).join('');
+            } catch (e) { urlBody.innerHTML = ''; }
+          }
+        }
+        var colorPrev = $('color-preview');
+        if (colorPrev) {
+          var hex = colorFromOutputOrInput();
+          if (hex) { colorPrev.style.background = hex; $('color-preview-text').textContent = hex.toUpperCase(); }
+          var cp = $('color-picker');
+          if (cp && document.activeElement !== cp) { var hx = (inVal.match(/#[0-9a-fA-F]{6}\b/) || [])[0]; if (hx) cp.value = hx; }
+        }
+        var badge = $('wcag-badge');
+        if (badge) {
+          var mm = outVal.match(/(\d+(?:\.\d+)?):1/);
+          if (done && mm) {
+            var ratio = parseFloat(mm[1]);
+            badge.textContent = ratio >= 7 ? 'AAA · ' + ratio.toFixed(2) + ':1' : ratio >= 4.5 ? 'AA · ' + ratio.toFixed(2) + ':1' : ratio >= 3 ? 'AA 大号文字 · ' + ratio.toFixed(2) + ':1' : '未达 AA · ' + ratio.toFixed(2) + ':1';
+          } else badge.textContent = '—';
+          var hexes = (inVal.match(/#[0-9a-fA-F]{6}\b/g) || []);
+          var cPrev = $('contrast-preview');
+          if (cPrev && hexes.length >= 2) { cPrev.style.color = hexes[0]; cPrev.style.background = hexes[1]; }
+        }
+        var pal = $('palette-swatches');
+        if (pal) {
+          if (!done) pal.innerHTML = '';
+          else {
+            var hexes2 = outVal.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return /^#[0-9a-fA-F]{6}$/.test(s); });
+            pal.innerHTML = hexes2.map(function (h) { return '<button type="button" class="swatch" data-hex="' + h + '" style="background:' + h + '" title="点击复制 ' + h + '">' + h + '</button>'; }).join('');
+          }
+        }
+        var pwList = $('pw-list');
+        if (pwList) {
+          if (!done) pwList.innerHTML = '';
+          else pwList.innerHTML = outVal.split(/\r?\n/).filter(Boolean).map(function (p) { return '<div class="pw-row"><code>' + esc(p) + '</code><button type="button" class="secondary-button" data-copy="' + esc(p) + '">复制</button></div>'; }).join('');
+        }
+        var sBar = $('strength-bar');
+        if (sBar) {
+          if (!done) sBar.style.width = '0%';
+          else {
+            var label = (outVal.match(/强度估算：(\S+)/) || [])[1] || '';
+            var pct = ({ '很弱': 14, '较弱': 30, '一般': 50, '较强': 68, '强': 84, '很强': 100 })[label] || 0;
+            sBar.style.width = pct + '%';
+          }
+          var tips = $('strength-tips');
+          if (tips) {
+            var t = [];
+            if (inVal.length < 12) t.push('长度至少 12 位（当前 ' + inVal.length + ' 位）');
+            if (!/[a-z]/.test(inVal) || !/[A-Z]/.test(inVal)) t.push('同时包含大小写字母');
+            if (!/\d/.test(inVal)) t.push('加入数字');
+            if (!/[^A-Za-z0-9]/.test(inVal)) t.push('加入符号（如 !@#）');
+            if (!t.length) t.push('强度不错，继续保持；不要在多个网站复用同一密码。');
+            tips.innerHTML = t.slice(0, 3).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+          }
+        }
+        var uuidList = $('uuid-list');
+        if (uuidList) {
+          if (!done) uuidList.innerHTML = '';
+          else uuidList.innerHTML = outVal.split(/\r?\n/).filter(Boolean).map(function (u, i) { return '<div class="uuid-row"><span>' + (i + 1) + '</span><code>' + esc(u) + '</code></div>'; }).join('');
+        }
+        var hashBig = $('hash-big');
+        if (hashBig) hashBig.textContent = done ? outVal : '';
+        var big = $('big-result');
+        if (big) {
+          if (!done) { big.textContent = '—'; }
+          else if (op === 'loan-payment') {
+            var mmp = outVal.match(/月供估算：([\d.,]+)/);
+            big.textContent = mmp ? '¥' + mmp[1] + ' / 月' : outVal.split('\n')[0];
+            var months = Number(($('loan-years') || {}).value || 0) * 12;
+            var principal = Number(($('loan-principal') || {}).value || 0);
+            if (mmp && months && principal) {
+              var total = parseFloat(mmp[1].replace(/,/g, '')) * months;
+              var li = $('loan-interest'), lt = $('loan-total');
+              if (li) li.textContent = '¥' + (total - principal).toFixed(2);
+              if (lt) lt.textContent = '¥' + total.toFixed(2);
+            }
+          } else big.textContent = outVal.split('\n')[0];
+        }
+        var dd = $('dd-days');
+        if (dd) {
+          if (!done) { dd.textContent = '—'; $('dd-weeks').textContent = '—'; $('dd-months').textContent = '—'; }
+          else {
+            var dm = outVal.match(/相差天数：(-?\d+)/);
+            var days = dm ? parseInt(dm[1], 10) : NaN;
+            dd.textContent = isNaN(days) ? '—' : Math.abs(days) + ' 天';
+            $('dd-weeks').textContent = isNaN(days) ? '—' : (Math.abs(days) / 7).toFixed(1) + ' 周';
+            $('dd-months').textContent = isNaN(days) ? '—' : (Math.abs(days) / 30.44).toFixed(1) + ' 个月';
+          }
+        }
+      }
+      if (status && 'MutationObserver' in window) {
+        var mo = new MutationObserver(function () { renderBespoke(); });
+        mo.observe(status, { childList: true, characterData: true, subtree: true });
+      }
+      input.addEventListener('input', function () {
+        updateStats();
+        if (AUTO_RUN.indexOf(op) >= 0) debounceRun();
+        if (op === 'text-diff') { var dv = $('diff-view'); if (dv) dv.innerHTML = ''; debounceRun(); }
+      });
+      ['filter-pattern','filter-flags','line-prefix','line-suffix','line-quote','substring-start','substring-end','find-text','replace-text','chunk-size','pick-count','group-count','json-fields','secret-key','model-name','ts-interface-name','xml-root-name','sql-table-name','date-start','date-end'].forEach(function (id) {
+        var el = $(id);
+        if (el) el.addEventListener('input', function () { debounceRun(); });
+      });
+      var diffSecond = $('diff-second');
+      if (diffSecond) diffSecond.addEventListener('input', function () { debounceRun(); });
+      var jsonSecond = $('json-second');
+      if (jsonSecond) jsonSecond.addEventListener('input', function () { debounceRun(600); });
+      var uuidCount = $('uuid-count');
+      if (uuidCount) uuidCount.addEventListener('input', function () { $('uuid-count-value').textContent = uuidCount.value; debounceRun(); });
+      var pwLength = $('pw-length');
+      if (pwLength) pwLength.addEventListener('input', function () { $('pw-length-value').textContent = pwLength.value; debounceRun(); });
+      ['pw-upper','pw-lower','pw-digit','pw-symbol'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', function () { debounceRun(); }); });
+      var colorPicker = $('color-picker');
+      if (colorPicker) colorPicker.addEventListener('input', function () { input.value = colorPicker.value; debounceRun(150); });
+      function syncLoan() {
+        var p = $('loan-principal'), r = $('loan-rate'), y = $('loan-years');
+        if (!p) return;
+        $('loan-principal-value').textContent = Number(p.value).toLocaleString();
+        $('loan-rate-value').textContent = r.value + '%';
+        $('loan-years-value').textContent = y.value + ' 年';
+        input.value = p.value + ' ' + r.value + ' ' + y.value;
+        debounceRun();
+      }
+      ['loan-principal','loan-rate','loan-years'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', syncLoan); });
+      var swapCodec = $('swap-codec');
+      if (swapCodec) swapCodec.addEventListener('click', function () {
+        location.href = '/tools/' + swapCodec.dataset.sibling + '/?q=' + encodeURIComponent(input.value);
+      });
+      var swapIo = $('swap-io');
+      if (swapIo) swapIo.addEventListener('click', function () {
+        var t = input.value; input.value = output.value; output.value = t;
+        updateStats(); run();
+      });
+      var bespokeSample = $('bespoke-sample');
+      if (bespokeSample) bespokeSample.addEventListener('click', function () { var f = $('example-fill'); if (f) f.click(); });
+      var rerun = $('rerun-tool');
+      if (rerun) rerun.addEventListener('click', run);
+      var dlJson = $('download-json');
+      if (dlJson) dlJson.addEventListener('click', function () { downloadFile('result.json', output.value); });
+      var dlCode = $('download-code');
+      if (dlCode) dlCode.addEventListener('click', function () { downloadFile('result' + (dlCode.dataset.ext || '.txt'), output.value); });
+      var dlUuids = $('download-uuids');
+      if (dlUuids) dlUuids.addEventListener('click', function () { downloadFile('uuids.txt', output.value); });
+      function bindCopyBtn(id, getText) {
+        var b = $(id);
+        if (b) b.addEventListener('click', function () { copyText(getText(), b, b.textContent); });
+      }
+      bindCopyBtn('copy-uuids', function () { return output.value; });
+      bindCopyBtn('copy-stats', function () { return output.value; });
+      bindCopyBtn('copy-hash', function () { return output.value; });
+      root.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('[data-copy],[data-hex]') : null;
+        if (!t) return;
+        var label = t.textContent;
+        copyText(t.dataset.copy || t.dataset.hex, t, label);
+      });
+      var clearBtn = $('clear-tool');
+      if (clearBtn) clearBtn.addEventListener('click', function () {
+        var ds = $('diff-second'); if (ds) ds.value = '';
+        var dv = $('diff-view'); if (dv) dv.innerHTML = '';
+        setTimeout(renderBespoke, 50);
+      });
+      updateStats();
+      renderBespoke();
+      try {
+        var qp = new URLSearchParams(location.search);
+        if (qp.get('q') && input.value.trim()) setTimeout(run, 400);
+      } catch (e) {}
+    })();
+  </script>
+  {showGeneric && <script type="module" src="/scripts/tool-engine.js"></script>}
   <script type="module" src="/scripts/image-editor.js"></script>
   <script type="module" src="/scripts/image-lab.js"></script>
   <script type="module" src="/scripts/media-tools.js"></script>

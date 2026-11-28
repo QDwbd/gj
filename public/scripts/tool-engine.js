@@ -14,8 +14,8 @@ if (root) {
   if (op === 'smart-security') op = securityOperation?.value || 'password-gen';
   if (op === 'smart-calc') op = calcOperation?.value || 'calculator';
   const codecOps = ['auto','url-encode','url-decode','base64-encode','base64-decode','base64url-encode','base64url-decode','hex-encode','hex-decode','binary-encode','binary-decode','unicode-inspect','unicode-escape','unicode-unescape','jwt-decode','url-parse','querystring-parse','querystring-build','html-encode','html-decode'];
-  const securityOps = ['password-gen','uuid-gen','uuid-bulk','password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256'];
-  const calcOps = ['calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','date-diff','weekday','date-timestamp','timestamp-date','bmi','calorie-estimate','tip-calculator','loan-payment','discount','split-bill','number-format','byte-convert'];
+  const securityOps = ['password-gen','uuid-bulk','password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256'];
+  const calcOps = ['loan-payment','date-diff'];
   // 智能识别：按内容特征给出建议 op（通用规则，不只服务于当前工作台）。
   const detectSmart = (raw) => {
     const s = String(raw || '').trim();
@@ -32,7 +32,7 @@ if (root) {
     if (/^(?:[A-Za-z0-9+/]{4})+(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(s) && s.length >= 8) return 'base64-decode';
     if (/^[01 ]+$/.test(s) && s.replace(/ /g,'').length % 8 === 0) return 'binary-decode';
     if (/^[0-9a-fA-F ]+$/.test(s) && s.replace(/ /g,'').length >= 4) return 'hex-decode';
-    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return 'weekday';
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return 'date-diff';
     return 'text-count';
   };
   globalThis.__detectSmart = detectSmart;
@@ -44,10 +44,12 @@ if (root) {
   const meta = document.querySelector('#output-meta');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const addInput = (id, label, value='', type='text') => {
+    const existing = document.querySelector('#' + id);
+    if (existing) return existing;
     const wrap = document.createElement('label'); wrap.textContent = label;
     const el = document.createElement('input'); el.id=id; el.type=type; el.value=value; wrap.appendChild(el); controls.appendChild(wrap); return el;
   };
-  const addTextArea = (id, label, value='') => { const wrap=document.createElement('label'); wrap.textContent=label; const el=document.createElement('textarea'); el.id=id; el.value=value; el.rows=4; wrap.appendChild(el); controls.appendChild(wrap); return el; };
+  const addTextArea = (id, label, value='') => { const existing = document.querySelector('#' + id); if (existing) return existing; const wrap=document.createElement('label'); wrap.textContent=label; const el=document.createElement('textarea'); el.id=id; el.value=value; el.rows=4; wrap.appendChild(el); controls.appendChild(wrap); return el; };
   const renderTextControls = () => {
     if (!textOperation) return;
     op = textOperation.value;
@@ -296,7 +298,21 @@ if (root) {
       case 'base64-decode': return b64decode(s);
       case 'regex-test': {const re=new RegExp(v('regex-pattern'),v('regex-flags'));const m=[...s.matchAll(new RegExp(re.source,re.flags.includes('g')?re.flags:re.flags+'g'))];return `匹配数量：${m.length}\n\n`+m.map((x,i)=>`${i+1}. ${x[0]}（位置 ${x.index}）`).join('\n');}
       case 'uuid-gen': return Array.from({length:5},()=>crypto.randomUUID()).join('\n');
-      case 'password-gen': return Array.from({length:5},()=>{const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%*-_';const a=new Uint32Array(20);crypto.getRandomValues(a);return [...a].map(x=>chars[x%chars.length]).join('')}).join('\n');
+      case 'password-gen': {
+        const lenEl = document.querySelector('#pw-length');
+        const hasCustom = !!lenEl;
+        const len = hasCustom ? Math.min(64, Math.max(8, Number(lenEl.value) || 20)) : 20;
+        let chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%*-_';
+        if (hasCustom) {
+          let pool = '';
+          if (document.querySelector('#pw-upper')?.checked) pool += 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+          if (document.querySelector('#pw-lower')?.checked) pool += 'abcdefghijkmnopqrstuvwxyz';
+          if (document.querySelector('#pw-digit')?.checked) pool += '23456789';
+          if (document.querySelector('#pw-symbol')?.checked) pool += '!@#$%*-_';
+          if (pool) chars = pool;
+        }
+        return Array.from({length:5},()=>{const a=new Uint32Array(len);crypto.getRandomValues(a);return [...a].map(x=>chars[x%chars.length]).join('')}).join('\n');
+      }
       case 'hash-sha256': return await sha(s,'SHA-256');
       case 'hash-sha1': return await sha(s,'SHA-1');
       case 'hash-sha512': return await sha(s,'SHA-512');
@@ -920,12 +936,12 @@ if (root) {
   });
   document.querySelector('#clear-tool')?.addEventListener('click',()=>{input.value='';output.value='';status.textContent='等待输入';meta.textContent='结果仅在本页显示';if(outputStats)outputStats.textContent='等待处理';updateTextStats();input.focus();});
   document.querySelector('#copy-tool')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='已复制';}catch{output.select();status.textContent='请手动复制';}});
-  if (['color-random','uuid-gen','password-gen'].includes(op)) input.value = op==='color-random'?'#4263eb':'generate';
+  if (op === 'password-gen') input.value = 'generate';
   // 智能识别按钮（工作台顶部横幅）：识别后切到对应下拉并运行；识别到别的工作台时提示跳转。
   document.querySelector('#smart-detect')?.addEventListener('click', () => {
     const detected = detectSmart(input.value);
     const banner = document.querySelector('#smart-result');
-    const target = {'json-format':'smart-data','json-minify':'smart-data','csv-to-json':'smart-data','color-hex-rgb':'smart-color','text-count':'smart-text','weekday':'smart-calc'}[detected];
+    const target = {'json-format':'smart-data','json-minify':'smart-data','csv-to-json':'smart-data','color-hex-rgb':'smart-color','text-count':'smart-text'}[detected];
     if (banner) banner.textContent = detected ? `识别结果：${detected}${target && !location.pathname.includes(target) ? ' → 建议前往 ' + target + ' 工作台' : ''}` : '请先粘贴内容';
     const selects = [codecOperation, securityOperation, calcOperation, jsonOperation, colorOperation, textOperation].filter(Boolean);
     for (const sel of selects) {
