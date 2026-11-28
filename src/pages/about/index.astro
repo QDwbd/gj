@@ -2,9 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { tools } from '../../data/tools';
 ---
-<BaseLayout title="关于本站 - 工具箱">
-  <section class="simple-page"><span class="eyebrow">ABOUT</span><h1>关于工具箱</h1>
-  <p>工具箱现在只有 {tools.length} 个单独工具，不再是 100 多个简陋单页，也不再设智能工作台。搜索直达，每个工具页都量身定做。</p>
+<BaseLayout title="关于本站 - AiMiの工具箱">
+  <section class="simple-page"><span class="eyebrow">ABOUT</span><h1>关于 AiMiの工具箱</h1>
+  <p>AiMiの工具箱现在只有 {tools.length} 个单独工具，每个工具页都量身定做。搜索直达。</p>
   <h2>{tools.length} 个单独工具</h2>
   <ul>
     {tools.map(t => <li><strong>{t.name}</strong>（{t.category}）：{t.description}</li>)}
@@ -15,17 +15,15 @@ import { tools } from '../../data/tools';
     <li><strong>开发者工具（12 个）</strong>：URL、Base64、Base64URL、十六进制、二进制、Unicode、HTML 编解码（每个都含编码与解码方向切换），以及 URL 解析、查询参数解析与拼接、Unicode 查看、JWT 解码。</li>
     <li><strong>安全与生成器（8 个）</strong>：随机密码、批量 UUID、密钥对生成、密码强度、SHA-256 / SHA-1 / SHA-512 哈希与 HMAC-SHA256。</li>
     <li><strong>图片工具（5 个）</strong>：二维码生成、条码生成、图片与 Base64 互转、SVG 转 PNG、专业图片处理。</li>
-    <li><strong>PDF 工具（6 个）</strong>：合并 PDF、页面整理、PDF 转图片，以及新增的图片转 PDF、PDF 提取文字、PDF 拆分。</li>
-    <li><strong>文档转换（3 个）</strong>：新增的 Word 转文本、Markdown 转 HTML、TXT 转 PDF。</li>
-    <li><strong>表格工具（5 个）</strong>：Excel 转 JSON、Excel 转 HTML 表格、JSON 转 Excel，以及新增的 CSV 转 Excel、Excel 转 CSV。</li>
+    <li><strong>PDF 工具（6 个）</strong>：合并 PDF、页面整理、PDF 转图片，以及图片转 PDF、PDF 提取文字、PDF 拆分。</li>
+    <li><strong>文档转换（3 个）</strong>：Word 转文本、Markdown 转 HTML、TXT 转 PDF。</li>
+    <li><strong>表格工具（5 个）</strong>：Excel 转 JSON、Excel 转 HTML 表格、JSON 转 Excel，以及 CSV 转 Excel、Excel 转 CSV。</li>
     <li><strong>数据库工具（1 个）</strong>：SQLite 数据库。</li>
   </ul>
   <h2>搜索直达</h2>
   <p>首页打开就是全部工具：搜索框输入关键词直达目标工具；也可以用 ?q= 参数把内容带进工具页，打开后直接处理。</p>
   <h2>隐私与安全</h2>
   <p>全部本地处理，不上传。文本、图片、PDF、Excel、SQLite 都在你的浏览器里完成；密码与哈希用本地 Web Crypto 计算。请勿把工具结果当作专业法律、医疗、财务或安全审计建议，也不要把密码、私钥粘贴到不可信的网页。</p>
-  <h2>已删除的功能</h2>
-  <p>这次重做删掉了低频、重复或纯查表的功能，不再单独成页：摩斯电码、ROT13 / ROT47、凯撒密码、罗马数字、阶乘、质数判断、Unix 权限、Cron 说明、HTTP 状态码 / MIME / 端口 / HTTP 方法查表、SVG 压缩、本机 IP 查询（依赖外部服务）、音频播放器、视频变速、屏幕录制，以及计算器、百分比、平均数等琐碎单页。图片的 20 多个单滤镜页也已随智能图片工作台一并删除。6 个智能工作台（智能编解码中心、智能安全生成器、智能图片工作台、智能 PDF 工作台、智能文件工作台、SQLite 智能数据库）也已删除，但其中的图片处理、PDF 合并、Excel 转换、SQLite 查询等功能已恢复为 12 个独立工具页；其余 29 个单独工具全部保留。7 对拆分的编解码工具也已合并为 7 个可切换方向的编解码工具（URL 编解码、Base64 编解码、Base64URL 编解码、十六进制编解码、二进制编解码、Unicode 转义 / 反转义、HTML 编解码），独立的编码页与解码页已删除。</p>
   <h2>反馈与改进</h2>
   <p>你可以通过项目 GitHub 仓库提交问题和建议。新增工具前请确认它有真实用途、清晰说明和可测试的结果。</p>
   <a class="primary-link" href="/">返回首页 →</a></section>

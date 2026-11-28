@@ -1,5 +1,5 @@
 ---
-const { title = '工具箱 · 实用在线工具', description = '免费、快速、注重隐私的在线工具集合。' } = Astro.props;
+const { title = 'AiMiの工具箱 · 实用在线工具', description = '免费、快速、注重隐私的在线工具集合。' } = Astro.props;
 import '../styles/global.css';
 ---
 <!doctype html>
@@ -16,12 +16,12 @@ import '../styles/global.css';
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="/" aria-label="工具箱首页"><span class="brand-mark">✦</span><span>工具箱<span class="brand-sub">SMART UTILITY HUB</span></span></a>
+      <a class="brand" href="/" aria-label="AiMiの工具箱首页"><span class="brand-mark">✦</span><span>AiMiの工具箱<span class="brand-sub">SMART UTILITY HUB</span></span></a>
       <nav><a href="/#all-tools">全部工具</a><a href="/about/">关于本站</a></nav>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">◐ 深色</button>
     </header>
     <main><slot /></main>
-    <footer><div class="footer-inner"><strong>工具箱 · Smart Utility Hub</strong><span>全部本地处理，不上传 · 免费使用</span><span>请勿将此站点用于违法用途。</span></div></footer>
+    <footer><div class="footer-inner"><strong>AiMiの工具箱 · Smart Utility Hub</strong><span>全部本地处理，不上传 · 免费使用</span><span>请勿将此站点用于违法用途。</span></div></footer>
     <script is:inline>
       (function () {
         var btn = document.getElementById('theme-toggle');
