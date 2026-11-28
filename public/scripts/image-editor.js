@@ -27,6 +27,7 @@ if (root) {
     const s = settings();
     root.querySelector('#image-brightness-value').textContent=s.brightness+'%';
     root.querySelector('#image-contrast-value').textContent=s.contrast+'%';
+    root.querySelector('#image-rotation-value').textContent=s.rotation+'°';
     root.querySelector('#image-pixelate-value').textContent=String(s.pixelate);
     root.querySelector('#image-crop-width-value').textContent=s.cropWidth+'%';
     root.querySelector('#image-crop-height-value').textContent=s.cropHeight+'%';
@@ -35,9 +36,11 @@ if (root) {
     const sx = Math.floor((original.naturalWidth - cw) / 2);
     const sy = Math.floor((original.naturalHeight - ch) / 2);
     const angle = ((s.rotation % 360) + 360) % 360;
-    const swap = angle === 90 || angle === 270;
-    canvas.width = swap ? ch : cw;
-    canvas.height = swap ? cw : ch;
+    // 任意角度旋转：按旋转后的外接矩形定画布尺寸，避免 45° 这类角度被裁切。
+    const rad = angle * Math.PI / 180;
+    const cos = Math.abs(Math.cos(rad)), sin = Math.abs(Math.sin(rad));
+    canvas.width = Math.max(1, Math.round(cw * cos + ch * sin));
+    canvas.height = Math.max(1, Math.round(cw * sin + ch * cos));
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.translate(canvas.width / 2, canvas.height / 2);
@@ -95,6 +98,7 @@ if (root) {
   const rangePairs = [
     ['image-brightness','image-brightness-number','image-brightness-value','%'],
     ['image-contrast','image-contrast-number','image-contrast-value','%'],
+    ['image-rotation','image-rotation-number','image-rotation-value','°'],
     ['image-pixelate','image-pixelate-number','image-pixelate-value',''],
     ['image-crop-width','image-crop-width-number','image-crop-width-value','%'],
     ['image-crop-height','image-crop-height-number','image-crop-height-value','%']
@@ -118,6 +122,7 @@ if (root) {
     document.querySelector('#image-contrast').value = '100';
     document.querySelector('#image-contrast-number').value = '100';
     document.querySelector('#image-rotation').value = '0';
+    document.querySelector('#image-rotation-number').value = '0';
     document.querySelector('#image-flip-x').checked = false;
     document.querySelector('#image-flip-y').checked = false;
     document.querySelector('#image-grayscale').checked = false;
