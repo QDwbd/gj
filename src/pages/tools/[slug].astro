@@ -1,15 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { tools } from '../../data/tools';
-// 已删除的功能：不再生成单独页，不出现在下拉、相关链接、示例与文案中。
-// （计算类只保留 loan-payment、date-diff；smart-calc hub 已删除。）
-const REMOVED_SLUGS = new Set(['calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','smart-calc','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle','uuid-gen']);
-const visibleTools = tools.filter(t => !REMOVED_SLUGS.has(t.slug));
 export function getStaticPaths() {
-  // 注意：getStaticPaths 在独立上下文执行，读不到本文件 frontmatter 的顶层 const，
-  // 所以删除集合在这里再写一份（与下方 REMOVED_SLUGS 保持一致）。
-  const removed = new Set(['calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','smart-calc','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle','uuid-gen']);
-  return tools.filter(t => !removed.has(t.slug)).map(tool => ({ params: { slug: tool.slug }, props: { tool } }));
+  return tools.map(tool => ({ params: { slug: tool.slug }, props: { tool } }));
 }
 const { tool } = Astro.props;
 const HUB_OPS = ['text-workbench','json-workbench','smart-codec','color-workbench','smart-security'];
@@ -18,9 +11,9 @@ const isFileTool = ['smart-image','smart-pdf','smart-file','smart-db'].includes(
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
 const showGeneric = !isFileTool && !isBarcode;
 const op = tool.operation;
-const children = isGeneric ? visibleTools.filter(t => t.category === tool.category && t.slug !== tool.slug && !HUB_OPS.includes(t.operation)) : [];
-const sameCat = visibleTools.filter(t => t.slug !== tool.slug && t.category === tool.category);
-const related = [...sameCat.filter(t => !HUB_OPS.includes(t.operation)), ...sameCat.filter(t => HUB_OPS.includes(t.operation)), ...visibleTools.filter(t => t.slug !== tool.slug && t.category !== tool.category)].slice(0, 3);
+const children = isGeneric ? tools.filter(t => t.category === tool.category && t.slug !== tool.slug && !HUB_OPS.includes(t.operation)) : [];
+const sameCat = tools.filter(t => t.slug !== tool.slug && t.category === tool.category);
+const related = [...sameCat.filter(t => !HUB_OPS.includes(t.operation)), ...sameCat.filter(t => HUB_OPS.includes(t.operation)), ...tools.filter(t => t.slug !== tool.slug && t.category !== tool.category)].slice(0, 3);
 // 这些页的参数输入框放在量身区域顶部，隐藏引擎的通用 #tool-controls 区（引擎去重后仍能读到量身输入框）。
 const hideControls = ['text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract','text-replace','uuid-bulk','date-diff','json-pick-fields','json-merge','json-to-xml','json-to-typescript','json-to-go','json-to-kotlin','json-to-rust','json-to-cpp','json-to-sql-table','hmac-sha256'].includes(op);
 const LINE_OPS = ['line-dedupe','trim-lines','blank-lines','text-clean'];

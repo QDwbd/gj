@@ -1,12 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { tools } from '../data/tools';
-// 已删除的功能：不展示、不搜索、不进最近使用（计算类只保留 loan-payment、date-diff；smart-calc hub 已删除）。
-const REMOVED_SLUGS = new Set(['calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','smart-calc','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle','uuid-gen','smart-qr']);
-const visibleTools = tools.filter(t => !REMOVED_SLUGS.has(t.slug));
 const HUB_OPS = ['text-workbench','json-workbench','smart-codec','color-workbench','smart-security'];
-const hubs = visibleTools.filter(t => HUB_OPS.includes(t.operation));
-const children = visibleTools.filter(t => !HUB_OPS.includes(t.operation));
+const hubs = tools.filter(t => HUB_OPS.includes(t.operation));
+const children = tools.filter(t => !HUB_OPS.includes(t.operation));
 const categories = [...new Set(children.map(t => t.category))];
 const groups = categories.map(cat => ({ category: cat, hubs: hubs.filter(h => h.category === cat), items: children.filter(t => t.category === cat) }));
 const meta: Record<string, { icon: string; chips: string[] }> = {
@@ -41,11 +38,11 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
     </div>
 
     <label class="search-wrap"><span>⌕</span><input id="tool-search" type="search" placeholder="搜索工具，例如 JSON、PDF、二维码、贷款月供…" autocomplete="off" /><kbd>⌕ 搜索</kbd></label>
-    <div class="hero-stats"><span><b>{hubs.length}</b> 个智能工作台</span><span><b>{visibleTools.length}</b> 个工具</span><span><b>100%</b> 本地处理</span><span><b>0</b> 次安装</span></div>
+    <div class="hero-stats"><span><b>{hubs.length}</b> 个智能工作台</span><span><b>{tools.length}</b> 个工具</span><span><b>100%</b> 本地处理</span><span><b>0</b> 次安装</span></div>
   </section>
 
   <section class="section" id="workbenches">
-    <div class="section-heading"><div><span class="eyebrow">SMART WORKBENCHES</span><h2>{hubs.length} 个智能工作台</h2></div><span class="muted" id="result-count">共 {visibleTools.length} 个工具</span></div>
+    <div class="section-heading"><div><span class="eyebrow">SMART WORKBENCHES</span><h2>{hubs.length} 个智能工作台</h2></div><span class="muted" id="result-count">共 {tools.length} 个工具</span></div>
     <div class="tool-grid workbench-grid" id="all-tools">
       {hubs.map(t => <article class="tool-card workbench-card" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${(meta[t.slug]?.chips || []).join(' ')}`} data-slug={t.slug}>
         <a class="workbench-card-link" href={`/tools/${t.slug}/`}>

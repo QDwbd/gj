@@ -21,33 +21,120 @@ const playbackSource = fs.readFileSync(new URL('../src/scripts/media-playback.js
 const sqliteSource = fs.readFileSync(new URL('../src/scripts/sqlite-browser.js', import.meta.url), 'utf8');
 const excelSource = fs.readFileSync(new URL('../src/scripts/excel-tools.js', import.meta.url), 'utf8');
 const samples = {
-  'csv-clean':' a \n b ','html-color-name':'rgb(255, 0, 0)','url-safe-base64':'hello','markdown-preview-text':'# Title\n**bold**','text-escape-regex':'a+b?','text-unique-words':'one two one','xml-escape':'<x>','html-encode':'<x>','html-decode':'&lt;x&gt;','text-count':'A😀B','line-dedupe':'a\na\nb','trim-lines':' a \n b ','blank-lines':'a\n\n b',
-  'case-title':'hello world','case-sentence':'hello. world','text-replace':'foo foo','text-to-slug':'中文工具 测试!','comma-to-lines':'a, b','lines-to-comma':'a\nb','text-clean':'hello',
-  'html-escape':'<p>hi</p>','html-unescape':'&lt;b&gt;','regex-escape':'a+b?','unique-words':'one two one','json-format':'{"a":1}','json-minify':'{ "a": 1 }','json-validate':'{"ok":true}',
-  'json-to-yaml':'{"site":"demo","enabled":true}','yaml-to-json':'site: demo\nenabled: true\nitems:\n  - alpha\n  - beta\nmeta:\n  count: 2','html-minify':'<p> a </p>','css-minify':'a { color: red; }','js-minify':'const x = 1;','url-encode':'hello world','url-decode':'hello%20world',
-  'base64-encode':'hello','base64-decode':'aGVsbG8=','regex-test':'hello 123','password-gen':'generate','hash-sha256':'hello','hash-sha1':'hello','hash-sha512':'hello','hmac-sha256':'hello','jwt-decode':'eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0.',
-  'url-parse':'https://example.com/path?a=1#x','querystring-parse':'?a=1&b=two','querystring-build':'{"a":1,"b":"two"}','unix-permissions':'755','cron-explain':'0 9 * * 1','binary-encode':'hi','binary-decode':'01101000 01101001','hex-encode':'hi','hex-decode':'68 69','ascii-table':'A','unicode-inspect':'中',
-  'morse-encode':'SOS 123','morse-decode':'... --- ...','rot13':'hello','caesar':'hello','csv-to-json':'name,notes\nAlice,\"likes apples, pears\"\nBob,\"said \"\"hello\"\"\"','json-to-csv':'[{"name":"Alice","notes":"likes apples, pears"}]','markdown-plain':'# Title\n**bold**','html-to-text':'<p>Hello</p>',
-  'timestamp-now':'now','date-iso':'2026-10-29','date-utc':'2026-10-29','date-diff':'','days-in-month':'','leap-year':'2024','timezone-offset':'now','roman-numeral':'5','factorial':'5','prime-check':'97','gcd-lcm':'',
-  'color-hex-rgb':'#ff0000','color-rgb-hex':'255,0,0','color-rgb-hsl':'255,0,0','color-hsl-rgb':'120,100,50','color-contrast':'#000000 #ffffff','color-palette':'#4263eb','color-invert':'#4263eb','color-luminance':'#4263eb','gradient-css':'#4263eb #a5b4fc','password-strength':'Abc123!xyz456','data-uri':'hello','base64-url-encode':'hello','user-agent-info':'','viewport-info':'','aspect-ratio':'1920 1080','http-status':'404','mime-type':'document.pdf','ip-format':'192.168.1.1','email-validate':'hello@example.com','svg-minify':'<svg> <path /> </svg>','svg-to-data-uri':'<svg></svg>','css-shadow':'','css-border-radius':'','css-flex-center':'','css-grid':'','placeholder-svg':'','list-to-json':'a\nb','json-to-list':'["a","b"]','table-to-markdown':'Name,Age\nAlice,30','json-key-sort':'{"z":1,"a":2}','json-stringify':'hello','json-unstringify':'"hello"','loan-payment':'200000 4.5 30','word-frequency':'this is a test this is only a test','reading-time':'hello world','name-initials':'Ada Lovelace'
+  'text-escape-regex':'a+b?',
+  'text-unique-words':'one two one',
+  'xml-escape':'<x>',
+  'html-encode':'<x>',
+  'html-decode':'&lt;x&gt;',
+  'text-count':'A😀B',
+  'line-dedupe':'a\na\nb',
+  'trim-lines':' a \n b ',
+  'blank-lines':'a\n\n b',
+  'case-title':'hello world',
+  'case-sentence':'hello. world',
+  'text-replace':'foo foo',
+  'text-to-slug':'中文工具 测试!',
+  'comma-to-lines':'a, b',
+  'lines-to-comma':'a\nb',
+  'text-clean':'hello',
+  'json-format':'{"a":1}',
+  'json-minify':'{ "a": 1 }',
+  'json-validate':'{"ok":true}',
+  'json-to-yaml':'{"site":"demo","enabled":true}',
+  'yaml-to-json':'site: demo\nenabled: true\nitems:\n  - alpha\n  - beta\nmeta:\n  count: 2',
+  'url-encode':'hello world',
+  'url-decode':'hello%20world',
+  'base64-encode':'hello',
+  'base64-decode':'aGVsbG8=',
+  'password-gen':'generate',
+  'hash-sha256':'hello',
+  'hash-sha1':'hello',
+  'hash-sha512':'hello',
+  'hmac-sha256':'hello',
+  'jwt-decode':'eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0.',
+  'url-parse':'https://example.com/path?a=1#x',
+  'querystring-parse':'?a=1&b=two',
+  'querystring-build':'{"a":1,"b":"two"}',
+  'binary-encode':'hi',
+  'binary-decode':'01101000 01101001',
+  'hex-encode':'hi',
+  'hex-decode':'68 69',
+  'unicode-inspect':'中',
+  'csv-to-json':'name,notes\nAlice,\"likes apples, pears\"\nBob,\"said \"\"hello\"\"\"',
+  'json-to-csv':'[{"name":"Alice","notes":"likes apples, pears"}]',
+  'date-diff':'',
+  'color-hex-rgb':'#ff0000',
+  'color-rgb-hex':'255,0,0',
+  'color-rgb-hsl':'255,0,0',
+  'color-hsl-rgb':'120,100,50',
+  'color-contrast':'#000000 #ffffff',
+  'color-palette':'#4263eb',
+  'color-invert':'#4263eb',
+  'color-luminance':'#4263eb',
+  'password-strength':'Abc123!xyz456',
+  'list-to-json':'a\nb',
+  'json-to-list':'["a","b"]',
+  'json-key-sort':'{"z":1,"a":2}',
+  'json-stringify':'hello',
+  'json-unstringify':'"hello"',
+  'loan-payment':'200000 4.5 30'
 };
-const controlDefaults = {'xml-root-name':'root','ts-interface-name':'Root','uuid-count':'5','json-fields':'id,name','json-second':'{"nested":{"y":2},"enabled":true}','filter-pattern':'ERROR|WARN','filter-flags':'i','line-prefix':'>> ','line-suffix':';','line-quote':'"','substring-start':'<title>','substring-end':'</title>','diff-second':'apple\nberry\norange','find-text':'foo','replace-text':'bar','regex-pattern':'\\w+','regex-flags':'gi','shift':'3','date-start':'2026-01-01','date-end':'2026-12-31','year-value':'2026','month-value':'10','roman-mode':'to-roman','gcd-a':'24','gcd-b':'36','secret-key':'test-key','chunk-size':'3'};
+const controlDefaults = {
+  'xml-root-name':'root',
+  'ts-interface-name':'Root',
+  'uuid-count':'5',
+  'json-fields':'id,name',
+  'json-second':'{"nested":{"y":2},"enabled":true}',
+  'filter-pattern':'ERROR|WARN',
+  'filter-flags':'i',
+  'line-prefix':'>> ',
+  'line-suffix':';',
+  'line-quote':'"',
+  'substring-start':'<title>',
+  'substring-end':'</title>',
+  'diff-second':'apple\nberry\norange',
+  'find-text':'foo',
+  'replace-text':'bar',
+  'date-start':'2026-01-01',
+  'date-end':'2026-12-31',
+  'secret-key':'test-key',
+  'chunk-size':'3'
+};
 function makeElement(id='') { return {id,value:'',textContent:'',placeholder:'',dataset:{},style:{},children:[],listeners:{},hidden:false,appendChild(el){this.children.push(el)},addEventListener(name,fn){this.listeners[name]=fn},setAttribute(){},select(){},closest(){return null},querySelector(){return null},set innerHTML(v){this._html=v;this.value=String(v).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'")},get innerHTML(){return this._html||''}}; }
-const expectedContains = {'json-to-js-object':'const data = { name: "Alice", age: 30 };','json-to-csharp':'public class Root','json-to-java':'public class Root','json-to-php':'$data = [','json-pick-fields':'"name": "Alice"','json-merge':'"y": 2','json-lines-merge':'"id": 2','json-to-array':'1,','text-filter':'ERROR request failed','text-prefix':'>> apple','text-suffix':'banana;','text-wrap-quotes':'"apple"','substring-extract':'Example Page','text-diff':'- banana\n+ berry',
-  'text-replace':'bar bar', 'text-count':'字符数（含空格）：3', 'text-to-slug':'中文工具-测试', 'reading-time':'约 0.1 分钟', 'base64-encode':'aGVsbG8=',
-  'url-encode':'hello%20world', 'querystring-parse':'"a": "1"',
-  'morse-decode':'SOS', 'roman-numeral':'V', 'date-diff':'绝对天数：364',
-  'json-to-csv':'"likes apples, pears"', 'yaml-to-json':'"items": [\n    "alpha",\n    "beta"\n  ]', 'html-color-name':'颜色格式有效', 'csv-clean':'a\nb'
+const expectedContains = {
+  'json-to-js-object':'const data = { name: "Alice", age: 30 };',
+  'json-to-csharp':'public class Root',
+  'json-to-java':'public class Root',
+  'json-to-php':'$data = [',
+  'json-pick-fields':'"name": "Alice"',
+  'json-merge':'"y": 2',
+  'json-lines-merge':'"id": 2',
+  'json-to-array':'1,',
+  'text-filter':'ERROR request failed',
+  'text-prefix':'>> apple',
+  'text-suffix':'banana;',
+  'text-wrap-quotes':'"apple"',
+  'substring-extract':'Example Page',
+  'text-diff':'- banana\n+ berry',
+  'text-replace':'bar bar',
+  'text-count':'字符数（含空格）：3',
+  'text-to-slug':'中文工具-测试',
+  'base64-encode':'aGVsbG8=',
+  'url-encode':'hello%20world',
+  'querystring-parse':'"a": "1"',
+  'date-diff':'绝对天数：364',
+  'json-to-csv':'"likes apples, pears"',
+  'yaml-to-json':'"items": [\n    "alpha",\n    "beta"\n  ]'
 };
-Object.assign(samples, {'base64url-encode':'hello','base64url-decode':'aGVsbG8','json-flatten':'{"user":{"name":"Ada","tags":["a","b"]}}','json-unflatten':'{"/user/name":"Ada","/user/tags/0":"a","/user/tags/1":"b"}','xml-unescape':'&lt;root&gt;Tom &amp; Jerry&#33;&lt;/root&gt;','list-duplicates':'apple\nbanana\napple\norange\nbanana','json-to-xml':'{"name":"Ada","active":true}','xml-to-json':'<root><name>Ada</name><id>3</id></root>','xml-format':'<root><name>Ada</name></root>','xml-minify':'<root>\n <name>Ada</name>\n</root>','rot47':'Hello 123!','url-params-to-json':'https://example.com/?a=1&a=2&b=x','json-to-typescript':'{"name":"Ada","age":30,"profile":{"active":true}}','uuid-bulk':'generate','css-format':'a{color:red;margin:0}','sql-format':'select id,name from users where active = 1 order by id','ini-to-json':'app_name=Demo\ndebug=true\n[database]\nhost=localhost\nport=5432','json-to-ini':'{"app_name":"Demo","database":{"host":"localhost","port":5432}}'});
-Object.assign(samples, {"json-to-js-object":"{\"name\":\"Alice\",\"age\":30}","json-to-csharp":"{\"name\":\"Alice\",\"age\":30}","json-to-java":"{\"name\":\"Alice\",\"age\":30}","json-to-php":"{\"name\":\"Alice\",\"age\":30}","json-pick-fields":"[{\"id\":1,\"name\":\"Alice\",\"secret\":\"x\"}]","json-merge":"{\"a\":1,\"nested\":{\"x\":1}}","json-lines-merge":"{\"id\":1}\n{\"id\":2}","json-to-array":"{\"a\":1,\"b\":2}","text-filter":"INFO startup\nERROR request failed\nWARN slow response","text-prefix":"apple\nbanana","text-suffix":"apple\nbanana","text-wrap-quotes":"apple\nbanana","substring-extract":"<title>Example Page</title>","text-diff":"apple\nbanana\norange"});
-Object.assign(expectedContains, {'json-to-xml':'<root>','xml-to-json':'"root"','xml-format':'<root>','xml-minify':'<root><name>Ada</name></root>','rot47':'w6==@','url-params-to-json':'"a": [\n    "1",\n    "2"','json-to-typescript':'export interface Root','uuid-bulk':'-'});
-Object.assign(expectedContains, {'css-format':'color: red;','sql-format':'SELECT'});
-Object.assign(expectedContains, {'ini-to-json':'"database": {','json-to-ini':'[database]','cookie-to-json':'"theme": "dark"','json-array-dedupe':'"a": 1','list-chunk':'a\\nb\\nc\\n\\nd\\ne','json-to-go':'type Root struct','json-to-kotlin':'data class Root','json-to-sql-table':'CREATE TABLE "items"','json-to-html-table':'<table>'});
-Object.assign(samples, {"cookie-to-json":"session=abc%20123; theme=dark; session=xyz","json-array-dedupe":"[1,1,{\"a\":1},{\"a\":1}]","list-chunk":"a\nb\nc\nd\ne","json-to-go":"{\"name\":\"Ada\",\"age\":30}","json-to-kotlin":"{\"name\":\"Ada\",\"active\":true}","json-to-sql-table":"[{\"id\":1,\"name\":\"Ada\",\"active\":true}]","json-to-html-table":"[{\"name\":\"Ada\"},{\"name\":\"Lin\",\"age\":30}]"});
-Object.assign(expectedContains, {"cookie-to-json":"\"theme\": \"dark\"","json-array-dedupe":"\"a\": 1","list-chunk":"a\nb\nc\n\nd\ne","json-to-go":"type Root struct","json-to-kotlin":"data class Root","json-to-sql-table":"CREATE TABLE \"items\"","json-to-html-table":"<table>"});
-Object.assign(samples, {"content-type-lookup":".json","tcp-port-lookup":"443","http-method-reference":"GET","unicode-escape":"Hi","unicode-unescape":"\\u4e2d\\u6587","list-random-pick":"a\nb\nc\nd","list-group-random":"a\nb\nc\nd\ne","json-to-rust":"{\"name\":\"Ada\",\"active\":true}","json-to-cpp":"{\"name\":\"Ada\",\"age\":30}"});
-Object.assign(expectedContains, {"content-type-lookup":"application/json","tcp-port-lookup":"HTTPS","http-method-reference":"获取资源","unicode-escape":"\\u0048\\u0069","unicode-unescape":"中文","list-group-random":"第 1 组","json-to-rust":"pub struct Root","json-to-cpp":"struct Root"});
+Object.assign(samples, {'base64url-encode':'hello', 'base64url-decode':'aGVsbG8', 'json-flatten':'{"user":{"name":"Ada","tags":["a","b"]}}', 'json-unflatten':'{"/user/name":"Ada","/user/tags/0":"a","/user/tags/1":"b"}', 'xml-unescape':'&lt;root&gt;Tom &amp; Jerry&#33;&lt;/root&gt;', 'list-duplicates':'apple\nbanana\napple\norange\nbanana', 'json-to-xml':'{"name":"Ada","active":true}', 'xml-to-json':'<root><name>Ada</name><id>3</id></root>', 'xml-format':'<root><name>Ada</name></root>', 'xml-minify':'<root>\n <name>Ada</name>\n</root>', 'url-params-to-json':'https://example.com/?a=1&a=2&b=x', 'json-to-typescript':'{"name":"Ada","age":30,"profile":{"active":true}}', 'uuid-bulk':'generate', 'ini-to-json':'app_name=Demo\ndebug=true\n[database]\nhost=localhost\nport=5432', 'json-to-ini':'{"app_name":"Demo","database":{"host":"localhost","port":5432}}'});
+Object.assign(samples, {"json-to-js-object":"{\"name\":\"Alice\",\"age\":30}", "json-to-csharp":"{\"name\":\"Alice\",\"age\":30}", "json-to-java":"{\"name\":\"Alice\",\"age\":30}", "json-to-php":"{\"name\":\"Alice\",\"age\":30}", "json-pick-fields":"[{\"id\":1,\"name\":\"Alice\",\"secret\":\"x\"}]", "json-merge":"{\"a\":1,\"nested\":{\"x\":1}}", "json-lines-merge":"{\"id\":1}\n{\"id\":2}", "json-to-array":"{\"a\":1,\"b\":2}", "text-filter":"INFO startup\nERROR request failed\nWARN slow response", "text-prefix":"apple\nbanana", "text-suffix":"apple\nbanana", "text-wrap-quotes":"apple\nbanana", "substring-extract":"<title>Example Page</title>", "text-diff":"apple\nbanana\norange"});
+Object.assign(expectedContains, {'json-to-xml':'<root>', 'xml-to-json':'"root"', 'xml-format':'<root>', 'xml-minify':'<root><name>Ada</name></root>', 'url-params-to-json':'"a": [\n    "1",\n    "2"', 'json-to-typescript':'export interface Root', 'uuid-bulk':'-'});
+Object.assign(expectedContains, {});
+Object.assign(expectedContains, {'ini-to-json':'"database": {', 'json-to-ini':'[database]', 'cookie-to-json':'"theme": "dark"', 'json-array-dedupe':'"a": 1', 'list-chunk':'a\\nb\\nc\\n\\nd\\ne', 'json-to-go':'type Root struct', 'json-to-kotlin':'data class Root', 'json-to-sql-table':'CREATE TABLE "items"', 'json-to-html-table':'<table>'});
+Object.assign(samples, {"cookie-to-json":"session=abc%20123; theme=dark; session=xyz", "json-array-dedupe":"[1,1,{\"a\":1},{\"a\":1}]", "list-chunk":"a\nb\nc\nd\ne", "json-to-go":"{\"name\":\"Ada\",\"age\":30}", "json-to-kotlin":"{\"name\":\"Ada\",\"active\":true}", "json-to-sql-table":"[{\"id\":1,\"name\":\"Ada\",\"active\":true}]", "json-to-html-table":"[{\"name\":\"Ada\"},{\"name\":\"Lin\",\"age\":30}]"});
+Object.assign(expectedContains, {"cookie-to-json":"\"theme\": \"dark\"", "json-array-dedupe":"\"a\": 1", "list-chunk":"a\nb\nc\n\nd\ne", "json-to-go":"type Root struct", "json-to-kotlin":"data class Root", "json-to-sql-table":"CREATE TABLE \"items\"", "json-to-html-table":"<table>"});
+Object.assign(samples, {"unicode-escape":"Hi", "unicode-unescape":"\\u4e2d\\u6587", "list-random-pick":"a\nb\nc\nd", "list-group-random":"a\nb\nc\nd\ne", "json-to-rust":"{\"name\":\"Ada\",\"active\":true}", "json-to-cpp":"{\"name\":\"Ada\",\"age\":30}"});
+Object.assign(expectedContains, {"unicode-escape":"\\u0048\\u0069", "unicode-unescape":"中文", "list-group-random":"第 1 组", "json-to-rust":"pub struct Root", "json-to-cpp":"struct Root"});
 const catalogSlugs = [...toolText.matchAll(/"slug":\s*"([^"]+)"/g)].map(m => m[1]);
 const duplicateSlugs = catalogSlugs.filter((slug,index) => catalogSlugs.indexOf(slug) !== index);
 if (duplicateSlugs.length) failures.push({op:'duplicate tool slugs',status:'FAIL',detail:[...new Set(duplicateSlugs)].join(', ')});
@@ -59,10 +146,14 @@ const removedSlugs = ['smart-calc','calculator','percentage','percent-change','a
 const stillPresent = removedSlugs.filter(slug => toolText.includes(`"slug": "${slug}"`));
 if (stillPresent.length) failures.push({op:'removed tools catalog',status:'FAIL',detail:`已删除功能仍出现在工具目录中：${stillPresent.join(', ')}`});
 if (operations.includes('uuid-gen')) failures.push({op:'removed single UUID operation',status:'FAIL',detail:'uuid-gen 仍出现在待测 operations 中'});
+if (['uuid-gen','calculator','morse-encode','rot13','caesar'].some(op => source.includes(`case '${op}'`)) || source.includes('smart-calc')) failures.push({op:'removed code shells in tool-engine',status:'FAIL',detail:'已删除功能的 case 或 smart-calc 仍残留在 tool-engine.js 中'});
 const declaredOps = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel' ,'image-lab','json-workbench','color-workbench','text-workbench','smart-codec','smart-security','smart-calc'].includes(op));
 const cases = new Set([...source.matchAll(/case '([^']+)'/g)].map(m => m[1]));
 const unmapped = declaredOps.filter(op => !cases.has(op));
 if(unmapped.length) failures.push({op:'catalog coverage',status:'FAIL',detail:`Missing handlers: ${unmapped.join(', ')}`});
+const allToolOps = new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]));
+const extraCases = [...cases].filter(c => !allToolOps.has(c));
+if (extraCases.length) failures.push({op:'dead engine cases',status:'FAIL',detail:`引擎里有无页面/下拉引用的 case：${extraCases.join(', ')}`});
 if (!pageSource.includes('id="json-operation"') || !toolText.includes('"operation": "json-workbench"')) failures.push({op:'JSON workbench UI coverage',status:'FAIL',detail:'Missing unified JSON selector or editor'});
 if (!pageSource.includes('id="color-operation"') || !toolText.includes('"operation": "color-workbench"')) failures.push({op:'Color workbench UI coverage',status:'FAIL',detail:'Missing unified color selector or editor'});
 for (const op of operations) {

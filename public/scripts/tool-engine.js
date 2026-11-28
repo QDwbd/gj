@@ -6,16 +6,13 @@ if (root) {
   const colorOperation = document.querySelector('#color-operation');
   const codecOperation = document.querySelector('#codec-operation');
   const securityOperation = document.querySelector('#security-operation');
-  const calcOperation = document.querySelector('#calc-operation');
   if (op === 'json-workbench') op = jsonOperation?.value || 'json-format';
   if (op === 'color-workbench') op = colorOperation?.value || 'color-hex-rgb';
   if (op === 'text-workbench') op = textOperation?.value || 'text-count';
   if (op === 'smart-codec') op = codecOperation?.value || 'auto';
   if (op === 'smart-security') op = securityOperation?.value || 'password-gen';
-  if (op === 'smart-calc') op = calcOperation?.value || 'calculator';
   const codecOps = ['auto','url-encode','url-decode','base64-encode','base64-decode','base64url-encode','base64url-decode','hex-encode','hex-decode','binary-encode','binary-decode','unicode-inspect','unicode-escape','unicode-unescape','jwt-decode','url-parse','querystring-parse','querystring-build','html-encode','html-decode'];
   const securityOps = ['password-gen','uuid-bulk','password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256'];
-  const calcOps = ['loan-payment','date-diff'];
   // 智能识别：按内容特征给出建议 op（通用规则，不只服务于当前工作台）。
   const detectSmart = (raw) => {
     const s = String(raw || '').trim();
@@ -36,7 +33,7 @@ if (root) {
     return 'text-count';
   };
   globalThis.__detectSmart = detectSmart;
-  globalThis.__codecOps = codecOps; globalThis.__securityOps = securityOps; globalThis.__calcOps = calcOps;
+  globalThis.__codecOps = codecOps; globalThis.__securityOps = securityOps;
   const input = document.querySelector('#tool-input');
   const output = document.querySelector('#tool-output');
   const status = document.querySelector('#tool-status');
@@ -99,9 +96,7 @@ if (root) {
       'color-luminance':'输入 HEX 色值，例如 #4263EB',
       'color-invert':'输入 6 位 HEX 色值，例如 #4263EB',
       'color-palette':'输入 6 位 HEX 主色，例如 #4263EB',
-      'color-random':'点击运行即可生成随机颜色'
     })[op] || '输入颜色数据…';
-    if (op === 'color-random') input.value = '#4263eb';
   };
   if (colorOperation) { colorOperation.addEventListener('change',renderColorControls); renderColorControls(); }
   const renderCodecControls = () => {
@@ -124,22 +119,7 @@ if (root) {
     input.placeholder = op === 'password-strength' ? '粘贴要检查的密码…' : op === 'uuid-bulk' ? '点击运行即可批量生成 UUID…' : op.startsWith('hash') || op === 'hmac-sha256' ? '输入要计算摘要的文本…' : '点击运行即可生成…';
   };
   if (securityOperation) { securityOperation.addEventListener('change',renderSecurityControls); renderSecurityControls(); }
-  const renderCalcControls = () => {
-    if (!calcOperation) return;
-    op = calcOperation.value;
-    controls.innerHTML = '';
-    if (op === 'percentage') { addInput('part-value','部分数值','25','number'); addInput('whole-value','总数值','100','number'); }
-    if (op === 'percent-change') { addInput('old-value','原数值','100','number'); addInput('new-value','新数值','120','number'); }
-    if (op === 'random-number') { addInput('min-number','最小值','1','number'); addInput('max-number','最大值','100','number'); }
-    if (op === 'round-number') addInput('decimal-places','小数位数','2','number');
-    if (op === 'unit-convert') addInput('unit-value','数值','1','number');
-    if (op === 'temperature') addInput('temp-value','温度','0','number');
-    if (op === 'date-diff') { addInput('date-start','开始日期','2026-01-01','date'); addInput('date-end','结束日期','2026-12-31','date'); }
-    const label = calcOperation.options[calcOperation.selectedIndex]?.textContent || '计算换算';
-    root.querySelector('.workbench-head strong').textContent = label + '工作台';
-    input.placeholder = op === 'calculator' ? '输入算式，例如 (12 + 8) * 3…' : op === 'date-diff' ? '日期请在上方选择…' : ['average','median','sum'].includes(op) ? '输入数字，用逗号或空格分隔，例如 1, 2, 3…' : ['bmi','calorie-estimate','tip-calculator','loan-payment','discount','split-bill'].includes(op) ? '按提示输入数字，用空格分隔…' : '输入数字或日期…';
-  };
-  if (calcOperation) { calcOperation.addEventListener('change',renderCalcControls); renderCalcControls(); }
+;
 
   if (op === 'json-pick-fields') addInput('json-fields','要提取的字段（逗号分隔）','id,name');
   if (op === 'json-merge') addTextArea('json-second','第二份 JSON（合并到第一份）','{}');
@@ -150,32 +130,16 @@ if (root) {
   if (op === 'text-wrap-quotes') addInput('line-quote','每行使用的引号','"');
   if (op === 'substring-extract') { addInput('substring-start','开始标记','<title>'); addInput('substring-end','结束标记','</title>'); }
   if (['text-replace'].includes(op)) { addInput('find-text','查找内容'); addInput('replace-text','替换为'); }
-  if (['regex-test'].includes(op)) { addInput('regex-pattern','正则表达式','\\w+'); addInput('regex-flags','标志','gi'); }
-  if (['caesar'].includes(op)) addInput('shift','偏移量','3','number');
   if (op === 'json-to-xml') addInput('xml-root-name','XML 根节点名称','root');
   if (op === 'json-to-typescript') addInput('ts-interface-name','根接口名称','Root');
   if (op === 'uuid-bulk') addInput('uuid-count','生成数量','10','number');
-  if (['random-number'].includes(op)) { addInput('min-number','最小值','1','number'); addInput('max-number','最大值','100','number'); }
-  if (['round-number'].includes(op)) addInput('decimal-places','小数位数','2','number');
-  if (['unit-convert'].includes(op)) addInput('unit-value','数值','1','number');
-  if (['temperature'].includes(op)) addInput('temp-value','温度','0','number');
-  if (['percentage'].includes(op)) { addInput('part-value','部分数值','25','number'); addInput('whole-value','总数值','100','number'); }
-  if (['percent-change'].includes(op)) { addInput('old-value','原数值','100','number'); addInput('new-value','新数值','120','number'); }
-  if (['random-number'].includes(op)) {}
   if (['date-diff'].includes(op)) { addInput('date-start','开始日期','2026-01-01','date'); addInput('date-end','结束日期','2026-12-31','date'); }
-  if (['days-in-month'].includes(op)) { addInput('year-value','年份','2026','number'); addInput('month-value','月份','10','number'); }
-  if (['roman-numeral'].includes(op)) addInput('roman-mode','模式（to-roman / to-number）','to-roman');
-  if (['gcd-lcm'].includes(op)) { addInput('gcd-a','整数 A','24','number'); addInput('gcd-b','整数 B','36','number'); }
-  if (['factorial','prime-check','leap-year','weekday','date-timestamp','date-iso','date-utc','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','loan-payment','discount','split-bill','aspect-ratio','css-shadow','css-border-radius','css-grid','design-token','placeholder-svg','html-meta','sitemap-url','robots-txt','my-ip','email-validate','mime-type','http-status','password-strength','lorem','reading-time','name-initials','unix-permissions','cron-explain','json-stringify','json-unstringify','querystring-build','querystring-parse','json-key-sort','list-to-json','json-to-list','csv-to-json','json-to-csv','table-to-markdown','data-uri','svg-to-data-uri','url-parse','querystring-parse','hmac-sha256'].includes(op)) {
-    // Tool-specific controls are optional; the text field is used where possible.
-  }
   if (op === 'list-chunk') addInput('chunk-size','每组数量','5','number');
   if (['json-to-go','json-to-kotlin','json-to-rust','json-to-cpp'].includes(op)) addInput('model-name','类型名称','Root');
   if (op === 'list-random-pick') addInput('pick-count','抽取数量','1','number');
   if (op === 'list-group-random') addInput('group-count','分组数量','3','number');
   if (op === 'json-to-sql-table') addInput('sql-table-name','表名','items');
   const words = s => s.trim() ? s.trim().split(/\s+/) : [];
-  const finite = (value, label='数值') => { const x=Number(value); if(!Number.isFinite(x)) throw Error(`${label}必须是有效数字`); return x; };
   const nums = s => s.split(/[\s,;]+/).filter(Boolean).map(Number);
   const b64encode = s => btoa(unescape(encodeURIComponent(s)));
   const b64decode = s => decodeURIComponent(escape(atob(s.trim())));
@@ -200,48 +164,27 @@ if (root) {
   const csvCell = value => {const text=value==null?'':typeof value==='object'?JSON.stringify(value):String(value);return /[\",\r\n]/.test(text)?'"'+text.replace(/"/g,'""')+'"':text;};
   const htmlUnescape = s => { const d=document.createElement('textarea'); d.innerHTML=s; return d.value; };
   const slug = s => s.normalize('NFKC').toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu,'').replace(/[\s_-]+/g,'-').replace(/^-+|-+$/g,'');
-  const gcd = (a,b) => b ? gcd(b,a%b) : Math.abs(a);
-  const evaluateArithmetic = source => {
-    const tokens = source.match(/\d+(?:\.\d+)?|[()+\-*/%]/g) || [];
-    if(tokens.join('')!==source.replace(/\s+/g,'')) throw Error('表达式包含不支持的字符');
-    let i=0;
-    const primary=()=>{const t=tokens[i++];if(t==='('){const v=expr();if(tokens[i++]!==')')throw Error('括号不匹配');return v;}if(t==='+'||t==='-'){const v=primary();return t==='-'?-v:v;}if(t===undefined||!/^\d/.test(t))throw Error('表达式格式错误');return Number(t);};
-    const term=()=>{let v=primary();while(['*','/','%'].includes(tokens[i])){const op=tokens[i++],r=primary();if((op==='/'||op==='%')&&r===0)throw Error('不能除以 0');v=op==='*'?v*r:op==='/'?v/r:v%r;}return v;};
-    const expr=()=>{let v=term();while(tokens[i]==='+'||tokens[i]==='-'){const op=tokens[i++],r=term();v=op==='+'?v+r:v-r;}return v;};
-    if(!tokens.length)throw Error('请输入算术表达式');const result=expr();if(i!==tokens.length)throw Error('表达式格式错误');if(!Number.isFinite(result))throw Error('表达式结果不是有效数字');return result;
-  };
-  const romanTo = n => { if(!Number.isInteger(n)||n<1||n>3999) throw Error('请输入 1 到 3999 的整数'); let out=''; for(const [v,s] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]) while(n>=v){out+=s;n-=v;} return out; };
-  const romanFrom = s => {const raw=s.trim().toUpperCase();if(!raw)throw Error('请输入罗马数字');const map={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};let total=0,prev=0;for(const c of raw.split('').reverse()){if(!map[c])throw Error('无效罗马数字');const v=map[c];total+=v<prev?-v:v;prev=Math.max(prev,v)}if(total<1||total>3999||romanTo(total)!==raw)throw Error('罗马数字格式不规范，请使用标准格式（例如 XIV）');return total};
+;
   async function run(s) {
     const v = id => document.querySelector('#'+id)?.value ?? '';
     const n = id => Number(v(id));
     switch(op) {
       case 'text-workbench': return `字符数：${[...s].length}\n行数：${s ? s.split(/\r?\n/).length : 0}`;
-      case 'csv-clean': return s.replace(/\r\n?/g,'\n').split('\n').map(line=>line.trim()).join('\n');
       case 'text-count': return `字符数（含空格）：${[...s].length}\n字符数（不含空白）：${[...s.replace(/\s/g,'')].length}\n单词数：${words(s).length}\n行数：${s ? s.split(/\r?\n/).length : 0}\n段落数：${s.trim() ? s.trim().split(/\n\s*\n/).length : 0}`;
-      case 'line-sort': return s.split(/\r?\n/).sort((a,b)=>a.localeCompare(b)).join('\n');
       case 'line-dedupe': return [...new Set(s.split(/\r?\n/))].join('\n');
-      case 'line-reverse': return s.split(/\r?\n/).reverse().join('\n');
       case 'trim-lines': return s.split(/\r?\n/).map(x=>x.trim()).join('\n');
       case 'blank-lines': return s.split(/\r?\n/).filter(x=>x.trim()).join('\n');
-      case 'case-upper': return s.toUpperCase();
-      case 'case-lower': return s.toLowerCase();
       case 'case-title': return s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
       case 'case-sentence': return s.toLowerCase().replace(/(^\s*\w|[.!?]\s+\w)/g,c=>c.toUpperCase());
-      case 'text-reverse': return [...s].reverse().join('');
       case 'text-replace': { const f=v('find-text'); if(!f) throw Error('请填写查找内容'); return s.split(f).join(v('replace-text')); }
       case 'text-to-slug': return slug(s);
       case 'comma-to-lines': return s.split(',').map(x=>x.trim()).join('\n');
       case 'lines-to-comma': return s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join(', ');
       case 'text-clean': return s.replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
-      case 'html-escape': return htmlEscape(s);
       case 'xml-escape': return htmlEscape(s);
       case 'html-encode': return htmlEscape(s);
-      case 'html-unescape': return htmlUnescape(s);
       case 'html-decode': return htmlUnescape(s);
-      case 'regex-escape': return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
       case 'text-escape-regex': return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      case 'unique-words': return [...new Set(s.match(/[\p{L}\p{N}_]+/gu)||[])].join('\n');
       case 'text-unique-words': return [...new Set(s.match(/[\p{L}\p{N}_]+/gu)||[])].join('\n');
       case 'json-format': return JSON.stringify(JSON.parse(s),null,2);
       case 'json-minify': return JSON.stringify(JSON.parse(s));
@@ -296,8 +239,6 @@ if (root) {
       case 'url-decode': return decodeURIComponent(s.trim());
       case 'base64-encode': return b64encode(s);
       case 'base64-decode': return b64decode(s);
-      case 'regex-test': {const re=new RegExp(v('regex-pattern'),v('regex-flags'));const m=[...s.matchAll(new RegExp(re.source,re.flags.includes('g')?re.flags:re.flags+'g'))];return `匹配数量：${m.length}\n\n`+m.map((x,i)=>`${i+1}. ${x[0]}（位置 ${x.index}）`).join('\n');}
-      case 'uuid-gen': return Array.from({length:5},()=>crypto.randomUUID()).join('\n');
       case 'password-gen': {
         const lenEl = document.querySelector('#pw-length');
         const hasCustom = !!lenEl;
@@ -321,84 +262,31 @@ if (root) {
       case 'url-parse': {const u=new URL(s.trim());return JSON.stringify({href:u.href,protocol:u.protocol,host:u.host,hostname:u.hostname,port:u.port,pathname:u.pathname,search:u.search,hash:u.hash},null,2);}
       case 'querystring-parse': {let q=s.trim();if(/^https?:\/\//i.test(q)){q=new URL(q).search;}else{q=q.includes('?')?q.slice(q.indexOf('?')+1):q.replace(/^\?/,'');}return JSON.stringify(Object.fromEntries(new URLSearchParams(q)),null,2);}
       case 'querystring-build': {const o=JSON.parse(s);return new URLSearchParams(o).toString();}
-      case 'unix-permissions': {const num=parseInt(s.trim(),8);if(Number.isNaN(num))throw Error('请输入八进制权限，例如 755');return `${s.trim()} → `+[4,2,1].map((_,i)=>'').join('')+((num>>6&4)?'r':'-')+((num>>6&2)?'w':'-')+((num>>6&1)?'x':'-')+((num>>3&4)?'r':'-')+((num>>3&2)?'w':'-')+((num>>3&1)?'x':'-')+((num&4)?'r':'-')+((num&2)?'w':'-')+((num&1)?'x':'-');}
-      case 'cron-explain': {const p=s.trim().split(/\s+/);if(p.length!==5)throw Error('请输入常见的五段 Cron 表达式');return `分钟：${p[0]}\n小时：${p[1]}\n日期：${p[2]}\n月份：${p[3]}\n星期：${p[4]}\n注意：此为字段拆解，不会解析所有 Cron 扩展语法。`;}
       case 'binary-encode': return [...new TextEncoder().encode(s)].map(b=>b.toString(2).padStart(8,'0')).join(' ');
       case 'binary-decode': return new TextDecoder().decode(new Uint8Array(s.trim().split(/\s+/).map(x=>parseInt(x,2))));
       case 'hex-encode': return toHex(s);
       case 'hex-decode': return fromHex(s);
 
       case 'unicode-inspect': return [...s].map(c=>`${c}  U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}  UTF-16: ${Array.from({length:c.length},(_,i)=>c.charCodeAt(i).toString(16).padStart(4,'0')).join(' ')}`).join('\n');
-      case 'morse-encode': {const map={a:'.-',b:'-...',c:'-.-.',d:'-..',e:'.',f:'..-.',g:'--.',h:'....',i:'..',j:'.---',k:'-.-',l:'.-..',m:'--',n:'-.',o:'---',p:'.--.',q:'--.-',r:'.-.',s:'...',t:'-',u:'..-',v:'...-',w:'.--',x:'-..-',y:'-.--',z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.'};return s.toLowerCase().split('').map(c=>c===' '?' / ':(map[c]||'?')).join(' ');}
-      case 'morse-decode': {const map={'.-':'A','-...':'B','-.-.':'C','-..':'D','.':'E','..-.':'F','--.':'G','....':'H','..':'I','.---':'J','-.-':'K','.-..':'L','--':'M','-.':'N','---':'O','.--.':'P','--.-':'Q','.-.':'R','...':'S','-':'T','..-':'U','...-':'V','.--':'W','-..-':'X','-.--':'Y','--..':'Z','-----':'0','.----':'1','..---':'2','...--':'3','....-':'4','.....':'5','-....':'6','--...':'7','---..':'8','----.':'9'};return s.split(' / ').map(part=>part.split(/\s+/).map(x=>map[x]||'?').join('')).join(' ');}
-      case 'rot13': return s.replace(/[a-z]/gi,c=>String.fromCharCode((c<='Z'?90:122)>=(c.charCodeAt(0)+13)?c.charCodeAt(0)+13:c.charCodeAt(0)-13));
-      case 'caesar': {const shift=((n('shift')%26)+26)%26;return s.replace(/[a-z]/gi,c=>String.fromCharCode((c===c.toUpperCase()?65:97)+(c.charCodeAt(0)-(c===c.toUpperCase()?65:97)+shift)%26));}
       case 'csv-to-json': {const rows=parseCsv(s);if(rows.length<1)throw Error('请输入包含表头的 CSV 数据');const head=rows.shift().map(x=>x.trim());if(head.some(x=>!x))throw Error('CSV 表头不能为空');return JSON.stringify(rows.map(row=>Object.fromEntries(head.map((h,i)=>[h,row[i]??'']))),null,2);}
       case 'json-to-csv': {const rows=JSON.parse(s);if(!Array.isArray(rows)||!rows.length||rows.some(o=>!o||typeof o!=='object'||Array.isArray(o)))throw Error('请输入非空 JSON 对象数组');const keys=[...new Set(rows.flatMap(o=>Object.keys(o)))];return [keys.map(csvCell).join(','),...rows.map(o=>keys.map(k=>csvCell(o[k])).join(','))].join('\n');}
-      case 'markdown-preview-text': return s.replace(/!\[([^\]]*)\]\([^)]+\)/g,'$1').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/^#{1,6}\s+/gm,'').replace(/[*_~`>]/g,'').trim();
-      case 'html-to-text': {const d=new DOMParser().parseFromString(s,'text/html');return d.body.textContent||'';}
-
-      case 'timestamp-date': {const x=Number(s.trim());const d=new Date(Math.abs(x)<1e12?x*1000:x);if(isNaN(d))throw Error('时间戳无效');return `本地时间：${d.toString()}\nISO：${d.toISOString()}\nUTC：${d.toUTCString()}`;}
-      case 'date-timestamp': {const d=new Date(s.trim());if(isNaN(d))throw Error('日期格式无效');return `Unix 秒：${Math.floor(d.getTime()/1000)}\nUnix 毫秒：${d.getTime()}`;}
-
       case 'date-diff': {const a=new Date(v('date-start')),b=new Date(v('date-end'));if(Number.isNaN(a.getTime())||Number.isNaN(b.getTime()))throw Error('请选择有效的开始和结束日期');return `相差天数：${Math.round((b-a)/86400000)}\n绝对天数：${Math.abs(Math.round((b-a)/86400000))}`;}
-
-      case 'weekday': {const d=new Date(s.trim());if(isNaN(d))throw Error('请输入有效日期');return ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];}
-
-      case 'calculator': return String(evaluateArithmetic(s));
-      case 'percentage': {const part=finite(v('part-value'),'部分数值'),whole=finite(v('whole-value'),'总数值');if(whole===0)throw Error('总数不能为 0');return `${(part/whole*100).toFixed(4)}%`;}
-      case 'percent-change': {const oldValue=finite(v('old-value'),'原数值'),newValue=finite(v('new-value'),'新数值');if(oldValue===0)throw Error('原数值不能为 0');return `${((newValue-oldValue)/oldValue*100).toFixed(4)}%`;}
-      case 'average': {const a=nums(s);if(!a.length)throw Error('请输入数字');return String(a.reduce((x,y)=>x+y,0)/a.length);}
-      case 'median': {const a=nums(s).sort((x,y)=>x-y);if(!a.length)throw Error('请输入数字');return String(a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2);}
-      case 'sum': {const a=nums(s);return String(a.reduce((x,y)=>x+y,0));}
-      case 'random-number': {const a=finite(v('min-number'),'最小值'),b=finite(v('max-number'),'最大值');if(!Number.isInteger(a)||!Number.isInteger(b))throw Error('最小值和最大值必须是整数');if(a>b)throw Error('最小值不能大于最大值');return String(Math.floor(Math.random()*(b-a+1))+a);}
-      case 'number-base': {const x=Number(s.trim());if(!Number.isInteger(x))throw Error('请输入整数');return `二进制：${x.toString(2)}\n八进制：${x.toString(8)}\n十进制：${x}\n十六进制：${x.toString(16).toUpperCase()}`;}
-      case 'roman-numeral': return v('roman-mode').trim()==='to-number'?String(romanFrom(s.trim())):romanTo(Number(s.trim()));
-      case 'factorial': {const x=Number(s.trim());if(!Number.isInteger(x)||x<0||x>170)throw Error('请输入 0 到 170 的整数');let r=1;for(let i=2;i<=x;i++)r*=i;return String(r);}
-      case 'prime-check': {const x=Number(s.trim());if(!Number.isInteger(x))throw Error('请输入整数');let p=x>=2;for(let i=2;i<=Math.sqrt(x)&&p;i++)if(x%i===0)p=false;return `${x} ${p?'是':'不是'}质数`;}
-      case 'gcd-lcm': {const a=n('gcd-a'),b=n('gcd-b'),g=gcd(a,b);return `最大公约数：${g}\n最小公倍数：${g?Math.abs(a*b)/g:0}`;}
-      case 'round-number': {const value=finite(s.trim()),places=finite(v('decimal-places'),'小数位数');if(!Number.isInteger(places)||places<0||places>100)throw Error('小数位数必须是 0 到 100 的整数');return value.toFixed(places);}
-      case 'unit-convert': {const x=finite(v('unit-value'),'长度');return `${x} 米 = ${x/1000} 千米 = ${x*100} 厘米 = ${x*3.28084} 英尺 = ${x*39.3701} 英寸`;}
-      case 'temperature': {const x=finite(v('temp-value'),'温度');if(x < -273.15)throw Error('摄氏温度不能低于绝对零度 -273.15°C');return `摄氏度：${x}\n华氏度：${x*9/5+32}\n开尔文：${x+273.15}`;}
 
       case 'color-hex-rgb': {const h=s.trim().replace('#','');if(!/^[0-9a-f]{3}$|^[0-9a-f]{6}$/i.test(h))throw Error('请输入 #RGB 或 #RRGGBB');const full=h.length===3?[...h].map(c=>c+c).join(''):h;return `RGB(${parseInt(full.slice(0,2),16)}, ${parseInt(full.slice(2,4),16)}, ${parseInt(full.slice(4,6),16)})`;}
       case 'color-rgb-hex': {const m=s.match(/\d+/g)?.map(Number);if(!m||m.length<3||m.slice(0,3).some(x=>x<0||x>255))throw Error('输入 0 到 255 范围内的 RGB 值，例如 rgb(66, 99, 235)');return '#'+m.slice(0,3).map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();}
       case 'color-rgb-hsl': {const values=s.match(/\d+/g)?.slice(0,3).map(Number);if(!values||values.length<3||values.some(x=>x<0||x>255))throw Error('输入 0 到 255 范围内的 RGB 值，例如 255, 0, 0');const [r,g,b]=values.map(x=>x/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0,l=(max+min)/2,ss=0;if(d){ss=d/(1-Math.abs(2*l-1));switch(max){case r:h=((g-b)/d)%6;break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;}h*=60;if(h<0)h+=360;}return `hsl(${Math.round(h)}, ${Math.round(ss*100)}%, ${Math.round(l*100)}%)`;}
       case 'color-hsl-rgb': {const m=s.match(/[\d.]+/g)?.map(Number);if(!m||m.length<3||m[0]<0||m[0]>360||m[1]<0||m[1]>100||m[2]<0||m[2]>100)throw Error('请输入有效 HSL 值：色相 0–360，饱和度和亮度 0–100，例如 120, 100, 50');let [h,ss,l]=m;ss/=100;l/=100;const c=(1-Math.abs(2*l-1))*ss,x=c*(1-Math.abs((h/60)%2-1)),z=l-c/2;let rgb=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return 'rgb('+rgb.map(v=>Math.round((v+z)*255)).join(', ')+')';}
       case 'color-contrast': {const cs=s.match(/#?[0-9a-fA-F]{6}\b/g);if(!cs||cs.length<2)throw Error('输入两种 HEX 颜色，例如 #000000 #ffffff');const lum=h=>{const c=h.replace('#','').match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};const a=lum(cs[0]),b=lum(cs[1]);return `对比度：${((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2)}:1`;}
-      case 'color-random': return '#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0').toUpperCase();
       case 'color-palette': {let h=s.trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(h))throw Error('输入 6 位 HEX 色值');const n=parseInt(h,16);return [-40,-20,0,20,40].map(d=>{let r=Math.max(0,Math.min(255,((n>>16)&255)+d)),g=Math.max(0,Math.min(255,((n>>8)&255)+d)),b=Math.max(0,Math.min(255,(n&255)+d));return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()}).join('\n');}
       case 'color-invert': {const h=s.trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(h))throw Error('请输入 6 位 HEX 色值');return '#'+(0xffffff-parseInt(h,16)).toString(16).padStart(6,'0').toUpperCase();}
       case 'color-luminance': {const h=s.trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(h))throw Error('请输入 6 位 HEX 色值');const c=h.match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return String(.2126*c[0]+.7152*c[1]+.0722*c[2]);}
       case 'password-strength': {let score=0;if(s.length>=12)score++;if(s.length>=16)score++;if(/[a-z]/.test(s)&&/[A-Z]/.test(s))score++;if(/\d/.test(s))score++;if(/[^A-Za-z0-9]/.test(s))score++;return `长度：${s.length}\n强度估算：${['很弱','较弱','一般','较强','强','很强'][score]}\n提示：这是本地启发式估算，不代表密码绝对安全。`;}
-      case 'base64-url-encode': return b64encode(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-      case 'url-safe-base64': return b64encode(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-
-      case 'aspect-ratio': {const m=s.match(/\d+(?:\.\d+)?/g)?.map(Number);if(!m||m.length<2)throw Error('请输入宽和高，例如 1920 1080');const g=gcd(Math.round(m[0]),Math.round(m[1]));return `宽高比：${m[0]/g}:${m[1]/g}\n小数比例：${(m[0]/m[1]).toFixed(4)}`;}
-      case 'http-status': {const map={'200':'OK - 请求成功','201':'Created - 已创建','301':'Moved Permanently - 永久重定向','302':'Found - 临时重定向','400':'Bad Request - 请求错误','401':'Unauthorized - 未授权','403':'Forbidden - 禁止访问','404':'Not Found - 未找到','429':'Too Many Requests - 请求过多','500':'Internal Server Error - 服务器错误','502':'Bad Gateway - 网关错误','503':'Service Unavailable - 服务不可用'};return map[s.trim()]||'未内置此状态码，请查阅 HTTP 状态码文档。';}
-      case 'mime-type': {const ext=s.trim().split('.').pop().toLowerCase();return ({json:'application/json',html:'text/html',css:'text/css',js:'text/javascript',ts:'text/typescript',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',svg:'image/svg+xml',pdf:'application/pdf',txt:'text/plain',csv:'text/csv',xml:'application/xml',webp:'image/webp',mp3:'audio/mpeg',mp4:'video/mp4',zip:'application/zip'})[ext]||'未内置该扩展名的 MIME 类型';}
-      case 'my-ip': {const response=await fetch('https://api64.ipify.org?format=json',{cache:'no-store'});if(!response.ok)throw Error('IP 查询服务暂时不可用，请稍后重试');const data=await response.json();if(!data.ip)throw Error('未能获取公网 IP 地址');return '当前公网 IP：'+data.ip+'\n\n说明：这是互联网服务看到的公网出口 IP，不是设备在 Wi-Fi/局域网中的内网 IP。';}
-      case 'email-validate': return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim())?'邮箱格式看起来有效（未验证是否真实可收信）':'邮箱格式无效';
-      case 'svg-minify': return s.replace(/>\s+</g,'><').replace(/\s{2,}/g,' ').trim();
-      case 'svg-to-data-uri': return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.trim());
       case 'list-to-json': return JSON.stringify(s.split(/\r?\n/).filter(x=>x.length),null,2);
       case 'json-to-list': {const a=JSON.parse(s);if(!Array.isArray(a))throw Error('输入必须是 JSON 数组');return a.join('\n');}
-      case 'number-format': return finite(s.trim()).toLocaleString('en-US');
-      case 'byte-convert': {const x=finite(s.trim(),'字节数');if(x<0)throw Error('字节数不能为负数');return `${x} B\n${(x/1024).toFixed(3)} KiB\n${(x/1024**2).toFixed(3)} MiB\n${(x/1024**3).toFixed(3)} GiB`;}
-      case 'table-to-markdown': {const rows=parseCsv(s).map(row=>row.map(c=>c.trim()));if(!rows.length)return '';const width=Math.max(...rows.map(r=>r.length));const normalize=r=>Array.from({length:width},(_,i)=>(r[i]??'').replace(/\|/g,'\\|'));return [normalize(rows[0]),Array.from({length:width},()=> '---'),...rows.slice(1).map(normalize)].map(r=>'| '+r.join(' | ')+' |').join('\n');}
       case 'json-key-sort': {const sort=o=>Array.isArray(o)?o.map(sort):o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,sort(o[k])])):o;return JSON.stringify(sort(JSON.parse(s)),null,2);}
       case 'json-stringify': return JSON.stringify(s);
       case 'json-unstringify': {const x=JSON.parse(s);return typeof x==='string'?x:JSON.stringify(x,null,2);}
-      case 'bmi': {const a=nums(s);if(a.length<2||!a.every(Number.isFinite)||a[0]<=0||a[1]<=0)throw Error('输入有效的体重 kg 和身高 cm，例如 70 175');const bmi=a[0]/((a[1]/100)**2);return `BMI：${bmi.toFixed(1)}\n仅供一般健康信息参考，不用于诊断。`;}
-      case 'calorie-estimate': {const a=nums(s);if(a.length<3)throw Error('输入体重 kg、身高 cm、年龄，例如 70 175 30');return `基础代谢估算（公式因性别等因素不同，此处仅做粗略示例）：${(10*a[0]+6.25*a[1]-5*a[2]-161).toFixed(0)} kcal/天`;}
-      case 'tip-calculator': {const a=nums(s);if(a.length<3||!a.every(Number.isFinite)||a[0]<0||a[1]<0||a[2]<=0)throw Error('输入有效的账单金额、小费百分比、人数，例如 100 15 2');return `小费：${(a[0]*a[1]/100).toFixed(2)}\n总额：${(a[0]*(1+a[1]/100)).toFixed(2)}\n人均：${(a[0]*(1+a[1]/100)/a[2]).toFixed(2)}`;}
       case 'loan-payment': {const a=nums(s);if(a.length<3||!a.every(Number.isFinite)||a[0]<=0||a[1]<0||a[2]<=0)throw Error('输入有效的贷款本金、非负年利率、年限，例如 200000 4.5 30');const [p,rate,years]=a,r=rate/1200,m=years*12;return `月供估算：${(r===0?p/m:p*r/(1-Math.pow(1+r,-m))).toFixed(2)}\n未包含税费、保险及其他费用。`;}
-      case 'discount': {const a=nums(s);if(a.length<2)throw Error('输入原价和折扣百分比，例如 80 25');return `折后价：${(a[0]*(1-a[1]/100)).toFixed(2)}\n节省：${(a[0]*a[1]/100).toFixed(2)}`;}
-      case 'split-bill': {const a=nums(s);if(a.length<2||!a.every(Number.isFinite)||a[1]<=0)throw Error('输入有效的总金额和正数人数，例如 120 4');return `每人支付：${(a[0]/a[1]).toFixed(2)}`;}
-      case 'word-frequency': {const a=(s.toLowerCase().match(/[a-z0-9']+/g)||[]),m={};a.forEach(w=>m[w]=(m[w]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([w,c])=>`${w}: ${c}`).join('\n');}
-      case 'reading-time': {const cjk=(s.match(/[\u3400-\u9fff\uf900-\ufaff]/g)||[]).length;const english=words(s.replace(/[\u3400-\u9fff\uf900-\ufaff]/g,' ')).length;const minutes=cjk/300+english/200;if(!s.trim())throw Error('请输入需要估算的文章内容');return `约 ${Math.max(0.1,minutes).toFixed(1)} 分钟（中文按每分钟 300 字、其他文本按每分钟 200 词粗略估算）。`;}
-
-
       case 'json-to-js-object': { const x=JSON.parse(s); const emit=v=>Array.isArray(v)?'['+v.map(emit).join(', ')+']':v&&typeof v==='object'?'{ '+Object.entries(v).map(([k,z])=>((/^[A-Za-z_$][\w$]*$/.test(k)&&k!=='__proto__')?k:JSON.stringify(k))+': '+emit(z)).join(', ')+' }':JSON.stringify(v); return 'const data = '+emit(x)+';'; }
       case 'json-to-csharp': { const x=JSON.parse(s),o=Array.isArray(x)?x[0]:x;if(!o||typeof o!=='object'||Array.isArray(o))throw Error('请输入 JSON 对象或对象数组');const nm=k=>{let n=k.replace(/[^\p{L}\p{N}_]+/gu,' ').trim().split(/\s+/).map(t=>t[0]?.toUpperCase()+t.slice(1)).join('');return /^[\p{L}_]/u.test(n)?n:'Field'+n};const ty=v=>v===null?'object?':typeof v==='string'?'string':typeof v==='boolean'?'bool':typeof v==='number'?(Number.isInteger(v)?'long':'double'):Array.isArray(v)?'List<object>':'Dictionary<string, object>';return 'using System;\nusing System.Collections.Generic;\n\npublic class Root\n{\n'+Object.entries(o).map(([k,v])=>'    public '+ty(v)+' '+nm(k)+' { get; set; }'+(typeof v==='string'?' = "";':'')).join('\n')+'\n}';}
       case 'json-to-java': { const x=JSON.parse(s),o=Array.isArray(x)?x[0]:x;if(!o||typeof o!=='object'||Array.isArray(o))throw Error('请输入 JSON 对象或对象数组');const nm=k=>k.replace(/[^\p{L}\p{N}_$]+/gu,' ').trim().split(/\s+/).map((t,i)=>i?t[0].toUpperCase()+t.slice(1):t).join('');const ty=v=>v===null?'Object':typeof v==='string'?'String':typeof v==='boolean'?'Boolean':typeof v==='number'?(Number.isInteger(v)?'Long':'Double'):Array.isArray(v)?'List<Object>':'Map<String, Object>';return 'import java.util.*;\n\npublic class Root {\n'+Object.entries(o).map(([k,v])=>'    private '+ty(v)+' '+nm(k)+';').join('\n')+'\n}';}
@@ -582,7 +470,6 @@ if (root) {
         if ((min.match(/</g) || []).length !== (min.match(/>/g) || []).length) throw Error('XML 标签格式可能无效');
         return min;
       }
-      case 'rot47': return [...s].map(ch => { const n = ch.charCodeAt(0); return n >= 33 && n <= 126 ? String.fromCharCode(33 + ((n - 33 + 47) % 94)) : ch; }).join('');
       case 'url-params-to-json': {
         let url;
         try { url = new URL(s.trim(), 'https://example.invalid'); } catch { throw Error('URL 格式无效'); }
@@ -618,36 +505,6 @@ if (root) {
         if (!Number.isInteger(count) || count < 1 || count > 1000) throw Error('数量必须为 1 到 1000 之间的整数');
         const makeUuid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
         return Array.from({length: count}, makeUuid).join('\n');
-      }
-      case 'css-format': {
-        const css = s.trim();
-        if (!css) throw Error('请输入 CSS');
-        let out = '', depth = 0, token = '', quote = '', comment = false;
-        const flush = () => { const value = token.trim(); if (value) { out += '  '.repeat(depth) + value.replace(/\s*:\s*/g, ': '); token = ''; } };
-        for (let i = 0; i < css.length; i++) {
-          const ch = css[i], next = css[i + 1];
-          if (comment) { token += ch; if (ch === '*' && next === '/') { token += '/'; i++; comment = false; } continue; }
-          if (quote) { token += ch; if (ch === '\\' && next) { token += next; i++; } else if (ch === quote) quote = ''; continue; }
-          if (ch === '/' && next === '*') { token += '/*'; i++; comment = true; continue; }
-          if (ch === '"' || ch === "'") { quote = ch; token += ch; continue; }
-          if (ch === '{') { flush(); out += ' {\n'; depth++; }
-          else if (ch === ';') { token = token.trimEnd() + ';'; flush(); out += '\n'; }
-          else if (ch === '}') { flush(); depth = Math.max(0, depth - 1); if (out && !out.endsWith('\n')) out += '\n'; out += '  '.repeat(depth) + '}\n'; }
-          else token += ch;
-        }
-        flush();
-        return out.trim();
-      }
-      case 'sql-format': {
-        const sql = s.trim();
-        if (!sql) throw Error('请输入 SQL');
-        const parts = sql.split(/('(?:''|[^'])*'|"(?:\"\"|[^"])*"|--[^\n]*|\/\*[\s\S]*?\*\/)/g);
-        const clauses = /\b(SELECT|FROM|WHERE|GROUP\s+BY|ORDER\s+BY|HAVING|LIMIT|OFFSET|UNION(?:\s+ALL)?|INSERT\s+INTO|VALUES|UPDATE|SET|DELETE\s+FROM|LEFT\s+JOIN|RIGHT\s+JOIN|INNER\s+JOIN|FULL\s+JOIN|JOIN|ON|AND|OR)\b/gi;
-        const out = parts.map((part, index) => {
-          if (index % 2 === 1) return part;
-          return part.replace(/\s+/g, ' ').replace(clauses, match => '\n' + match.toUpperCase()).trim();
-        }).join(' ').replace(/\s*,\s*/g, ', ').replace(/^\n+/, '').replace(/\n{2,}/g, '\n');
-        return out.split('\n').map(line => line.trim()).join('\n');
       }
       case 'ini-to-json': {
         const out = {}, section = () => {
@@ -712,14 +569,6 @@ if (root) {
         const stable = value => Array.isArray(value) ? '[' + value.map(stable).join(',') + ']' : value && typeof value === 'object' ? '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + stable(value[k])).join(',') + '}' : JSON.stringify(value);
         return JSON.stringify(data.filter(item => { const key = stable(item); if (seen.has(key)) return false; seen.add(key); return true; }), null, 2);
       }
-      case 'list-shuffle': {
-        const lines = s.split(/\r?\n/).filter(line => line.length > 0);
-        for (let i = lines.length - 1; i > 0; i--) {
-          const random = new Uint32Array(1); crypto.getRandomValues(random);
-          const j = random[0] % (i + 1); [lines[i], lines[j]] = [lines[j], lines[i]];
-        }
-        return lines.join('\n');
-      }
       case 'list-chunk': {
         const size = Number(v('chunk-size') || 5);
         if (!Number.isInteger(size) || size < 1 || size > 10000) throw Error('每组数量必须是 1 到 10000 的整数');
@@ -777,30 +626,6 @@ if (root) {
 
       case 'unicode-escape': return [...s].map(ch => [...ch].map(unit => '\\u' + unit.charCodeAt(0).toString(16).padStart(4,'0')).join('')).join('');
       case 'unicode-unescape': return s.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex,16)));
-      case 'content-type-lookup': {
-        const types = {html:'text/html',htm:'text/html',css:'text/css',js:'text/javascript',json:'application/json',xml:'application/xml',txt:'text/plain',csv:'text/csv',md:'text/markdown',yaml:'application/yaml',yml:'application/yaml',pdf:'application/pdf',zip:'application/zip',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',avif:'image/avif',ico:'image/x-icon',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',mp4:'video/mp4',webm:'video/webm',woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf',otf:'font/otf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',wasm:'application/wasm',bin:'application/octet-stream'};
-        const q=s.trim().toLowerCase();
-        if(!q) throw Error('请输入文件扩展名或 MIME 类型');
-        const ext=q.includes('/')?Object.keys(types).find(k=>types[k]===q):q.split(/[?#]/)[0].split('/').pop().replace(/^[.]/,'');
-        if(ext&&types[ext]) return '扩展名：.'+ext+'\\nMIME 类型：'+types[ext];
-        const found=Object.entries(types).filter(([,v])=>v.includes(q));
-        if(found.length) return found.map(([k,v])=>'.'+k+' — '+v).join('\\n');
-        throw Error('未找到该类型；请尝试 json、.png 或 application/json');
-      }
-      case 'tcp-port-lookup': {
-        const rows=[[20,'FTP-DATA','文件传输数据通道'],[21,'FTP','文件传输控制'],[22,'SSH','安全远程登录'],[23,'TELNET','明文远程终端'],[25,'SMTP','邮件传输'],[53,'DNS','域名解析'],[80,'HTTP','网页 HTTP'],[110,'POP3','邮件接收'],[123,'NTP','网络时间同步'],[143,'IMAP','邮件访问'],[161,'SNMP','网络管理'],[389,'LDAP','目录服务'],[443,'HTTPS','加密网页通信'],[445,'SMB','文件共享'],[3306,'MySQL','MySQL 数据库'],[3389,'RDP','远程桌面'],[5432,'PostgreSQL','PostgreSQL 数据库'],[6379,'Redis','Redis 数据库'],[8080,'HTTP-alt','常见 HTTP 替代端口'],[8443,'HTTPS-alt','常见 HTTPS 替代端口'],[27017,'MongoDB','MongoDB 数据库']];
-        const q=s.trim().toLowerCase(); if(!q) throw Error('请输入端口号或服务名');
-        const found=rows.filter(r=>String(r[0])===q||r[1].toLowerCase().includes(q));
-        if(!found.length) throw Error('未找到常见端口；此表不是完整的 IANA 端口注册表');
-        return found.map(r=>'端口：'+r[0]+'\\n服务：'+r[1]+'\\n说明：'+r[2]).join('\\n\\n');
-      }
-      case 'http-method-reference': {
-        const methods={GET:'获取资源；通常安全且幂等',HEAD:'与 GET 类似，但只返回响应头',POST:'提交数据或触发资源处理；通常不保证幂等',PUT:'创建或完整替换资源；语义上幂等',PATCH:'对资源执行部分修改',DELETE:'删除资源；语义上幂等',OPTIONS:'查询支持的通信选项，常用于 CORS 预检',TRACE:'诊断请求链路；服务器通常禁用',CONNECT:'建立到目标服务器的隧道，常用于代理'};
-        const q=s.trim().toUpperCase(); if(!q) return Object.entries(methods).map(([k,v])=>k+'\\n'+v).join('\\n\\n');
-        if(!methods[q]) throw Error('未知 HTTP 方法；可查询 GET、POST、PUT、PATCH、DELETE 等');
-        return q+'\\n'+methods[q];
-      }
-
       case 'list-random-pick': {
         const lines=s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
         if(!lines.length) throw Error('请输入名单，每行一个项目');
@@ -854,36 +679,42 @@ if (root) {
     "text-wrap-quotes":"apple\nbanana",
     "substring-extract":"<title>Example Page</title>",
     "text-diff":"apple\nbanana\norange",
-    'text-count':'粘贴要统计的文本…','csv-clean':'每行 CSV 内容…','slugify':'输入标题，例如 My New Tool','qr-text':'输入准备编码进二维码的文本…','image-dimensions':'粘贴 data:image/... 开头的图片 Data URL','html-color-name':'#4263eb 或 rgb(66, 99, 235)','punycode-info':'example.com 或 https://例子.测试','url-safe-base64':'输入要进行 URL-safe Base64 编码的文本','text-to-binary':'输入文本以查看 UTF-8 字节数、十六进制和二进制','markdown-table':'Name,Age\nAlice,30','markdown-preview-text':'粘贴 Markdown 文本…','text-escape-html':'<p>需要转义的文本</p>','text-unescape-html':'&lt;p&gt;已转义的文本&lt;/p&gt;','text-escape-regex':'a+b?','text-unique-words':'输入要提取唯一单词的文本…','xml-escape':'<root>文本</root>','html-encode':'需要编码的 HTML 文本','html-decode':'&lt;div&gt;文本&lt;/div&gt;','css-gradient':'#4263eb #a5b4fc','json-format':'{\n  \"name\": \"Alice\",\n  \"count\": 3\n}', 'json-minify':'{\"name\":\"Alice\",\"count\":3}',
-    'json-validate':'{\"ok\":true}', 'json-to-yaml':'{\"site\":\"demo\",\"enabled\":true}', 'yaml-to-json':'site: demo\nenabled: true',
-    'url-parse':'https://example.com/path?a=1#top','querystring-parse':'?q=hello&page=2','querystring-build':'{\"q\":\"hello world\",\"page\":2}',
-    'timestamp-date':'1700000000','date-timestamp':'2026-10-29T12:00:00Z','date-iso':'2026-10-29','date-utc':'2026-10-29',
-    'weekday':'2026-10-29','date-diff':'日期请在上方选择','days-in-month':'年份和月份请在上方填写','calculator':'(12 + 8) * 3',
-    'sum':'12, 8, 3','average':'12, 8, 3','median':'12, 8, 3, 4','prime-check':'97','factorial':'5','number-base':'255',
-    'color-hex-rgb':'#4263eb','color-rgb-hex':'rgb(66, 99, 235)','color-rgb-hsl':'255, 0, 0','color-hsl-rgb':'120, 100, 50',
-    'color-contrast':'#000000 #ffffff','color-palette':'#4263eb','color-invert':'#4263eb','color-luminance':'#4263eb',
-    'bmi':'70 175','calorie-estimate':'70 175 30','tip-calculator':'100 15 2','loan-payment':'200000 4.5 30','discount':'80 25','split-bill':'120 4',
-    'csv-to-json':'name,age\nAlice,30\nBob,28','json-to-csv':'[{\"name\":\"Alice\",\"age\":30}]','json-key-sort':'{\"z\":1,\"a\":2}',
-    'morse-encode':'SOS 123','morse-decode':'... --- ...','binary-encode':'Hello','binary-decode':'01001000 01101001','hex-encode':'Hello','hex-decode':'48 69',
-    'email-validate':'hello@example.com','my-ip':'点击“查询本机 IP”获取公网 IP','mime-type':'document.pdf','http-status':'404','unix-permissions':'755','cron-explain':'0 9 * * 1',
-    'html-meta':'Page title\nPage description\nhttps://example.com/page','sitemap-url':'https://example.com/page','robots-txt':'https://example.com/sitemap-index.xml',
-    'table-to-markdown':'Name,Age\nAlice,30\nBob,28','list-to-json':'apple\nbanana\norange','json-to-list':'[\"apple\",\"banana\"]',
-    'reading-time':'Paste text to estimate reading time','word-frequency':'this is a test this is only a test','name-initials':'Ada Lovelace',
-    'round-number':'3.14159','byte-convert':'1024','number-format':'1234567.89','unit-convert':'1','temperature':'0','random-number':'generate',
-    'gradient-css':'#4263eb #a5b4fc','svg-to-data-uri':'<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>','placeholder-svg':'generate'
+    'text-count':'粘贴要统计的文本…',
+    'text-escape-regex':'a+b?',
+    'text-unique-words':'输入要提取唯一单词的文本…',
+    'xml-escape':'<root>文本</root>',
+    'html-encode':'需要编码的 HTML 文本',
+    'html-decode':'&lt;div&gt;文本&lt;/div&gt;',
+    'json-format':'{\n  \"name\": \"Alice\",\n  \"count\": 3\n}',
+    'json-minify':'{\"name\":\"Alice\",\"count\":3}',
+    'json-validate':'{\"ok\":true}',
+    'json-to-yaml':'{\"site\":\"demo\",\"enabled\":true}',
+    'yaml-to-json':'site: demo\nenabled: true',
+    'url-parse':'https://example.com/path?a=1#top',
+    'querystring-parse':'?q=hello&page=2',
+    'querystring-build':'{\"q\":\"hello world\",\"page\":2}',
+    'date-diff':'日期请在上方选择',
+    'color-hex-rgb':'#4263eb',
+    'color-rgb-hex':'rgb(66, 99, 235)',
+    'color-rgb-hsl':'255, 0, 0',
+    'color-hsl-rgb':'120, 100, 50',
+    'color-contrast':'#000000 #ffffff',
+    'color-palette':'#4263eb',
+    'color-invert':'#4263eb',
+    'color-luminance':'#4263eb',
+    'loan-payment':'200000 4.5 30',
+    'csv-to-json':'name,age\nAlice,30\nBob,28',
+    'json-to-csv':'[{\"name\":\"Alice\",\"age\":30}]',
+    'json-key-sort':'{\"z\":1,\"a\":2}',
+    'binary-encode':'Hello',
+    'binary-decode':'01001000 01101001',
+    'hex-encode':'Hello',
+    'hex-decode':'48 69',
+    'list-to-json':'apple\nbanana\norange',
+    'json-to-list':'[\"apple\",\"banana\"]'
   };
   if (examples[op]) input.placeholder = examples[op];
-  if (op === 'my-ip') {
-    const inputLabel = document.querySelector('label[for="tool-input"]');
-    if (inputLabel) inputLabel.style.display = 'none';
-    input.style.display = 'none';
-    const runButton = document.querySelector('#run-tool');
-    if (runButton) runButton.textContent = '查询本机 IP';
-    const privacy = root.querySelector('.privacy-label');
-    if (privacy) privacy.textContent = '通过公网 IP 查询服务获取';
-    meta.textContent = '查询结果仅显示给你；请求会发送至 IP 查询服务';
-  }
-  if (['date-diff','days-in-month','percentage','percent-change','random-number','round-number','unit-convert','temperature','gcd-lcm'].includes(op)) {
+  if (op === 'date-diff') {
     const label=input.closest?.('label');
     input.setAttribute?.('aria-label','按上方字段填写参数；本输入框可留空');
   }
@@ -943,7 +774,7 @@ if (root) {
     const banner = document.querySelector('#smart-result');
     const target = {'json-format':'smart-data','json-minify':'smart-data','csv-to-json':'smart-data','color-hex-rgb':'smart-color','text-count':'smart-text'}[detected];
     if (banner) banner.textContent = detected ? `识别结果：${detected}${target && !location.pathname.includes(target) ? ' → 建议前往 ' + target + ' 工作台' : ''}` : '请先粘贴内容';
-    const selects = [codecOperation, securityOperation, calcOperation, jsonOperation, colorOperation, textOperation].filter(Boolean);
+    const selects = [codecOperation, securityOperation, jsonOperation, colorOperation, textOperation].filter(Boolean);
     for (const sel of selects) {
       if ([...sel.options].some(o => o.value === detected)) { sel.value = detected; sel.dispatchEvent(new Event('change')); document.querySelector('#run-tool')?.click(); return; }
     }
@@ -957,7 +788,7 @@ if (root) {
     const params = new URLSearchParams(location.search);
     const opParam = params.get('op');
     if (opParam) {
-      const selects = [[codecOperation, renderCodecControls], [securityOperation, renderSecurityControls], [calcOperation, renderCalcControls], [jsonOperation, renderJsonControls], [colorOperation, renderColorControls], [textOperation, renderTextControls]].filter(([sel]) => sel);
+      const selects = [[codecOperation, renderCodecControls], [securityOperation, renderSecurityControls], [jsonOperation, renderJsonControls], [colorOperation, renderColorControls], [textOperation, renderTextControls]].filter(([sel]) => sel);
       for (const [sel, render] of selects) { if ([...sel.options].some(o => o.value === opParam)) { sel.value = opParam; render(); break; } }
     }
     const carried = params.get('q') || sessionStorage.getItem('gj-smart-paste') || '';
