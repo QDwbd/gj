@@ -85,10 +85,10 @@ const CODEC_INFO: Record<string, string> = {
       </div>
       {tool.operation === 'barcode-generator' && <div><label><input id="barcode-human-readable" type="checkbox" checked /> 显示可读数字</label></div>}
       <div class="gradient-controls">
-        <label class="param-field">前景模式 <select id="gradient-mode"><option value="solid">纯色</option><option value="gradient">渐变</option></select></label>
-        <label class="param-field">渐变起始色 <input id="gradient-from" type="color" value="#4263eb" /></label>
-        <label class="param-field">渐变结束色 <input id="gradient-to" type="color" value="#7a5cff" /></label>
-        <label class="param-field">渐变格式 <select id="gradient-type"><option value="linear-x">线性横向</option><option value="linear-y">线性纵向</option><option value="linear-diag">线性对角（左上→右下）</option><option value="linear-diag2">线性对角（右上→左下）</option><option value="radial">径向（中心向外）</option><option value="conic">锥形（中心旋转）</option></select></label>
+        <label class="param-field">前景模式 <select id="gradient-mode"><option value="solid">纯色</option><option value="gradient" selected>渐变</option></select></label>
+        <label class="param-field">渐变起始色 <input id="gradient-from" type="color" value="#3A87FE" /></label>
+        <label class="param-field">渐变结束色 <input id="gradient-to" type="color" value="#FF6250" /></label>
+        <label class="param-field">渐变格式 <select id="gradient-type"><option value="linear-x">线性横向</option><option value="linear-y">线性纵向</option><option value="linear-diag" selected>线性对角（左上→右下）</option><option value="linear-diag2">线性对角（右上→左下）</option><option value="radial">径向（中心向外）</option><option value="conic">锥形（中心旋转）</option></select></label>
       </div>
       <div id="gradient-preview" class="gradient-preview" title="渐变预览"></div>
       <div class="action-row" style="margin-top:16px"><button id="barcode-generate" class="primary-button" type="button">生成</button><button id="barcode-download" class="secondary-button" type="button" disabled>下载 PNG</button><button id="barcode-reset" class="secondary-button" type="button">重置</button></div>

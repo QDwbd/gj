@@ -41,8 +41,8 @@ if (root) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const w = canvas.width, h = canvas.height;
-    const from = hexToRgb(document.querySelector('#gradient-from')?.value || '#4263eb');
-    const to = hexToRgb(document.querySelector('#gradient-to')?.value || '#7a5cff');
+    const from = hexToRgb(document.querySelector('#gradient-from')?.value || '#3A87FE');
+    const to = hexToRgb(document.querySelector('#gradient-to')?.value || '#FF6250');
     const bg = hexToRgb(document.querySelector('#barcode-background')?.value || '#ffffff');
     const type = gradientType();
     const image = ctx.getImageData(0, 0, w, h);
@@ -65,8 +65,8 @@ if (root) {
   const updateGradientPreview = () => {
     const bar = document.querySelector('#gradient-preview');
     if (!bar) return;
-    const from = document.querySelector('#gradient-from')?.value || '#4263eb';
-    const to = document.querySelector('#gradient-to')?.value || '#7a5cff';
+    const from = document.querySelector('#gradient-from')?.value || '#3A87FE';
+    const to = document.querySelector('#gradient-to')?.value || '#FF6250';
     if (gradientMode() === 'gradient') {
       const css = {
         'linear-x': `linear-gradient(90deg, ${from}, ${to})`,
@@ -126,11 +126,11 @@ if (root) {
     const humanReadable = document.querySelector('#barcode-human-readable'); if (humanReadable) humanReadable.checked = true;
     document.querySelector('#barcode-background').value = '#ffffff';
     document.querySelector('#barcode-foreground').value = '#000000';
-    // 渐变重置：模式回纯色、起始 #4263eb、结束 #7a5cff、格式回 linear-x。
-    const mode = document.querySelector('#gradient-mode'); if (mode) mode.value = 'solid';
-    const from = document.querySelector('#gradient-from'); if (from) from.value = '#4263eb';
-    const to = document.querySelector('#gradient-to'); if (to) to.value = '#7a5cff';
-    const type = document.querySelector('#gradient-type'); if (type) type.value = 'linear-x';
+    // 渐变重置：模式回渐变、起始 #3A87FE、结束 #FF6250、格式回 linear-diag（线性对角）。
+    const mode = document.querySelector('#gradient-mode'); if (mode) mode.value = 'gradient';
+    const from = document.querySelector('#gradient-from'); if (from) from.value = '#3A87FE';
+    const to = document.querySelector('#gradient-to'); if (to) to.value = '#FF6250';
+    const type = document.querySelector('#gradient-type'); if (type) type.value = 'linear-diag';
     updateGradientPreview();
     if (op === 'barcode-generator') document.querySelector('#barcode-type').value = 'code128';
     canvas.hidden = true; download.disabled = true; setStatus('已重置，请点击生成');
