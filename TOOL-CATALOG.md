@@ -112,6 +112,6 @@
 - 6 个智能工作台：智能编解码中心（smart-codec）、智能安全生成器（smart-security）、智能图片工作台（smart-image）、智能 PDF 工作台（smart-pdf）、智能文件工作台（smart-file）、SQLite 智能数据库（smart-db）；工作台页本身已删除，其中的图片处理、PDF 合并、Excel 转换、SQLite 查询等功能已恢复为 12 个独立工具页（图片编辑、图片转 Base64、Base64 转图片、SVG 转 PNG、专业图片处理、合并 PDF、页面整理、PDF 转图片、Excel 转 JSON、Excel 转 HTML 表格、JSON 转 Excel、SQLite 数据库）；其中图片编辑的全部功能（亮度、对比度、旋转、裁剪、翻转、滤镜与水印）已并入专业图片处理，该页随后删除；其中图片转 Base64 与 Base64 转图片已合并为图片与 Base64 互转，现为 10 个
 - 图片编辑（image-editor）：功能已并入专业图片处理（16 种模式，含棕褐色效果、角落水印），独立页已删除
 - 7 对拆分的编解码工具已合并为 7 个可切换方向的编解码工具（URL 编解码、Base64 编解码、Base64URL 编解码、十六进制编解码、二进制编解码、Unicode 转义 / 反转义、HTML 编解码），独立的编码页与解码页（url-encode、url-decode、base64-encode、base64-decode、base64url-encode、base64url-decode、hex-encode、hex-decode、binary-encode、binary-decode、unicode-escape、unicode-unescape、html-encode、html-decode）已删除，引擎里的旧处理逻辑已并入新工具
-- 图片转 Base64 与 Base64 转图片已合并为图片与 Base64 互转（image-base64-codec），两个方向一页内切换，可互换，独立页（image-to-base64、base64-to-image）已删除
+- 图片转 Base64 与 Base64 转图片已合并为图片与 Base64 互转（image-base64-codec），两个方向一页内切换，独立页（image-to-base64、base64-to-image）已删除
 - 大小写切换：转大写、转小写
 - 琐碎排序/反转：行排序、行反转、文本反转；随机颜色；列表随机打乱

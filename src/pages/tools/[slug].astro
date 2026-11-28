@@ -102,7 +102,6 @@ const CODEC_INFO: Record<string, string> = {
         <input id="media-direction" type="hidden" value="encode" />
         <button type="button" class="bp-chip is-active" data-media-dir="encode">图片→Base64</button>
         <button type="button" class="bp-chip" data-media-dir="decode">Base64→图片</button>
-        <button id="media-swap" class="secondary-button" type="button" title="互换方向并带入当前结果">⇄ 互换</button>
       </div>}
       {op === 'image-base64-codec' && <div id="media-panel-encode">
         <label class="field-label" for="media-image-file">选择图片（PNG / JPEG / WebP / GIF / AVIF，最大 20 MB）</label>
@@ -323,7 +322,6 @@ const CODEC_INFO: Record<string, string> = {
         <input id="codec-direction" type="hidden" value="encode" />
         <button type="button" class="bp-chip is-active" data-codec-dir="encode">编码</button>
         <button type="button" class="bp-chip" data-codec-dir="decode">解码</button>
-        <button id="codec-swap" class="secondary-button" type="button" title="输入输出互换并切换方向">⇄ 互换</button>
       </div>}
 
       {CODEC_INFO[op] && <div class="bp-info-bar"><b>{CODEC_INFO[op]}</b><span>本地处理 · 不上传</span></div>}

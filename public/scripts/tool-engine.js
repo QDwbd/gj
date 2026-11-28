@@ -179,20 +179,13 @@ if (root) {
   });
   document.querySelector('#clear-tool')?.addEventListener('click',()=>{input.value='';output.value='';status.textContent='等待输入';meta.textContent='结果仅在本页显示';if(outputStats)outputStats.textContent='等待处理';updateTextStats();input.focus();});
   document.querySelector('#copy-tool')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='已复制';}catch{output.select();status.textContent='请手动复制';}});
-  // 编解码方向切换与互换：点选编码/解码 chips，或点“互换”把输入输出对调并翻转方向。
+  // 编解码方向切换：点选编码/解码 chips。
   const setCodecDir = d => {
     const dirEl = document.querySelector('#codec-direction');
     if (dirEl) dirEl.value = d;
     document.querySelectorAll?.('[data-codec-dir]')?.forEach(b => b.classList.toggle('is-active', b.dataset.codecDir === d));
   };
   document.querySelectorAll?.('[data-codec-dir]')?.forEach(b => b.addEventListener('click', () => setCodecDir(b.dataset.codecDir)));
-  document.querySelector('#codec-swap')?.addEventListener('click', () => {
-    const next = (document.querySelector('#codec-direction')?.value === 'decode') ? 'encode' : 'decode';
-    setCodecDir(next);
-    const tmp = input.value; input.value = output.value; output.value = tmp;
-    updateTextStats();
-    if (input.value.trim()) document.querySelector('#run-tool')?.click();
-  });
   if (op === 'password-gen') input.value = 'generate';
 
   // 从 ?q= 参数带过来的内容（编解码交换方向、哈希切换在用）。

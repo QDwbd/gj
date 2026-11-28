@@ -56,30 +56,6 @@ if (root) {
       const a = document.createElement('a'); a.href = preview.src; a.download = 'decoded-image.' + ({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/avif':'avif'}[actualMime] || 'png'); a.click();
     });
     document.querySelector('#media-clear-decode').addEventListener('click', () => { input.value = ''; preview.removeAttribute('src'); document.querySelector('#media-download-decode').disabled = true; setStatus('已清空'); });
-    // ⇄ 互换：把当前方向的结果带入另一方向并自动重跑
-    document.querySelector('#media-swap').addEventListener('click', async () => {
-      if (directionInput.value === 'encode') {
-        if (!output.value) { setStatus('请先转换出 Base64 结果再互换'); return; }
-        input.value = output.value;
-        setDir('decode');
-        show();
-      } else {
-        const raw = input.value.trim();
-        if (!raw) { setStatus('请先粘贴 Base64 内容再互换'); return; }
-        try {
-          const dataMime = raw.match(/^data:(image\/[a-z0-9.+-]+);base64,/i);
-          const url = dataMime ? raw : 'data:' + mime.value + ';base64,' + raw.replace(/\s/g, '');
-          const blob = await (await fetch(url)).blob();
-          const ext = ({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/avif':'avif'}[blob.type] || 'png');
-          const f = new File([blob], 'decoded-image.' + ext, { type: blob.type || 'image/png' });
-          const dt = new DataTransfer();
-          dt.items.add(f);
-          file.files = dt.files;
-        } catch { /* 解码内容无法组装成文件时只切换方向，不填文件 */ }
-        setDir('encode');
-        runEncode();
-      }
-    });
     setDir('encode');
   }
   if (op === 'svg-to-png') {
