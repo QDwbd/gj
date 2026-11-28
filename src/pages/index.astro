@@ -1,86 +1,56 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { tools } from '../data/tools';
-const HUB_OPS = ['smart-codec','smart-security'];
-const hubs = tools.filter(t => HUB_OPS.includes(t.operation));
-const children = tools.filter(t => !HUB_OPS.includes(t.operation));
-const categories = [...new Set(children.map(t => t.category))];
-const groups = categories.map(cat => ({ category: cat, hubs: hubs.filter(h => h.category === cat), items: children.filter(t => t.category === cat) }));
+const categories = [...new Set(tools.map(t => t.category))];
+const groups = categories.map(cat => ({ category: cat, items: tools.filter(t => t.category === cat) }));
 // 图片处理单独列为一个大列：从分组里抽出“图片工具”，单独成区
 const visualGroup = groups.find(g => g.category === '图片工具');
 const otherGroups = groups.filter(g => g.category !== '图片工具');
-const visualImageItems = visualGroup ? visualGroup.items.filter(t => t.slug !== 'smart-image') : [];
-const visualImageHub = tools.find(t => t.slug === 'smart-image');
 const meta: Record<string, { icon: string; chips: string[] }> = {
-  'smart-codec': { icon: '⇄', chips: ['Base64', 'URL 编解码', 'JWT 解码', '十六进制'] },
-  'smart-image': { icon: '▧', chips: ['裁剪调色', '尺寸调整', '格式转换', 'Base64 互转'] },
-  'smart-pdf': { icon: '▦', chips: ['合并 PDF', '页面整理', 'PDF 转图片'] },
-  'smart-file': { icon: '▤', chips: ['Excel 转 JSON', 'Excel 转 HTML', 'JSON 转 Excel'] },
-  'smart-security': { icon: '✳', chips: ['随机密码', '批量 UUID', '密钥对生成', 'SHA 哈希', 'HMAC'] },
   'qr-generator': { icon: '⌘', chips: ['二维码', '渐变', 'PNG 下载'] },
   'barcode-generator': { icon: '▥', chips: ['Code 128', 'EAN / UPC', '渐变'] },
-  'smart-db': { icon: '◇', chips: ['SQL 查询', '表浏览', '导出数据库'] },
 };
 ---
-<BaseLayout title="工具箱 — 智能在线工作台" description="智能工作台与量身定做的单功能工具：打开即用，搜索直达，编解码、图片、安全、码生成，全部本地处理。">
+<BaseLayout title="工具箱 — 在线工具" description="量身定做的单功能工具：打开即用，搜索直达，编解码、安全、二维码与条码，全部本地处理。">
   <section class="hero">
-    <div class="hero-badge"><span class="pulse"></span> SMART UTILITY HUB · 35 个工具 · 全部本地处理</div>
+    <div class="hero-badge"><span class="pulse"></span> SMART UTILITY HUB · {tools.length} 个工具 · 全部本地处理</div>
     <h1>打开即用，工具直达。</h1>
-    <p>编解码、图片、安全、PDF、文件、数据库——搜索直达，全部在浏览器本地处理，不上传。</p>
+    <p>编解码、安全、二维码与条码——搜索直达，全部在浏览器本地处理，不上传。</p>
 
-    <label class="search-wrap"><span>⌕</span><input id="tool-search" type="search" placeholder="搜索工具，例如 PDF、二维码、批量 UUID…" autocomplete="off" /><kbd>⌕ 搜索</kbd></label>
-    <div class="hero-stats"><span><b>{hubs.length}</b> 个智能工作台</span><span><b>{tools.length}</b> 个工具</span><span><b>100%</b> 本地处理</span><span><b>0</b> 次安装</span></div>
+    <label class="search-wrap"><span>⌕</span><input id="tool-search" type="search" placeholder="搜索工具，例如 Base64、密钥对、二维码…" autocomplete="off" /><kbd>⌕ 搜索</kbd></label>
+    <div class="hero-stats"><span><b>{tools.length}</b> 个工具</span><span><b>100%</b> 本地处理</span><span><b>0</b> 次安装</span></div>
   </section>
 
-  <section class="section" id="workbenches">
-    <div class="section-heading"><div><span class="eyebrow">SMART WORKBENCHES</span><h2>{hubs.length} 个智能工作台</h2></div><span class="muted" id="result-count">共 {tools.length} 个工具</span></div>
-    <div class="tool-grid workbench-grid" id="all-tools">
-      {hubs.map(t => <article class="tool-card workbench-card" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${(meta[t.slug]?.chips || []).join(' ')}`} data-slug={t.slug}>
-        <a class="workbench-card-link" href={`/tools/${t.slug}/`}>
-          <span class="tool-symbol">{meta[t.slug]?.icon || t.name.slice(0,1)}</span>
-          <span class="tool-copy"><strong>{t.name}</strong><small>{t.description}</small></span>
-          <span class="card-arrow">→</span>
-        </a>
-        <div class="chips">{(meta[t.slug]?.chips || []).map(c => <span class="chip">{c}</span>)}</div>
-        <div class="workbench-card-foot"><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button><span class="muted">{t.category}</span></div>
-      </article>)}
-    </div>
+  <section class="section" id="all-tools">
+    <div class="section-heading"><div><span class="eyebrow">ALL TOOLS</span><h2>全部工具</h2></div><span class="muted" id="result-count">共 {tools.length} 个工具</span></div>
     <div class="empty-state" id="empty-state" hidden>没有找到匹配的工具，试试其他关键词。</div>
   </section>
 
   {visualGroup && <section class="section visual-feature hub-group" id="visual" data-category="图片工具">
     <div class="section-heading"><div><span class="eyebrow">IMAGE · 图片处理</span><h2>图片处理</h2></div><span class="muted">{visualGroup.items.length} 个工具 · 全部本地处理</span></div>
     <div class="tool-grid child-grid">
-      {visualImageHub && <article class="tool-card workbench-card child-card" data-search={`${visualImageHub.name} ${visualImageHub.description} ${visualImageHub.category} ${visualImageHub.slug} ${(meta[visualImageHub.slug]?.chips || []).join(' ')}`} data-slug={visualImageHub.slug}>
-        <a class="workbench-card-link" href={`/tools/${visualImageHub.slug}/`}>
-          <span class="tool-symbol">{meta[visualImageHub.slug]?.icon || visualImageHub.name.slice(0,1)}</span>
-          <span class="tool-copy"><strong>{visualImageHub.name}</strong><small>{visualImageHub.description}</small></span>
-          <span class="card-arrow">→</span>
-        </a>
-        <div class="chips">{(meta[visualImageHub.slug]?.chips || []).map(c => <span class="chip">{c}</span>)}</div>
-        <div class="workbench-card-foot"><button class="fav-button" type="button" data-fav={visualImageHub.slug} aria-label={`收藏 ${visualImageHub.name}`}>☆ 收藏</button><span class="muted">{visualImageHub.category}</span></div>
-      </article>}
-      {visualImageItems.map(t => <article class="tool-card workbench-card child-card" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${(meta[t.slug]?.chips || []).join(' ')}`} data-slug={t.slug}>
-        <a class="workbench-card-link" href={`/tools/${t.slug}/`}>
+      {visualGroup.items.map(t => <article class="tool-card child-card" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${(meta[t.slug]?.chips || []).join(' ')}`} data-slug={t.slug}>
+        <a class="tool-card-link" href={`/tools/${t.slug}/`}>
           <span class="tool-symbol">{meta[t.slug]?.icon || t.name.slice(0,1)}</span>
           <span class="tool-copy"><strong>{t.name}</strong><small>{t.description}</small></span>
           <span class="card-arrow">→</span>
         </a>
-        <div class="workbench-card-foot"><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button><span class="muted">{t.category}</span></div>
+        <div class="chips">{(meta[t.slug]?.chips || []).map(c => <span class="chip">{c}</span>)}</div>
+        <div class="tool-card-foot"><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button><span class="muted">{t.category}</span></div>
       </article>)}
     </div>
   </section>}
 
   {otherGroups.map(g => <section class="section hub-group" data-category={g.category}>
-    <div class="section-heading"><div><span class="eyebrow">{g.category}</span><h2>{g.category}</h2></div>{g.hubs.map(h => <a class="more-link" href={`/tools/${h.slug}/`}>{h.name} →</a>)}</div>
+    <div class="section-heading"><div><span class="eyebrow">{g.category}</span><h2>{g.category}</h2></div></div>
     <div class="tool-grid child-grid">
-      {g.items.map(t => <article class="tool-card workbench-card child-card" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${(meta[t.slug]?.chips || []).join(' ')}`} data-slug={t.slug}>
-        <a class="workbench-card-link" href={`/tools/${t.slug}/`}>
+      {g.items.map(t => <article class="tool-card child-card" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${(meta[t.slug]?.chips || []).join(' ')}`} data-slug={t.slug}>
+        <a class="tool-card-link" href={`/tools/${t.slug}/`}>
           <span class="tool-symbol">{meta[t.slug]?.icon || t.name.slice(0,1)}</span>
           <span class="tool-copy"><strong>{t.name}</strong><small>{t.description}</small></span>
           <span class="card-arrow">→</span>
         </a>
-        <div class="workbench-card-foot"><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button><span class="muted">{t.category}</span></div>
+        <div class="tool-card-foot"><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button><span class="muted">{t.category}</span></div>
       </article>)}
     </div>
   </section>)}
@@ -88,16 +58,16 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
   <section class="section" id="recent-section">
     <div class="section-heading"><div><span class="eyebrow">RECENT & FAVORITES</span><h2>最近使用与收藏</h2></div><span class="muted">保存在你的浏览器本地</span></div>
     <div id="recent-list" class="tool-grid"></div>
-    <p id="recent-empty" class="muted">还没有使用记录——打开任意工作台后，这里会显示最近使用的入口；点卡片上的 ☆ 可以收藏。</p>
+    <p id="recent-empty" class="muted">还没有使用记录——打开任意工具后，这里会显示最近使用的入口；点卡片上的 ☆ 可以收藏。</p>
   </section>
 
   <script is:inline>
     (function () {
-      // 全部工具卡片：hub 卡片 + 各组子功能卡片
+      // 全部工具卡片：各组工具卡片
       var tools = Array.prototype.map.call(document.querySelectorAll('[data-slug]'), function (card) {
         return { slug: card.dataset.slug, name: (card.querySelector('strong') || {}).textContent || card.dataset.slug, href: '/tools/' + card.dataset.slug + '/' };
       });
-      // 搜索：覆盖每个子功能（data-search 包含 name + description + category + slug）
+      // 搜索：覆盖每个工具（data-search 包含 name + description + category + slug）
       var search = document.querySelector('#tool-search');
       var cards = Array.prototype.slice.call(document.querySelectorAll('[data-search]'));
       var count = document.querySelector('#result-count');
@@ -113,7 +83,7 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
         empty.hidden = visible > 0;
       }
       search && search.addEventListener('input', doSearch);
-      // 收藏与最近使用（localStorage），覆盖全部工具（含单独页 slug）
+      // 收藏与最近使用（localStorage），覆盖全部工具
       function read(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; } catch (e) { return fallback; } }
       function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
       var favs = read('gj-favs', []);

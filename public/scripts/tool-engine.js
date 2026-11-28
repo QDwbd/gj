@@ -1,29 +1,6 @@
 const root = document.querySelector('.workbench');
 if (root) {
   let op = root.dataset.operation;
-  const codecOperation = document.querySelector('#codec-operation');
-  const securityOperation = document.querySelector('#security-operation');
-  if (op === 'smart-codec') op = codecOperation?.value || 'auto';
-  if (op === 'smart-security') op = securityOperation?.value || 'password-gen';
-  const codecOps = ['auto','url-encode','url-decode','base64-encode','base64-decode','base64url-encode','base64url-decode','hex-encode','hex-decode','binary-encode','binary-decode','unicode-inspect','unicode-escape','unicode-unescape','jwt-decode','url-parse','querystring-parse','querystring-build','html-encode','html-decode'];
-  const securityOps = ['password-gen','uuid-bulk','keypair-gen','password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256'];
-  // 智能识别：按内容特征给出建议 op（通用规则，不只服务于当前工作台）。
-  const detectSmart = (raw) => {
-    const s = String(raw || '').trim();
-    if (!s) return '';
-    if (/^eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+/.test(s)) return 'jwt-decode';
-    if (/^https?:\/\/\S+$/.test(s) && s.includes('?')) return 'url-parse';
-    if (/^https?:\/\/\S+$/.test(s)) return 'url-parse';
-    if (/%[0-9a-fA-F]{2}/.test(s)) return 'url-decode';
-    if (/^\\u[0-9a-fA-F]{4}/.test(s)) return 'unicode-unescape';
-    if (/^&(?:lt|gt|amp|quot);/.test(s)) return 'html-decode';
-    if (/^(?:[A-Za-z0-9+/]{4})+(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(s) && s.length >= 8) return 'base64-decode';
-    if (/^[01 ]+$/.test(s) && s.replace(/ /g,'').length % 8 === 0) return 'binary-decode';
-    if (/^[0-9a-fA-F ]+$/.test(s) && s.replace(/ /g,'').length >= 4) return 'hex-decode';
-    return '';
-  };
-  globalThis.__detectSmart = detectSmart;
-  globalThis.__codecOps = codecOps; globalThis.__securityOps = securityOps;
   const input = document.querySelector('#tool-input');
   const output = document.querySelector('#tool-output');
   const status = document.querySelector('#tool-status');
@@ -37,26 +14,6 @@ if (root) {
     const el = document.createElement('input'); el.id=id; el.type=type; el.value=value; wrap.appendChild(el); controls.appendChild(wrap); return el;
   };
   const addTextArea = (id, label, value='') => { const existing = document.querySelector('#' + id); if (existing) return existing; const wrap=document.createElement('label'); wrap.textContent=label; const el=document.createElement('textarea'); el.id=id; el.value=value; el.rows=4; wrap.appendChild(el); controls.appendChild(wrap); return el; };
-  const renderCodecControls = () => {
-    if (!codecOperation) return;
-    op = codecOperation.value;
-    controls.innerHTML = '';
-    const label = codecOperation.options[codecOperation.selectedIndex]?.textContent || '智能编解码';
-    root.querySelector('.workbench-head strong').textContent = label + '工作台';
-    input.placeholder = op === 'auto' ? '粘贴任意内容，点“智能识别”自动判断格式…' : op === 'jwt-decode' ? '粘贴 JWT（eyJ 开头，三段）…' : op === 'url-parse' ? '粘贴完整 URL，例如 https://example.com/path?a=1…' : op.startsWith('base64') ? '粘贴 Base64 / Base64URL 文本…' : op.startsWith('hex') ? '粘贴十六进制文本…' : op.startsWith('binary') ? '粘贴 8 位二进制文本…' : '输入或粘贴需要处理的内容…';
-  };
-  if (codecOperation) { codecOperation.addEventListener('change',renderCodecControls); renderCodecControls(); }
-  const renderSecurityControls = () => {
-    if (!securityOperation) return;
-    op = securityOperation.value;
-    if (controls) controls.innerHTML = '';
-    if (op === 'uuid-bulk') addInput('uuid-count','生成数量','10','number');
-    if (op === 'hmac-sha256') addInput('secret-key','HMAC 密钥');
-    const label = securityOperation.options[securityOperation.selectedIndex]?.textContent || '安全生成';
-    root.querySelector('.workbench-head strong').textContent = label + '工作台';
-    if (input) input.placeholder = op === 'password-strength' ? '粘贴要检查的密码…' : op === 'uuid-bulk' ? '点击运行即可批量生成 UUID…' : op.startsWith('hash') || op === 'hmac-sha256' ? '输入要计算摘要的文本…' : '点击运行即可生成…';
-  };
-  if (securityOperation) { securityOperation.addEventListener('change',renderSecurityControls); renderSecurityControls(); }
 ;
 
   if (op === 'uuid-bulk') addInput('uuid-count','生成数量','10','number');
@@ -205,18 +162,6 @@ if (root) {
   document.querySelector('#run-tool')?.addEventListener('click', async () => {
     status.textContent='处理中…';
     try {
-      if (op === 'auto') {
-        const detected = detectSmart(input.value);
-        if (codecOps.includes(detected) && detected !== 'auto') {
-          op = detected;
-          if (codecOperation) { codecOperation.value = detected; renderCodecControls(); }
-        } else {
-          status.textContent='处理失败';
-          meta.textContent = detected ? `已识别为 ${detected}，请到对应工作台处理` : '请先粘贴内容，再点智能识别';
-          if(outputStats) outputStats.textContent='请检查输入格式';
-          return;
-        }
-      }
       const result=await run(input.value);
       output.value=String(result);
       status.textContent='处理完成';
@@ -238,25 +183,11 @@ if (root) {
   document.querySelector('#clear-tool')?.addEventListener('click',()=>{input.value='';output.value='';status.textContent='等待输入';meta.textContent='结果仅在本页显示';if(outputStats)outputStats.textContent='等待处理';updateTextStats();input.focus();});
   document.querySelector('#copy-tool')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='已复制';}catch{output.select();status.textContent='请手动复制';}});
   if (op === 'password-gen') input.value = 'generate';
-  // 智能识别按钮（工作台顶部横幅）：识别后切到对应下拉并运行；识别到别的工作台时提示跳转。
-  document.querySelector('#smart-detect')?.addEventListener('click', () => {
-    const detected = detectSmart(input.value);
-    const banner = document.querySelector('#smart-result');
-    if (banner) banner.textContent = detected ? `识别结果：${detected}` : '请先粘贴内容';
-    const selects = [codecOperation, securityOperation].filter(Boolean);
-    for (const sel of selects) {
-      if ([...sel.options].some(o => o.value === detected)) { sel.value = detected; sel.dispatchEvent(new Event('change')); document.querySelector('#run-tool')?.click(); return; }
-    }
-  });
-  // 从 ?q= 参数带过来的内容（首页已去掉智能粘贴框，sessionStorage 携带已删除）。
+
+  // 从 ?q= 参数带过来的内容（编解码交换方向、哈希切换在用）。
   try {
     const params = new URLSearchParams(location.search);
-    const opParam = params.get('op');
-    if (opParam) {
-      const selects = [[codecOperation, renderCodecControls], [securityOperation, renderSecurityControls]].filter(([sel]) => sel);
-      for (const [sel, render] of selects) { if ([...sel.options].some(o => o.value === opParam)) { sel.value = opParam; render(); break; } }
-    }
     const carried = params.get('q') || '';
-    if (carried && input) { input.value = carried; updateTextStats(); if (op === 'auto') document.querySelector('#smart-detect')?.click(); }
+    if (carried && input) { input.value = carried; updateTextStats(); }
   } catch {}
 }
