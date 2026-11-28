@@ -3,11 +3,9 @@ if (root) {
   let op = root.dataset.operation;
   const textOperation = document.querySelector('#text-operation');
   const jsonOperation = document.querySelector('#json-operation');
-  const colorOperation = document.querySelector('#color-operation');
   const codecOperation = document.querySelector('#codec-operation');
   const securityOperation = document.querySelector('#security-operation');
   if (op === 'json-workbench') op = jsonOperation?.value || 'json-format';
-  if (op === 'color-workbench') op = colorOperation?.value || 'color-hex-rgb';
   if (op === 'text-workbench') op = textOperation?.value || 'text-count';
   if (op === 'smart-codec') op = codecOperation?.value || 'auto';
   if (op === 'smart-security') op = securityOperation?.value || 'password-gen';
@@ -20,7 +18,6 @@ if (root) {
     if (/^eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+/.test(s)) return 'jwt-decode';
     if (/^https?:\/\/\S+$/.test(s) && s.includes('?')) return 'url-parse';
     if (/^https?:\/\/\S+$/.test(s)) return 'url-parse';
-    if (/^#[0-9a-fA-F]{6}$/.test(s) || /^#[0-9a-fA-F]{3}$/.test(s)) return 'color-hex-rgb';
     if (/^[\{\[]/.test(s)) { try { JSON.parse(s); return 'json-format'; } catch {} }
     if (s.includes('\n') && s.split('\n')[0].includes(',') && s.split('\n').length > 1) return 'csv-to-json';
     if (/%[0-9a-fA-F]{2}/.test(s)) return 'url-decode';
@@ -80,24 +77,6 @@ if (root) {
     input.placeholder = op.startsWith('xml-') ? '输入 XML 文档…' : op === 'yaml-to-json' ? '输入 YAML 文档…' : op === 'ini-to-json' ? '输入 INI 配置…' : op === 'csv-to-json' ? '输入 CSV 数据…' : '粘贴 JSON 或待转换的数据…';
   };
   if (jsonOperation) { jsonOperation.addEventListener('change',renderJsonControls); renderJsonControls(); }
-  const renderColorControls = () => {
-    if (!colorOperation) return;
-    op = colorOperation.value;
-    controls.innerHTML = '';
-    const label = colorOperation.options[colorOperation.selectedIndex]?.textContent || '颜色处理';
-    root.querySelector('.workbench-head strong').textContent = label + '工作台';
-    input.placeholder = ({
-      'color-hex-rgb':'输入 HEX 色值，例如 #4263EB',
-      'color-rgb-hex':'输入 RGB 值，例如 66, 99, 235',
-      'color-rgb-hsl':'输入 RGB 值，例如 255, 0, 0',
-      'color-hsl-rgb':'输入 HSL 值，例如 120, 100, 50',
-      'color-contrast':'输入两种 HEX 颜色，例如 #000000 #FFFFFF',
-      'color-luminance':'输入 HEX 色值，例如 #4263EB',
-      'color-invert':'输入 6 位 HEX 色值，例如 #4263EB',
-      'color-palette':'输入 6 位 HEX 主色，例如 #4263EB',
-    })[op] || '输入颜色数据…';
-  };
-  if (colorOperation) { colorOperation.addEventListener('change',renderColorControls); renderColorControls(); }
   const renderCodecControls = () => {
     if (!codecOperation) return;
     op = codecOperation.value;
@@ -268,14 +247,6 @@ if (root) {
       case 'csv-to-json': {const rows=parseCsv(s);if(rows.length<1)throw Error('请输入包含表头的 CSV 数据');const head=rows.shift().map(x=>x.trim());if(head.some(x=>!x))throw Error('CSV 表头不能为空');return JSON.stringify(rows.map(row=>Object.fromEntries(head.map((h,i)=>[h,row[i]??'']))),null,2);}
       case 'json-to-csv': {const rows=JSON.parse(s);if(!Array.isArray(rows)||!rows.length||rows.some(o=>!o||typeof o!=='object'||Array.isArray(o)))throw Error('请输入非空 JSON 对象数组');const keys=[...new Set(rows.flatMap(o=>Object.keys(o)))];return [keys.map(csvCell).join(','),...rows.map(o=>keys.map(k=>csvCell(o[k])).join(','))].join('\n');}
 
-      case 'color-hex-rgb': {const h=s.trim().replace('#','');if(!/^[0-9a-f]{3}$|^[0-9a-f]{6}$/i.test(h))throw Error('请输入 #RGB 或 #RRGGBB');const full=h.length===3?[...h].map(c=>c+c).join(''):h;return `RGB(${parseInt(full.slice(0,2),16)}, ${parseInt(full.slice(2,4),16)}, ${parseInt(full.slice(4,6),16)})`;}
-      case 'color-rgb-hex': {const m=s.match(/\d+/g)?.map(Number);if(!m||m.length<3||m.slice(0,3).some(x=>x<0||x>255))throw Error('输入 0 到 255 范围内的 RGB 值，例如 rgb(66, 99, 235)');return '#'+m.slice(0,3).map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();}
-      case 'color-rgb-hsl': {const values=s.match(/\d+/g)?.slice(0,3).map(Number);if(!values||values.length<3||values.some(x=>x<0||x>255))throw Error('输入 0 到 255 范围内的 RGB 值，例如 255, 0, 0');const [r,g,b]=values.map(x=>x/255);const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0,l=(max+min)/2,ss=0;if(d){ss=d/(1-Math.abs(2*l-1));switch(max){case r:h=((g-b)/d)%6;break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;}h*=60;if(h<0)h+=360;}return `hsl(${Math.round(h)}, ${Math.round(ss*100)}%, ${Math.round(l*100)}%)`;}
-      case 'color-hsl-rgb': {const m=s.match(/[\d.]+/g)?.map(Number);if(!m||m.length<3||m[0]<0||m[0]>360||m[1]<0||m[1]>100||m[2]<0||m[2]>100)throw Error('请输入有效 HSL 值：色相 0–360，饱和度和亮度 0–100，例如 120, 100, 50');let [h,ss,l]=m;ss/=100;l/=100;const c=(1-Math.abs(2*l-1))*ss,x=c*(1-Math.abs((h/60)%2-1)),z=l-c/2;let rgb=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return 'rgb('+rgb.map(v=>Math.round((v+z)*255)).join(', ')+')';}
-      case 'color-contrast': {const cs=s.match(/#?[0-9a-fA-F]{6}\b/g);if(!cs||cs.length<2)throw Error('输入两种 HEX 颜色，例如 #000000 #ffffff');const lum=h=>{const c=h.replace('#','').match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};const a=lum(cs[0]),b=lum(cs[1]);return `对比度：${((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2)}:1`;}
-      case 'color-palette': {let h=s.trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(h))throw Error('输入 6 位 HEX 色值');const n=parseInt(h,16);return [-40,-20,0,20,40].map(d=>{let r=Math.max(0,Math.min(255,((n>>16)&255)+d)),g=Math.max(0,Math.min(255,((n>>8)&255)+d)),b=Math.max(0,Math.min(255,(n&255)+d));return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()}).join('\n');}
-      case 'color-invert': {const h=s.trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(h))throw Error('请输入 6 位 HEX 色值');return '#'+(0xffffff-parseInt(h,16)).toString(16).padStart(6,'0').toUpperCase();}
-      case 'color-luminance': {const h=s.trim().replace('#','');if(!/^[0-9a-f]{6}$/i.test(h))throw Error('请输入 6 位 HEX 色值');const c=h.match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return String(.2126*c[0]+.7152*c[1]+.0722*c[2]);}
       case 'password-strength': {let score=0;if(s.length>=12)score++;if(s.length>=16)score++;if(/[a-z]/.test(s)&&/[A-Z]/.test(s))score++;if(/\d/.test(s))score++;if(/[^A-Za-z0-9]/.test(s))score++;return `长度：${s.length}\n强度估算：${['很弱','较弱','一般','较强','强','很强'][score]}\n提示：这是本地启发式估算，不代表密码绝对安全。`;}
       case 'list-to-json': return JSON.stringify(s.split(/\r?\n/).filter(x=>x.length),null,2);
       case 'json-to-list': {const a=JSON.parse(s);if(!Array.isArray(a))throw Error('输入必须是 JSON 数组');return a.join('\n');}
@@ -688,14 +659,6 @@ if (root) {
     'url-parse':'https://example.com/path?a=1#top',
     'querystring-parse':'?q=hello&page=2',
     'querystring-build':'{\"q\":\"hello world\",\"page\":2}',
-    'color-hex-rgb':'#4263eb',
-    'color-rgb-hex':'rgb(66, 99, 235)',
-    'color-rgb-hsl':'255, 0, 0',
-    'color-hsl-rgb':'120, 100, 50',
-    'color-contrast':'#000000 #ffffff',
-    'color-palette':'#4263eb',
-    'color-invert':'#4263eb',
-    'color-luminance':'#4263eb',
     'csv-to-json':'name,age\nAlice,30\nBob,28',
     'json-to-csv':'[{\"name\":\"Alice\",\"age\":30}]',
     'json-key-sort':'{\"z\":1,\"a\":2}',
@@ -731,7 +694,7 @@ if (root) {
           if (codecOperation) { codecOperation.value = detected; renderCodecControls(); }
         } else {
           status.textContent='处理失败';
-          meta.textContent = detected ? `已识别为 ${detected}，请到对应工作台处理（JSON/CSV 去数据工作台，颜色去颜色工作台）` : '请先粘贴内容，再点智能识别';
+          meta.textContent = detected ? `已识别为 ${detected}，请到对应工作台处理（JSON/CSV 去数据工作台）` : '请先粘贴内容，再点智能识别';
           if(outputStats) outputStats.textContent='请检查输入格式';
           return;
         }
@@ -761,9 +724,9 @@ if (root) {
   document.querySelector('#smart-detect')?.addEventListener('click', () => {
     const detected = detectSmart(input.value);
     const banner = document.querySelector('#smart-result');
-    const target = {'json-format':'smart-data','json-minify':'smart-data','csv-to-json':'smart-data','color-hex-rgb':'smart-color','text-count':'smart-text'}[detected];
+    const target = {'json-format':'smart-data','json-minify':'smart-data','csv-to-json':'smart-data','text-count':'smart-text'}[detected];
     if (banner) banner.textContent = detected ? `识别结果：${detected}${target && !location.pathname.includes(target) ? ' → 建议前往 ' + target + ' 工作台' : ''}` : '请先粘贴内容';
-    const selects = [codecOperation, securityOperation, jsonOperation, colorOperation, textOperation].filter(Boolean);
+    const selects = [codecOperation, securityOperation, jsonOperation, textOperation].filter(Boolean);
     for (const sel of selects) {
       if ([...sel.options].some(o => o.value === detected)) { sel.value = detected; sel.dispatchEvent(new Event('change')); document.querySelector('#run-tool')?.click(); return; }
     }
@@ -777,7 +740,7 @@ if (root) {
     const params = new URLSearchParams(location.search);
     const opParam = params.get('op');
     if (opParam) {
-      const selects = [[codecOperation, renderCodecControls], [securityOperation, renderSecurityControls], [jsonOperation, renderJsonControls], [colorOperation, renderColorControls], [textOperation, renderTextControls]].filter(([sel]) => sel);
+      const selects = [[codecOperation, renderCodecControls], [securityOperation, renderSecurityControls], [jsonOperation, renderJsonControls], [textOperation, renderTextControls]].filter(([sel]) => sel);
       for (const [sel, render] of selects) { if ([...sel.options].some(o => o.value === opParam)) { sel.value = opParam; render(); break; } }
     }
     const carried = params.get('q') || sessionStorage.getItem('gj-smart-paste') || '';

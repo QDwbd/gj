@@ -4,11 +4,10 @@ import { webcrypto } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 const toolText = fs.readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
-const groupedColorOperations = ['color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-palette','color-invert','color-luminance'];
 const groupedJsonOperations = ['json-format','json-minify','json-validate','json-to-yaml','yaml-to-json','csv-to-json','json-to-csv','json-key-sort','json-stringify','json-unstringify','json-to-js-object','json-to-csharp','json-to-java','json-to-php','json-pick-fields','json-merge','json-lines-merge','json-to-array','json-flatten','json-unflatten','json-to-xml','xml-to-json','xml-format','xml-minify','xml-escape','xml-unescape','url-params-to-json','json-to-typescript','ini-to-json','json-to-ini','cookie-to-json','json-array-dedupe','json-to-go','json-to-kotlin','json-to-sql-table','json-to-html-table','json-to-rust','json-to-cpp','list-to-json','json-to-list'];
 let passed=0; const failures=[];
-const excludedOps = ['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel','image-lab','json-workbench','color-workbench','text-workbench','smart-codec','smart-security','smart-calc'];
-const operations = [...new Set([...([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1])), ...groupedJsonOperations, ...groupedColorOperations])].filter(op => !excludedOps.includes(op));
+const excludedOps = ['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel','image-lab','json-workbench','text-workbench','smart-codec','smart-security','smart-calc'];
+const operations = [...new Set([...([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1])), ...groupedJsonOperations])].filter(op => !excludedOps.includes(op));
 const source = fs.readFileSync(new URL('../public/scripts/tool-engine.js', import.meta.url), 'utf8');
 const mediaSource = fs.readFileSync(new URL('../public/scripts/media-tools.js', import.meta.url), 'utf8');
 const imageEditorSource = fs.readFileSync(new URL('../public/scripts/image-editor.js', import.meta.url), 'utf8');
@@ -63,14 +62,6 @@ const samples = {
   'unicode-inspect':'中',
   'csv-to-json':'name,notes\nAlice,\"likes apples, pears\"\nBob,\"said \"\"hello\"\"\"',
   'json-to-csv':'[{"name":"Alice","notes":"likes apples, pears"}]',
-  'color-hex-rgb':'#ff0000',
-  'color-rgb-hex':'255,0,0',
-  'color-rgb-hsl':'255,0,0',
-  'color-hsl-rgb':'120,100,50',
-  'color-contrast':'#000000 #ffffff',
-  'color-palette':'#4263eb',
-  'color-invert':'#4263eb',
-  'color-luminance':'#4263eb',
   'password-strength':'Abc123!xyz456',
   'list-to-json':'a\nb',
   'json-to-list':'["a","b"]',
@@ -138,14 +129,16 @@ if (toolText.includes('image-remove-background') || toolText.includes('在线抠
 if (toolText.includes('image-mirror') || toolText.includes('镜像图片生成器')) failures.push({op:'removed image mirror generator catalog',status:'FAIL',detail:'镜像图片生成器仍出现在工具目录中'});
 if (toolText.includes('image-sepia') || toolText.includes('棕褐色调滤镜')) failures.push({op:'removed sepia filter catalog',status:'FAIL',detail:'棕褐色调滤镜仍出现在工具目录中'});
 if (toolText.includes('"slug": "uuid-gen"') || toolText.includes('"slug": "smart-qr"')) failures.push({op:'removed single UUID / smart-qr catalog',status:'FAIL',detail:'单个 UUID 生成或 smart-qr 仍出现在工具目录中'});
-const removedSlugs = ['smart-calc','calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle','date-diff','loan-payment'];
+const removedSlugs = ['smart-calc','calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle','date-diff','loan-payment','smart-color','color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-luminance','color-invert','color-palette'];
 const stillPresent = removedSlugs.filter(slug => toolText.includes(`"slug": "${slug}"`));
 if (stillPresent.length) failures.push({op:'removed tools catalog',status:'FAIL',detail:`已删除功能仍出现在工具目录中：${stillPresent.join(', ')}`});
 if (operations.includes('uuid-gen')) failures.push({op:'removed single UUID operation',status:'FAIL',detail:'uuid-gen 仍出现在待测 operations 中'});
 if (['uuid-gen','calculator','morse-encode','rot13','caesar'].some(op => source.includes(`case '${op}'`)) || source.includes('smart-calc')) failures.push({op:'removed code shells in tool-engine',status:'FAIL',detail:'已删除功能的 case 或 smart-calc 仍残留在 tool-engine.js 中'});
 // 数学与数字已整体删除：日期间隔、贷款月供不得出现在目录、引擎、工具页、首页中
 if (['date-diff','loan-payment'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'removed math tools',status:'FAIL',detail:'date-diff 或 loan-payment 仍残留在 tools.ts、tool-engine.js、工具页或首页中'});
-const declaredOps = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel' ,'image-lab','json-workbench','color-workbench','text-workbench','smart-codec','smart-security','smart-calc'].includes(op));
+// 智能颜色工作台已整体删除：smart-color 及 8 个颜色工具不得出现在目录、引擎、工具页、首页中
+if (['smart-color','color-workbench','color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-luminance','color-invert','color-palette'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'removed color tools',status:'FAIL',detail:'智能颜色工作台或颜色工具仍残留在 tools.ts、tool-engine.js、工具页或首页中'});
+const declaredOps = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel' ,'image-lab','json-workbench','text-workbench','smart-codec','smart-security','smart-calc'].includes(op));
 const cases = new Set([...source.matchAll(/case '([^']+)'/g)].map(m => m[1]));
 const unmapped = declaredOps.filter(op => !cases.has(op));
 if(unmapped.length) failures.push({op:'catalog coverage',status:'FAIL',detail:`Missing handlers: ${unmapped.join(', ')}`});
@@ -153,9 +146,8 @@ const allToolOps = new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map
 const extraCases = [...cases].filter(c => !allToolOps.has(c));
 if (extraCases.length) failures.push({op:'dead engine cases',status:'FAIL',detail:`引擎里有无页面/下拉引用的 case：${extraCases.join(', ')}`});
 if (!pageSource.includes('id="json-operation"') || !toolText.includes('"operation": "json-workbench"')) failures.push({op:'JSON workbench UI coverage',status:'FAIL',detail:'Missing unified JSON selector or editor'});
-if (!pageSource.includes('id="color-operation"') || !toolText.includes('"operation": "color-workbench"')) failures.push({op:'Color workbench UI coverage',status:'FAIL',detail:'Missing unified color selector or editor'});
-// 图片与颜色处理单独成大列：首页有专区，图片工具不再混在普通分组里
-if (!indexSource.includes('id="visual"') || !indexSource.includes('图片与颜色处理') || !indexSource.includes('otherGroups.map') || indexSource.includes('groups.map(g => <section')) failures.push({op:'Visual & color featured section',status:'FAIL',detail:'Missing dedicated image & color section on homepage'});
+// 图片处理单独成大列：首页有图片专区，图片工具不再混在普通分组里；颜色工具已删除
+if (!indexSource.includes('id="visual"') || !indexSource.includes('图片处理') || !indexSource.includes('otherGroups.map') || indexSource.includes('groups.map(g => <section') || indexSource.includes('图片与颜色处理') || indexSource.includes('智能颜色工作台') || indexSource.includes('color-workbench')) failures.push({op:'Image featured section',status:'FAIL',detail:'Missing dedicated image section on homepage or color tools still present'});
 for (const op of operations) {
   const elements = new Map();
   for (const id of ['tool-input','tool-output','tool-status','tool-controls','output-meta','run-tool','clear-tool','copy-tool']) elements.set('#'+id,makeElement(id));

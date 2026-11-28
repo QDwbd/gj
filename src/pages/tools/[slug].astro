@@ -5,7 +5,7 @@ export function getStaticPaths() {
   return tools.map(tool => ({ params: { slug: tool.slug }, props: { tool } }));
 }
 const { tool } = Astro.props;
-const HUB_OPS = ['text-workbench','json-workbench','smart-codec','color-workbench','smart-security'];
+const HUB_OPS = ['text-workbench','json-workbench','smart-codec','smart-security'];
 const isGeneric = HUB_OPS.includes(tool.operation);
 const isFileTool = ['smart-image','smart-pdf','smart-file','smart-db'].includes(tool.slug);
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
@@ -35,7 +35,6 @@ const CODEGEN: Record<string, { lang: string; ext: string }> = {
 };
 const isCodegen = Object.prototype.hasOwnProperty.call(CODEGEN, op);
 const CODEC_SWAP: Record<string, string> = { 'url-encode': 'url-decode', 'url-decode': 'url-encode', 'base64-encode': 'base64-decode', 'base64-decode': 'base64-encode', 'base64url-encode': 'base64url-decode', 'base64url-decode': 'base64url-encode', 'hex-encode': 'hex-decode', 'hex-decode': 'hex-encode', 'binary-encode': 'binary-decode', 'binary-decode': 'binary-encode', 'unicode-escape': 'unicode-unescape', 'unicode-unescape': 'unicode-escape', 'html-encode': 'html-decode', 'html-decode': 'html-encode' };
-const COLOR_OPS = ['color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-luminance','color-invert','color-palette'];
 const HINTS: Record<string, string> = {
   'text-count': '输入即实时统计字符、单词、行、段落、字节与中文字符。',
   'text-diff': '左右各贴一份文本，逐行对比：新增为绿、删除为红、相同为灰。',
@@ -44,8 +43,6 @@ const HINTS: Record<string, string> = {
   'url-parse': '粘贴完整 URL，拆解协议、主机、路径与参数。',
   'password-gen': '拖动滑块调长度，勾选字符集，生成 5 条随机密码。',
   'uuid-bulk': '拖动滑块选数量，批量生成 UUID，可下载或一键复制。',
-  'color-contrast': '输入两种 HEX 颜色，实时预览 Aa 文字并给出 WCAG 等级。',
-  'color-palette': '输入主色，生成 5 色配色板，点击色块复制 HEX。',
 };
 ---
 <BaseLayout title={`${tool.name} - 在线工具箱`} description={tool.description}>
@@ -286,16 +283,11 @@ const HINTS: Record<string, string> = {
       {tool.operation === 'smart-security' && <select id="security-operation" class="text-operation-select">
         <option value="password-gen">随机密码生成器</option><option value="uuid-bulk">批量 UUID 生成</option><option value="password-strength">密码强度检查</option><option value="hash-sha256">SHA-256 计算</option><option value="hash-sha1">SHA-1 计算</option><option value="hash-sha512">SHA-512 计算</option><option value="hmac-sha256">HMAC-SHA256</option>
       </select>}
-      {tool.operation === 'color-workbench' && <label class="field-label" for="color-operation">选择颜色功能</label>}
       {tool.operation === 'json-workbench' && <select id="json-operation" class="text-operation-select">
         <optgroup label="JSON 基础"><option value="json-format">JSON 格式化</option><option value="json-minify">JSON 压缩</option><option value="json-validate">JSON 校验</option><option value="json-key-sort">JSON 键排序</option><option value="json-stringify">JSON 字符串化</option><option value="json-unstringify">JSON 字符串还原</option><option value="json-array-dedupe">JSON 数组去重</option></optgroup>
         <optgroup label="JSON 结构处理"><option value="json-pick-fields">JSON 字段提取</option><option value="json-merge">JSON 深度合并</option><option value="json-lines-merge">JSON Lines 合并</option><option value="json-to-array">JSON 对象转数组</option><option value="json-flatten">JSON 展平</option><option value="json-unflatten">JSON 还原嵌套结构</option></optgroup>
         <optgroup label="格式互转"><option value="json-to-yaml">JSON 转 YAML</option><option value="yaml-to-json">YAML 转 JSON</option><option value="json-to-xml">JSON 转 XML</option><option value="xml-to-json">XML 转 JSON</option><option value="xml-format">XML 格式化</option><option value="xml-minify">XML 压缩</option><option value="xml-escape">XML 转义</option><option value="xml-unescape">XML 反转义</option><option value="csv-to-json">CSV 转 JSON</option><option value="json-to-csv">JSON 转 CSV</option><option value="ini-to-json">INI 转 JSON</option><option value="json-to-ini">JSON 转 INI</option><option value="cookie-to-json">Cookie 转 JSON</option><option value="url-params-to-json">URL 参数转 JSON</option><option value="list-to-json">列表转 JSON</option><option value="json-to-list">JSON 数组转列表</option></optgroup>
         <optgroup label="代码模型生成"><option value="json-to-js-object">JSON 转 JavaScript 对象</option><option value="json-to-typescript">JSON 转 TypeScript 接口</option><option value="json-to-go">JSON 转 Go struct</option><option value="json-to-rust">JSON 转 Rust struct</option><option value="json-to-cpp">JSON 转 C++ struct</option><option value="json-to-java">JSON 转 Java 模型</option><option value="json-to-kotlin">JSON 转 Kotlin data class</option><option value="json-to-csharp">JSON 转 C# 模型</option><option value="json-to-php">JSON 转 PHP 数组</option><option value="json-to-sql-table">JSON 转 SQL 建表语句</option><option value="json-to-html-table">JSON 转 HTML 表格</option></optgroup>
-      </select>}
-      {tool.operation === 'color-workbench' && <select id="color-operation" class="text-operation-select">
-        <optgroup label="颜色格式转换"><option value="color-hex-rgb">HEX 转 RGB</option><option value="color-rgb-hex">RGB 转 HEX</option><option value="color-rgb-hsl">RGB 转 HSL</option><option value="color-hsl-rgb">HSL 转 RGB</option></optgroup>
-        <optgroup label="颜色分析与生成"><option value="color-contrast">颜色对比度</option><option value="color-luminance">相对亮度</option><option value="color-invert">颜色反转</option><option value="color-palette">配色板生成</option></optgroup>
       </select>}
 
       {!isGeneric && HINTS[op] && <p class="bespoke-hint">{HINTS[op]}</p>}
@@ -361,12 +353,6 @@ const HINTS: Record<string, string> = {
 
       {!isGeneric && CODEC_SWAP[op] && <div class="bespoke-actions"><button id="swap-codec" class="secondary-button" type="button" data-sibling={CODEC_SWAP[op]}>⇄ 交换编解码方向</button><span class="muted">跳到{CODEC_SWAP[op]}，带上当前输入</span></div>}
 
-      {!isGeneric && COLOR_OPS.includes(op) && <div>
-        <div class="color-preview" id="color-preview"><span id="color-preview-text">#4263EB</span></div>
-        <div class="param-row"><label class="param-field">取色器<input id="color-picker" type="color" value="#4263eb" /></label><span class="muted">改取色器即写入输入并运行</span></div>
-        {op === 'color-contrast' && <div class="contrast-demo"><p id="contrast-preview" class="contrast-aa">Aa 示例文字</p><span id="wcag-badge" class="wcag-badge">—</span></div>}
-      </div>}
-
       {op === 'password-gen' && <div>
         <div class="param-row">
           <label class="param-field">密码长度 <output id="pw-length-value">20</output><input id="pw-length" type="range" min="8" max="64" value="20" /></label>
@@ -425,7 +411,6 @@ const HINTS: Record<string, string> = {
       {INTERCHANGE_OPS.includes(op) && <div id="table-preview" class="table-preview" hidden></div>}
       {op === 'jwt-decode' && <div id="jwt-cards" class="jwt-cards"><div class="jwt-card"><h3>Header</h3><pre id="jwt-header"></pre></div><div class="jwt-card"><h3>Payload</h3><pre id="jwt-payload"></pre></div></div>}
       {op === 'url-parse' && <table class="kv-table"><tbody id="url-table-body"></tbody></table>}
-      {op === 'color-palette' && <div id="palette-swatches" class="palette-swatches"></div>}
       {op === 'password-gen' && <div id="pw-list" class="pw-list"></div>}
       {op === 'password-strength' && <div><div class="strength-track"><div id="strength-bar" class="strength-bar"></div></div><ul id="strength-tips" class="strength-tips"></ul></div>}
       {op === 'uuid-bulk' && <div id="uuid-list" class="uuid-list"></div>}
@@ -482,7 +467,7 @@ const HINTS: Record<string, string> = {
         if (!input) { fill.hidden = true; }
         else fill.addEventListener('click', function () {
           var op = (document.querySelector('.workbench') || {}).dataset ? document.querySelector('.workbench').dataset.operation : '';
-          var samples = { 'text-workbench': 'Hello World\nhello world\nHello World', 'json-workbench': '{\n  "name": "Alice",\n  "count": 3\n}', 'smart-codec': 'aGVsbG8=', 'color-workbench': '#4263eb', 'smart-security': 'generate',
+          var samples = { 'text-workbench': 'Hello World\nhello world\nHello World', 'json-workbench': '{\n  "name": "Alice",\n  "count": 3\n}', 'smart-codec': 'aGVsbG8=', 'smart-security': 'generate',
             'text-count': 'Hello World\n你好，世界\nHello World', 'text-diff': 'apple\nbanana\norange', 'text-filter': 'INFO startup\nERROR request failed\nWARN slow response',
             'line-dedupe': 'apple\nbanana\napple\norange', 'trim-lines': '  apple  \n  banana  ', 'blank-lines': 'apple\n\nbanana\n\norange', 'text-clean': 'hello   world',
             'case-title': 'hello world from muse', 'case-sentence': 'hello world. this is a test.', 'text-replace': 'foo foo foo', 'text-to-slug': 'Hello World 你好世界',
@@ -502,8 +487,6 @@ const HINTS: Record<string, string> = {
             'html-encode': '<div>hello</div>', 'html-decode': '&lt;div&gt;hello&lt;/div&gt;',
             'jwt-decode': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
             'url-parse': 'https://example.com/path?a=1#top', 'querystring-parse': '?q=hello&page=2', 'querystring-build': '{"q":"hello world","page":2}',
-            'color-hex-rgb': '#4263eb', 'color-rgb-hex': '66, 99, 235', 'color-rgb-hsl': '255, 0, 0', 'color-hsl-rgb': '120, 100, 50',
-            'color-contrast': '#000000 #ffffff', 'color-luminance': '#4263eb', 'color-invert': '#4263eb', 'color-palette': '#4263eb',
             'password-gen': 'generate', 'password-strength': 'Tr0ub4dor&3x', 'uuid-bulk': 'generate',
             'hash-sha256': 'hello', 'hash-sha1': 'hello', 'hash-sha512': 'hello', 'hmac-sha256': 'hello' };
           input.value = samples[op] || 'Hello, world!';
@@ -547,7 +530,7 @@ const HINTS: Record<string, string> = {
         a.href = URL.createObjectURL(blob); a.download = name; a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
       }
-      var AUTO_RUN = ['text-count','case-title','case-sentence','comma-to-lines','lines-to-comma','text-escape-regex','text-unique-words','text-to-slug','line-dedupe','trim-lines','blank-lines','text-clean','text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract','text-replace','password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256','color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-luminance','color-invert','color-palette'];
+      var AUTO_RUN = ['text-count','case-title','case-sentence','comma-to-lines','lines-to-comma','text-escape-regex','text-unique-words','text-to-slug','line-dedupe','trim-lines','blank-lines','text-clean','text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract','text-replace','password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256'];
       function updateStats() {
         if (!$('stat-chars')) return;
         var v = input.value;
@@ -557,13 +540,6 @@ const HINTS: Record<string, string> = {
         $('stat-paragraphs').textContent = v.trim() ? v.trim().split(/\n\s*\n/).length : 0;
         $('stat-bytes').textContent = new TextEncoder().encode(v).length;
         $('stat-cjk').textContent = (v.match(/[\u3400-\u9fff\uf900-\ufaff]/g) || []).length;
-      }
-      function colorFromOutputOrInput() {
-        var m = (output.value.match(/#[0-9a-fA-F]{6}\b/) || [])[0];
-        if (m) return m;
-        var rgb = output.value.match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/);
-        if (rgb) return '#' + [1, 2, 3].map(function (i) { return parseInt(rgb[i], 10).toString(16).padStart(2, '0'); }).join('');
-        return (input.value.match(/#[0-9a-fA-F]{6}\b/) || [])[0] || '';
       }
       function renderBespoke() {
         var inVal = input.value, outVal = output.value;
@@ -673,32 +649,6 @@ const HINTS: Record<string, string> = {
             } catch (e) { urlBody.innerHTML = ''; }
           }
         }
-        var colorPrev = $('color-preview');
-        if (colorPrev) {
-          var hex = colorFromOutputOrInput();
-          if (hex) { colorPrev.style.background = hex; $('color-preview-text').textContent = hex.toUpperCase(); }
-          var cp = $('color-picker');
-          if (cp && document.activeElement !== cp) { var hx = (inVal.match(/#[0-9a-fA-F]{6}\b/) || [])[0]; if (hx) cp.value = hx; }
-        }
-        var badge = $('wcag-badge');
-        if (badge) {
-          var mm = outVal.match(/(\d+(?:\.\d+)?):1/);
-          if (done && mm) {
-            var ratio = parseFloat(mm[1]);
-            badge.textContent = ratio >= 7 ? 'AAA · ' + ratio.toFixed(2) + ':1' : ratio >= 4.5 ? 'AA · ' + ratio.toFixed(2) + ':1' : ratio >= 3 ? 'AA 大号文字 · ' + ratio.toFixed(2) + ':1' : '未达 AA · ' + ratio.toFixed(2) + ':1';
-          } else badge.textContent = '—';
-          var hexes = (inVal.match(/#[0-9a-fA-F]{6}\b/g) || []);
-          var cPrev = $('contrast-preview');
-          if (cPrev && hexes.length >= 2) { cPrev.style.color = hexes[0]; cPrev.style.background = hexes[1]; }
-        }
-        var pal = $('palette-swatches');
-        if (pal) {
-          if (!done) pal.innerHTML = '';
-          else {
-            var hexes2 = outVal.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return /^#[0-9a-fA-F]{6}$/.test(s); });
-            pal.innerHTML = hexes2.map(function (h) { return '<button type="button" class="swatch" data-hex="' + h + '" style="background:' + h + '" title="点击复制 ' + h + '">' + h + '</button>'; }).join('');
-          }
-        }
         var pwList = $('pw-list');
         if (pwList) {
           if (!done) pwList.innerHTML = '';
@@ -753,8 +703,6 @@ const HINTS: Record<string, string> = {
       var pwLength = $('pw-length');
       if (pwLength) pwLength.addEventListener('input', function () { $('pw-length-value').textContent = pwLength.value; debounceRun(); });
       ['pw-upper','pw-lower','pw-digit','pw-symbol'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', function () { debounceRun(); }); });
-      var colorPicker = $('color-picker');
-      if (colorPicker) colorPicker.addEventListener('input', function () { input.value = colorPicker.value; debounceRun(150); });
       var swapCodec = $('swap-codec');
       if (swapCodec) swapCodec.addEventListener('click', function () {
         location.href = '/tools/' + swapCodec.dataset.sibling + '/?q=' + encodeURIComponent(input.value);

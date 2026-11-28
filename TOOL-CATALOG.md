@@ -1,6 +1,6 @@
 # 工具目录
 
-本站共 **108 个页面**：9 个智能工作台（hub 总览页）+ 每个功能单独一页。hub 负责智能识别与聚合入口，单页负责一个具体功能，全部本地处理、不上传。
+本站共 **99 个页面**：8 个智能工作台（hub 总览页）+ 每个功能单独一页。hub 负责智能识别与聚合入口，单页负责一个具体功能，全部本地处理、不上传。
 
 - 已删除单个 UUID 生成，只保留批量 UUID（[/tools/uuid-bulk/](/tools/uuid-bulk/)）。
 - 原智能码生成（smart-qr）已拆分为二维码与条码两个独立页面：[/tools/qr-generator/](/tools/qr-generator/)、[/tools/barcode-generator/](/tools/barcode-generator/)，码生成支持渐变。
@@ -107,19 +107,10 @@
 | HTML 解码 | `/tools/html-decode/` | HTML 实体还原为原始字符 |
 | JWT 解码 | `/tools/jwt-decode/` | 解析 JWT 头部与载荷，不校验签名 |
 
-## 图片工具：颜色与码生成（12 页）
+## 图片工具（3 页）
 
 | 页面 | 路径 | 用途 |
 |---|---|---|
-| 智能颜色工作台 | `/tools/smart-color/` | 颜色工具总览：HEX/RGB/HSL 互转、对比度与配色 |
-| HEX 转 RGB | `/tools/color-hex-rgb/` | `#RRGGBB` 转 RGB 数值 |
-| RGB 转 HEX | `/tools/color-rgb-hex/` | RGB 数值转 `#RRGGBB` |
-| RGB 转 HSL | `/tools/color-rgb-hsl/` | RGB 转色相、饱和度、亮度 |
-| HSL 转 RGB | `/tools/color-hsl-rgb/` | HSL 转回 RGB 数值 |
-| 颜色对比度 | `/tools/color-contrast/` | 计算两色对比度，判断文字可读性 |
-| 颜色亮度 | `/tools/color-luminance/` | 计算颜色的相对亮度值 |
-| 颜色反色 | `/tools/color-invert/` | 求给定颜色的互补反色 |
-| 配色板生成 | `/tools/color-palette/` | 以主色生成协调的配色方案 |
 | 智能图片工作台 | `/tools/smart-image/` | 图片处理总览：裁剪、旋转、调色、滤镜、尺寸、格式转换、Base64 互转、SVG 转 PNG |
 | 二维码生成 | `/tools/qr-generator/` | 文字或网址生成二维码，支持颜色与渐变，下载 PNG |
 | 条码生成 | `/tools/barcode-generator/` | 生成 Code 128、EAN-13、EAN-8、UPC-A 等条码，支持颜色与渐变，下载 PNG |
@@ -152,7 +143,6 @@
 - `{"a": 1}` / `[1, 2]` → 智能数据工作台（JSON 格式化）
 - `https://example.com/?a=1` → 智能编解码中心（URL 解析）
 - `eyJ…` → 智能编解码中心（JWT 解码）
-- `#4263EB` → 智能颜色工作台
 - 含逗号换行的 CSV → 智能数据工作台
 - 含 `%XX` → 智能编解码中心（URL 解码）
 - 纯 Base64 → 智能编解码中心（Base64 解码）
@@ -172,6 +162,7 @@
 - 本机 IP 查询（依赖外部服务）
 - 音频播放器、视频变速、屏幕录制
 - 图片的 20 多个单滤镜页（亮度、对比度、饱和度、模糊、锐化、像素化、浮雕、晕影、边框等，已合并进智能图片工作台的处理模式选择器）
+- 智能颜色工作台及 8 个颜色工具：HEX 转 RGB、RGB 转 HEX、RGB 转 HSL、HSL 转 RGB、颜色对比度、颜色亮度、颜色反色、配色板生成
 - 手机自带计算器类功能：表达式计算器、百分比计算、变化率计算、平均数、中位数、求和、随机数、进制转换、数字舍入、单位换算、温度换算、星期查询、日期转时间戳、时间戳转日期、数字格式化、字节换算、BMI 计算、热量估算、小费计算、折扣计算、AA 分账、日期间隔、贷款月供，以及智能计算换算 hub（smart-calc）
 - 大小写切换：转大写、转小写
 - 琐碎排序/反转：行排序、行反转、文本反转；随机颜色；列表随机打乱

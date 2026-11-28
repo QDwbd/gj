@@ -597,69 +597,6 @@ export const tools: Tool[] = [
     "operation": "jwt-decode"
   },
   {
-    "slug": "smart-color",
-    "name": "智能颜色工作台",
-    "category": "图片工具",
-    "description": "智能颜色工具箱：HEX/RGB/HSL 自动互转、对比度与亮度分析、反色与配色板生成，设计取色一次完成",
-    "operation": "color-workbench"
-  },
-  {
-    "slug": "color-hex-rgb",
-    "name": "HEX 转 RGB",
-    "category": "图片工具",
-    "description": "把 #RRGGBB 转成 RGB 三通道数值",
-    "operation": "color-hex-rgb"
-  },
-  {
-    "slug": "color-rgb-hex",
-    "name": "RGB 转 HEX",
-    "category": "图片工具",
-    "description": "把 RGB 数值转成 #RRGGBB",
-    "operation": "color-rgb-hex"
-  },
-  {
-    "slug": "color-rgb-hsl",
-    "name": "RGB 转 HSL",
-    "category": "图片工具",
-    "description": "把 RGB 转成色相、饱和度、亮度表示",
-    "operation": "color-rgb-hsl"
-  },
-  {
-    "slug": "color-hsl-rgb",
-    "name": "HSL 转 RGB",
-    "category": "图片工具",
-    "description": "把 HSL 转回 RGB 数值",
-    "operation": "color-hsl-rgb"
-  },
-  {
-    "slug": "color-contrast",
-    "name": "颜色对比度",
-    "category": "图片工具",
-    "description": "计算两色对比度，判断文字可读性是否达标",
-    "operation": "color-contrast"
-  },
-  {
-    "slug": "color-luminance",
-    "name": "颜色亮度",
-    "category": "图片工具",
-    "description": "计算颜色的相对亮度值",
-    "operation": "color-luminance"
-  },
-  {
-    "slug": "color-invert",
-    "name": "颜色反色",
-    "category": "图片工具",
-    "description": "求给定颜色的互补反色",
-    "operation": "color-invert"
-  },
-  {
-    "slug": "color-palette",
-    "name": "配色板生成",
-    "category": "图片工具",
-    "description": "以一个主色生成一组协调的配色方案",
-    "operation": "color-palette"
-  },
-  {
     "slug": "smart-security",
     "name": "智能安全生成器",
     "category": "安全与生成器",
