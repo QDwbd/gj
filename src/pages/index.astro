@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { tools } from '../data/tools';
-const HUB_OPS = ['json-workbench','smart-codec','smart-security'];
+const HUB_OPS = ['smart-codec','smart-security'];
 const hubs = tools.filter(t => HUB_OPS.includes(t.operation));
 const children = tools.filter(t => !HUB_OPS.includes(t.operation));
 const categories = [...new Set(children.map(t => t.category))];
@@ -12,7 +12,6 @@ const otherGroups = groups.filter(g => g.category !== '图片工具');
 const visualImageItems = visualGroup ? visualGroup.items.filter(t => t.slug !== 'smart-image') : [];
 const visualImageHub = tools.find(t => t.slug === 'smart-image');
 const meta: Record<string, { icon: string; chips: string[] }> = {
-  'smart-data': { icon: '{}', chips: ['JSON 格式化', 'YAML / CSV', '字段提取', '转 TypeScript'] },
   'smart-codec': { icon: '⇄', chips: ['Base64', 'URL 编解码', 'JWT 解码', '十六进制'] },
   'smart-image': { icon: '▧', chips: ['裁剪调色', '尺寸调整', '格式转换', 'Base64 互转'] },
   'smart-pdf': { icon: '▦', chips: ['合并 PDF', '页面整理', 'PDF 转图片'] },
@@ -23,7 +22,7 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
   'smart-db': { icon: '◇', chips: ['SQL 查询', '表浏览', '导出数据库'] },
 };
 ---
-<BaseLayout title="工具箱 — 智能在线工作台" description="智能工作台与量身定做的单功能工具：粘贴即识别，数据、编解码、图片、安全、码生成，全部本地处理。">
+<BaseLayout title="工具箱 — 智能在线工作台" description="智能工作台与量身定做的单功能工具：粘贴即识别，编解码、图片、安全、码生成，全部本地处理。">
   <section class="hero">
     <div class="hero-badge"><span class="pulse"></span> SMART UTILITY HUB · 粘贴即识别</div>
     <h1>粘贴内容，<span>工具自己找上门。</span></h1>
@@ -31,16 +30,16 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
 
     <div class="smart-paste" id="smart-paste">
       <label class="field-label" for="smart-paste-input">智能粘贴框</label>
-      <textarea id="smart-paste-input" rows="4" spellcheck="false" placeholder="粘贴任意内容：JSON、URL、Base64、JWT、CSV……"></textarea>
+      <textarea id="smart-paste-input" rows="4" spellcheck="false" placeholder="粘贴任意内容：URL、Base64、JWT……"></textarea>
       <div class="smart-paste-actions">
         <button id="smart-paste-go" class="primary-button" type="button">✦ 智能识别并前往</button>
         <button id="smart-paste-clear" class="secondary-button" type="button">清空</button>
         <span id="smart-paste-result" role="status"></span>
       </div>
-      <div class="smart-paste-hints"><span>JSON → 数据工作台</span><span>URL / JWT → 编解码中心</span><span>CSV → 数据工作台</span></div>
+      <div class="smart-paste-hints"><span>URL / JWT → 编解码中心</span></div>
     </div>
 
-    <label class="search-wrap"><span>⌕</span><input id="tool-search" type="search" placeholder="搜索工具，例如 JSON、PDF、二维码、批量 UUID…" autocomplete="off" /><kbd>⌕ 搜索</kbd></label>
+    <label class="search-wrap"><span>⌕</span><input id="tool-search" type="search" placeholder="搜索工具，例如 PDF、二维码、批量 UUID…" autocomplete="off" /><kbd>⌕ 搜索</kbd></label>
     <div class="hero-stats"><span><b>{hubs.length}</b> 个智能工作台</span><span><b>{tools.length}</b> 个工具</span><span><b>100%</b> 本地处理</span><span><b>0</b> 次安装</span></div>
   </section>
 
@@ -130,8 +129,6 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
         var s = String(raw || '').trim(); if (!s) return null;
         if (/^eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+/.test(s)) return { slug: 'smart-codec', op: 'jwt-decode', label: 'JWT → 智能编解码中心' };
         if (/^https?:\/\/\S+/.test(s)) return { slug: 'smart-codec', op: 'url-parse', label: 'URL → 智能编解码中心' };
-        if (/^[\{\[]/.test(s)) { try { JSON.parse(s); return { slug: 'smart-data', op: 'json-format', label: 'JSON → 智能数据工作台' }; } catch (e) {} }
-        if (s.indexOf('\n') > 0 && s.split('\n')[0].indexOf(',') >= 0) return { slug: 'smart-data', op: 'csv-to-json', label: 'CSV → 智能数据工作台' };
         if (/%[0-9a-fA-F]{2}/.test(s)) return { slug: 'smart-codec', op: 'url-decode', label: 'URL 编码文本 → 智能编解码中心' };
         if (/^(?:[A-Za-z0-9+/]{4})+(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(s) && s.length >= 8) return { slug: 'smart-codec', op: 'base64-decode', label: 'Base64 → 智能编解码中心' };
         return null;
@@ -142,7 +139,7 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
         var raw = pasteInput.value;
         if (!raw.trim()) { pasteResult.textContent = '请先粘贴内容'; return; }
         var hit = detect(raw);
-        if (!hit) { pasteResult.textContent = '未识别出可用的工具，请粘贴 JSON、URL、Base64、JWT 等内容'; return; }
+        if (!hit) { pasteResult.textContent = '未识别出可用的工具，请粘贴 URL、Base64、JWT 等内容'; return; }
         pasteResult.textContent = '已识别：' + hit.label + '，正在前往…';
         try { sessionStorage.setItem('gj-smart-paste', raw); } catch (e) {}
         location.href = '/tools/' + hit.slug + '/?q=' + encodeURIComponent(raw) + '&op=' + encodeURIComponent(hit.op);

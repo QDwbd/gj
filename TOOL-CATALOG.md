@@ -1,57 +1,11 @@
 # 工具目录
 
-本站共 **75 个页面**：7 个智能工作台（hub 总览页）+ 每个功能单独一页。hub 负责智能识别与聚合入口，单页负责一个具体功能，全部本地处理、不上传。
+本站共 **34 个页面**：6 个智能工作台（hub 总览页）+ 每个功能单独一页。hub 负责智能识别与聚合入口，单页负责一个具体功能，全部本地处理、不上传。
 
 - 已删除单个 UUID 生成，只保留批量 UUID（[/tools/uuid-bulk/](/tools/uuid-bulk/)）。
 - 原智能码生成（smart-qr）已拆分为二维码与条码两个独立页面：[/tools/qr-generator/](/tools/qr-generator/)、[/tools/barcode-generator/](/tools/barcode-generator/)，码生成支持渐变。
 - 本次删除：手机自带计算器类功能与智能计算换算 hub（含日期间隔、贷款月供）、大小写切换（转大写、转小写）、琐碎排序/反转（行排序、行反转、文本反转）、随机颜色、列表随机打乱；详见文末“已删除的功能”。
 - 每个功能页的链接格式均为 `/tools/<slug>/`。
-
-## 开发者工具：数据（41 页）
-
-| 页面 | 路径 | 用途 |
-|---|---|---|
-| 智能数据工作台 | `/tools/smart-data/` | 数据处理总览：自动识别 JSON/YAML/XML/CSV/INI，聚合本组全部功能 |
-| JSON 格式化 | `/tools/json-format/` | 压缩 JSON 按缩进展开 |
-| JSON 压缩 | `/tools/json-minify/` | JSON 去空白压成一行 |
-| JSON 校验 | `/tools/json-validate/` | 检查 JSON 语法合法性并指出错误位置 |
-| JSON 键排序 | `/tools/json-key-sort/` | 按字母顺序重排对象键 |
-| JSON 字符串化 | `/tools/json-stringify/` | JSON 转成带转义的字符串 |
-| JSON 反字符串化 | `/tools/json-unstringify/` | 转义后的 JSON 字符串还原为对象 |
-| JSON 数组去重 | `/tools/json-array-dedupe/` | 删除数组中的重复元素 |
-| JSON 字段提取 | `/tools/json-pick-fields/` | 只保留指定的字段 |
-| JSON 合并 | `/tools/json-merge/` | 两个 JSON 对象深度合并 |
-| JSON Lines 合并 | `/tools/json-lines-merge/` | 多行 JSON 对象合并成数组 |
-| JSON 转数组 | `/tools/json-to-array/` | 对象的值或键值对转成数组 |
-| JSON 扁平化 | `/tools/json-flatten/` | 嵌套对象拍平成带路径的单层键值对 |
-| JSON 反扁平化 | `/tools/json-unflatten/` | 带路径的扁平键还原成嵌套对象 |
-| JSON 转 YAML | `/tools/json-to-yaml/` | JSON 转 YAML 配置格式 |
-| YAML 转 JSON | `/tools/yaml-to-json/` | YAML 解析成 JSON |
-| JSON 转 XML | `/tools/json-to-xml/` | JSON 对象转 XML 文档 |
-| XML 转 JSON | `/tools/xml-to-json/` | XML 解析成 JSON 对象 |
-| XML 格式化 | `/tools/xml-format/` | XML 按层级缩进展开 |
-| XML 压缩 | `/tools/xml-minify/` | XML 去空白压成一行 |
-| XML 转义 | `/tools/xml-escape/` | `<>&` 等转成 XML 实体 |
-| XML 反转义 | `/tools/xml-unescape/` | XML 实体还原为原始字符 |
-| CSV 转 JSON | `/tools/csv-to-json/` | CSV 表格转 JSON 数组 |
-| JSON 转 CSV | `/tools/json-to-csv/` | JSON 数组转 CSV 表格 |
-| INI 转 JSON | `/tools/ini-to-json/` | INI 配置解析成 JSON |
-| JSON 转 INI | `/tools/json-to-ini/` | JSON 对象写成 INI 配置 |
-| Cookie 转 JSON | `/tools/cookie-to-json/` | Cookie 字符串解析成键值对象 |
-| URL 参数转 JSON | `/tools/url-params-to-json/` | 网址查询参数解析成 JSON |
-| 列表转 JSON | `/tools/list-to-json/` | 每行文本转 JSON 数组 |
-| JSON 转列表 | `/tools/json-to-list/` | JSON 数组转每行一个的文本列表 |
-| JSON 转 JS 对象 | `/tools/json-to-js-object/` | 生成 JavaScript 对象字面量 |
-| JSON 转 TypeScript | `/tools/json-to-typescript/` | 按结构生成 TypeScript 接口 |
-| JSON 转 Go | `/tools/json-to-go/` | 按结构生成 Go 结构体 |
-| JSON 转 Rust | `/tools/json-to-rust/` | 按结构生成 Rust 结构体 |
-| JSON 转 C++ | `/tools/json-to-cpp/` | 按结构生成 C++ 结构体 |
-| JSON 转 Java | `/tools/json-to-java/` | 按结构生成 Java 类 |
-| JSON 转 Kotlin | `/tools/json-to-kotlin/` | 按结构生成 Kotlin 数据类 |
-| JSON 转 C# | `/tools/json-to-csharp/` | 按结构生成 C# 类 |
-| JSON 转 PHP | `/tools/json-to-php/` | 按结构生成 PHP 数组 |
-| JSON 转 SQL 表 | `/tools/json-to-sql-table/` | 按 JSON 数组生成建表与插入语句 |
-| JSON 转 HTML 表格 | `/tools/json-to-html-table/` | JSON 数组渲染成 HTML 表格 |
 
 ## 开发者工具：编解码（20 页）
 
@@ -111,10 +65,8 @@
 
 首页智能粘贴框与各工作台顶部的“智能识别”按内容特征推荐：
 
-- `{"a": 1}` / `[1, 2]` → 智能数据工作台（JSON 格式化）
 - `https://example.com/?a=1` → 智能编解码中心（URL 解析）
 - `eyJ…` → 智能编解码中心（JWT 解码）
-- 含逗号换行的 CSV → 智能数据工作台
 - 含 `%XX` → 智能编解码中心（URL 解码）
 - 纯 Base64 → 智能编解码中心（Base64 解码）
 
@@ -135,6 +87,7 @@
 - 图片的 20 多个单滤镜页（亮度、对比度、饱和度、模糊、锐化、像素化、浮雕、晕影、边框等，已合并进智能图片工作台的处理模式选择器）
 - 智能颜色工作台及 8 个颜色工具：HEX 转 RGB、RGB 转 HEX、RGB 转 HSL、HSL 转 RGB、颜色对比度、颜色亮度、颜色反色、配色板生成
 - 智能文本工作台及 23 个文本工具：字数统计、文本差异对比、行去重、清理行首尾空格、删除空白行、文本清理、列表重复项分析、列表分组切片、名单随机抽取、名单随机分组、标题格式、句首大写、查找替换、Slug 生成、逗号转行、行转逗号、正则转义、唯一单词、正则过滤、批量加前缀、批量加后缀、逐行加引号、子字符串提取
+- 智能数据工作台及 40 个数据工具：JSON 格式化、JSON 压缩、JSON 校验、JSON 键排序、JSON 字符串化、JSON 反字符串化、JSON 数组去重、JSON 字段提取、JSON 合并、JSON Lines 合并、JSON 转数组、JSON 扁平化、JSON 反扁平化、JSON 转 YAML、YAML 转 JSON、JSON 转 XML、XML 转 JSON、XML 格式化、XML 压缩、XML 转义、XML 反转义、CSV 转 JSON、JSON 转 CSV、INI 转 JSON、JSON 转 INI、Cookie 转 JSON、URL 参数转 JSON、列表转 JSON、JSON 转列表、JSON 转 JS 对象、JSON 转 TypeScript、JSON 转 Go、JSON 转 Rust、JSON 转 C++、JSON 转 Java、JSON 转 Kotlin、JSON 转 C#、JSON 转 PHP、JSON 转 SQL 表、JSON 转 HTML 表格
 - 手机自带计算器类功能：表达式计算器、百分比计算、变化率计算、平均数、中位数、求和、随机数、进制转换、数字舍入、单位换算、温度换算、星期查询、日期转时间戳、时间戳转日期、数字格式化、字节换算、BMI 计算、热量估算、小费计算、折扣计算、AA 分账、日期间隔、贷款月供，以及智能计算换算 hub（smart-calc）
 - 大小写切换：转大写、转小写
 - 琐碎排序/反转：行排序、行反转、文本反转；随机颜色；列表随机打乱

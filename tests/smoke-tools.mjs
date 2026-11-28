@@ -4,10 +4,9 @@ import { webcrypto } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 const toolText = fs.readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
-const groupedJsonOperations = ['json-format','json-minify','json-validate','json-to-yaml','yaml-to-json','csv-to-json','json-to-csv','json-key-sort','json-stringify','json-unstringify','json-to-js-object','json-to-csharp','json-to-java','json-to-php','json-pick-fields','json-merge','json-lines-merge','json-to-array','json-flatten','json-unflatten','json-to-xml','xml-to-json','xml-format','xml-minify','xml-escape','xml-unescape','url-params-to-json','json-to-typescript','ini-to-json','json-to-ini','cookie-to-json','json-array-dedupe','json-to-go','json-to-kotlin','json-to-sql-table','json-to-html-table','json-to-rust','json-to-cpp','list-to-json','json-to-list'];
 let passed=0; const failures=[];
-const excludedOps = ['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel','image-lab','json-workbench','smart-codec','smart-security','smart-calc'];
-const operations = [...new Set([...([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1])), ...groupedJsonOperations])].filter(op => !excludedOps.includes(op));
+const excludedOps = ['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel','image-lab','smart-codec','smart-security','smart-calc'];
+const operations = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !excludedOps.includes(op));
 const source = fs.readFileSync(new URL('../public/scripts/tool-engine.js', import.meta.url), 'utf8');
 const mediaSource = fs.readFileSync(new URL('../public/scripts/media-tools.js', import.meta.url), 'utf8');
 const imageEditorSource = fs.readFileSync(new URL('../public/scripts/image-editor.js', import.meta.url), 'utf8');
@@ -21,14 +20,8 @@ const playbackSource = fs.readFileSync(new URL('../src/scripts/media-playback.js
 const sqliteSource = fs.readFileSync(new URL('../src/scripts/sqlite-browser.js', import.meta.url), 'utf8');
 const excelSource = fs.readFileSync(new URL('../src/scripts/excel-tools.js', import.meta.url), 'utf8');
 const samples = {
-  'xml-escape':'<x>',
   'html-encode':'<x>',
   'html-decode':'&lt;x&gt;',
-  'json-format':'{"a":1}',
-  'json-minify':'{ "a": 1 }',
-  'json-validate':'{"ok":true}',
-  'json-to-yaml':'{"site":"demo","enabled":true}',
-  'yaml-to-json':'site: demo\nenabled: true\nitems:\n  - alpha\n  - beta\nmeta:\n  count: 2',
   'url-encode':'hello world',
   'url-decode':'hello%20world',
   'base64-encode':'hello',
@@ -47,21 +40,10 @@ const samples = {
   'hex-encode':'hi',
   'hex-decode':'68 69',
   'unicode-inspect':'中',
-  'csv-to-json':'name,notes\nAlice,\"likes apples, pears\"\nBob,\"said \"\"hello\"\"\"',
-  'json-to-csv':'[{"name":"Alice","notes":"likes apples, pears"}]',
   'password-strength':'Abc123!xyz456',
-  'list-to-json':'a\nb',
-  'json-to-list':'["a","b"]',
-  'json-key-sort':'{"z":1,"a":2}',
-  'json-stringify':'hello',
-  'json-unstringify':'"hello"'
 };
 const controlDefaults = {
-  'xml-root-name':'root',
-  'ts-interface-name':'Root',
   'uuid-count':'5',
-  'json-fields':'id,name',
-  'json-second':'{"nested":{"y":2},"enabled":true}',
   'filter-pattern':'ERROR|WARN',
   'filter-flags':'i',
   'line-prefix':'>> ',
@@ -77,29 +59,19 @@ const controlDefaults = {
 };
 function makeElement(id='') { return {id,value:'',textContent:'',placeholder:'',dataset:{},style:{},children:[],listeners:{},hidden:false,appendChild(el){this.children.push(el)},addEventListener(name,fn){this.listeners[name]=fn},setAttribute(){},select(){},closest(){return null},querySelector(){return null},set innerHTML(v){this._html=v;this.value=String(v).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'")},get innerHTML(){return this._html||''}}; }
 const expectedContains = {
-  'json-to-js-object':'const data = { name: "Alice", age: 30 };',
-  'json-to-csharp':'public class Root',
-  'json-to-java':'public class Root',
-  'json-to-php':'$data = [',
-  'json-pick-fields':'"name": "Alice"',
-  'json-merge':'"y": 2',
-  'json-lines-merge':'"id": 2',
-  'json-to-array':'1,',
   'base64-encode':'aGVsbG8=',
   'url-encode':'hello%20world',
   'querystring-parse':'"a": "1"',
-  'json-to-csv':'"likes apples, pears"',
-  'yaml-to-json':'"items": [\n    "alpha",\n    "beta"\n  ]'
 };
-Object.assign(samples, {'base64url-encode':'hello', 'base64url-decode':'aGVsbG8', 'json-flatten':'{"user":{"name":"Ada","tags":["a","b"]}}', 'json-unflatten':'{"/user/name":"Ada","/user/tags/0":"a","/user/tags/1":"b"}', 'xml-unescape':'&lt;root&gt;Tom &amp; Jerry&#33;&lt;/root&gt;', 'json-to-xml':'{"name":"Ada","active":true}', 'xml-to-json':'<root><name>Ada</name><id>3</id></root>', 'xml-format':'<root><name>Ada</name></root>', 'xml-minify':'<root>\n <name>Ada</name>\n</root>', 'url-params-to-json':'https://example.com/?a=1&a=2&b=x', 'json-to-typescript':'{"name":"Ada","age":30,"profile":{"active":true}}', 'uuid-bulk':'generate', 'ini-to-json':'app_name=Demo\ndebug=true\n[database]\nhost=localhost\nport=5432', 'json-to-ini':'{"app_name":"Demo","database":{"host":"localhost","port":5432}}'});
-Object.assign(samples, {"json-to-js-object":"{\"name\":\"Alice\",\"age\":30}", "json-to-csharp":"{\"name\":\"Alice\",\"age\":30}", "json-to-java":"{\"name\":\"Alice\",\"age\":30}", "json-to-php":"{\"name\":\"Alice\",\"age\":30}", "json-pick-fields":"[{\"id\":1,\"name\":\"Alice\",\"secret\":\"x\"}]", "json-merge":"{\"a\":1,\"nested\":{\"x\":1}}", "json-lines-merge":"{\"id\":1}\n{\"id\":2}", "json-to-array":"{\"a\":1,\"b\":2}", });
-Object.assign(expectedContains, {'json-to-xml':'<root>', 'xml-to-json':'"root"', 'xml-format':'<root>', 'xml-minify':'<root><name>Ada</name></root>', 'url-params-to-json':'"a": [\n    "1",\n    "2"', 'json-to-typescript':'export interface Root', 'uuid-bulk':'-'});
+Object.assign(samples, {'base64url-encode':'hello', 'base64url-decode':'aGVsbG8', 'uuid-bulk':'generate'});
+
+Object.assign(expectedContains, {'uuid-bulk':'-'});
 Object.assign(expectedContains, {});
-Object.assign(expectedContains, {'ini-to-json':'"database": {', 'json-to-ini':'[database]', 'cookie-to-json':'"theme": "dark"', 'json-array-dedupe':'"a": 1', 'json-to-go':'type Root struct', 'json-to-kotlin':'data class Root', 'json-to-sql-table':'CREATE TABLE "items"', 'json-to-html-table':'<table>'});
-Object.assign(samples, {"cookie-to-json":"session=abc%20123; theme=dark; session=xyz", "json-array-dedupe":"[1,1,{\"a\":1},{\"a\":1}]", "json-to-go":"{\"name\":\"Ada\",\"age\":30}", "json-to-kotlin":"{\"name\":\"Ada\",\"active\":true}", "json-to-sql-table":"[{\"id\":1,\"name\":\"Ada\",\"active\":true}]", "json-to-html-table":"[{\"name\":\"Ada\"},{\"name\":\"Lin\",\"age\":30}]"});
-Object.assign(expectedContains, {"cookie-to-json":"\"theme\": \"dark\"", "json-array-dedupe":"\"a\": 1", "json-to-go":"type Root struct", "json-to-kotlin":"data class Root", "json-to-sql-table":"CREATE TABLE \"items\"", "json-to-html-table":"<table>"});
-Object.assign(samples, {"unicode-escape":"Hi", "unicode-unescape":"\\u4e2d\\u6587", "json-to-rust":"{\"name\":\"Ada\",\"active\":true}", "json-to-cpp":"{\"name\":\"Ada\",\"age\":30}"});
-Object.assign(expectedContains, {"unicode-escape":"\\u0048\\u0069", "unicode-unescape":"中文", "json-to-rust":"pub struct Root", "json-to-cpp":"struct Root"});
+
+
+
+Object.assign(samples, {"unicode-escape":"Hi", "unicode-unescape":"\\u4e2d\\u6587"});
+Object.assign(expectedContains, {"unicode-escape":"\\u0048\\u0069", "unicode-unescape":"中文"});
 const catalogSlugs = [...toolText.matchAll(/"slug":\s*"([^"]+)"/g)].map(m => m[1]);
 const duplicateSlugs = catalogSlugs.filter((slug,index) => catalogSlugs.indexOf(slug) !== index);
 if (duplicateSlugs.length) failures.push({op:'duplicate tool slugs',status:'FAIL',detail:[...new Set(duplicateSlugs)].join(', ')});
@@ -107,7 +79,7 @@ if (toolText.includes('image-remove-background') || toolText.includes('在线抠
 if (toolText.includes('image-mirror') || toolText.includes('镜像图片生成器')) failures.push({op:'removed image mirror generator catalog',status:'FAIL',detail:'镜像图片生成器仍出现在工具目录中'});
 if (toolText.includes('image-sepia') || toolText.includes('棕褐色调滤镜')) failures.push({op:'removed sepia filter catalog',status:'FAIL',detail:'棕褐色调滤镜仍出现在工具目录中'});
 if (toolText.includes('"slug": "uuid-gen"') || toolText.includes('"slug": "smart-qr"')) failures.push({op:'removed single UUID / smart-qr catalog',status:'FAIL',detail:'单个 UUID 生成或 smart-qr 仍出现在工具目录中'});
-const removedSlugs = ['smart-calc','calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle','date-diff','loan-payment','smart-color','color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-luminance','color-invert','color-palette','smart-text','text-count','text-diff','line-dedupe','trim-lines','blank-lines','text-clean','list-duplicates','list-chunk','list-random-pick','list-group-random','case-title','case-sentence','text-replace','text-to-slug','comma-to-lines','lines-to-comma','text-escape-regex','text-unique-words','text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract'];
+const removedSlugs = ['smart-calc','calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle','date-diff','loan-payment','smart-color','color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-luminance','color-invert','color-palette','smart-text','text-count','text-diff','line-dedupe','trim-lines','blank-lines','text-clean','list-duplicates','list-chunk','list-random-pick','list-group-random','case-title','case-sentence','text-replace','text-to-slug','comma-to-lines','lines-to-comma','text-escape-regex','text-unique-words','text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract','smart-data','json-format','json-minify','json-validate','json-key-sort','json-stringify','json-unstringify','json-array-dedupe','json-pick-fields','json-merge','json-lines-merge','json-to-array','json-flatten','json-unflatten','json-to-yaml','yaml-to-json','json-to-xml','xml-to-json','xml-format','xml-minify','xml-escape','xml-unescape','csv-to-json','json-to-csv','ini-to-json','json-to-ini','cookie-to-json','url-params-to-json','list-to-json','json-to-list','json-to-js-object','json-to-typescript','json-to-go','json-to-rust','json-to-cpp','json-to-java','json-to-kotlin','json-to-csharp','json-to-php','json-to-sql-table','json-to-html-table'];
 const stillPresent = removedSlugs.filter(slug => toolText.includes(`"slug": "${slug}"`));
 if (stillPresent.length) failures.push({op:'removed tools catalog',status:'FAIL',detail:`已删除功能仍出现在工具目录中：${stillPresent.join(', ')}`});
 if (operations.includes('uuid-gen')) failures.push({op:'removed single UUID operation',status:'FAIL',detail:'uuid-gen 仍出现在待测 operations 中'});
@@ -118,14 +90,15 @@ if (['date-diff','loan-payment'].some(s => toolText.includes(s) || source.includ
 if (['smart-color','color-workbench','color-hex-rgb','color-rgb-hex','color-rgb-hsl','color-hsl-rgb','color-contrast','color-luminance','color-invert','color-palette'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'removed color tools',status:'FAIL',detail:'智能颜色工作台或颜色工具仍残留在 tools.ts、tool-engine.js、工具页或首页中'});
 // 文本工具已整体删除：smart-text 及 23 个文本子功能不得出现在目录、引擎、工具页、首页中
 if (['smart-text','text-workbench','text-count','text-diff','line-dedupe','trim-lines','blank-lines','text-clean','list-duplicates','list-chunk','list-random-pick','list-group-random','case-title','case-sentence','text-replace','text-to-slug','comma-to-lines','lines-to-comma','text-escape-regex','text-unique-words','text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'removed text tools',status:'FAIL',detail:'文本工具仍残留在 tools.ts、tool-engine.js、工具页或首页中'});
-const declaredOps = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel' ,'image-lab','json-workbench','smart-codec','smart-security','smart-calc'].includes(op));
+// 数据工具已整体删除：smart-data 及 40 个数据子功能不得出现在目录、引擎、工具页、首页中
+if (['smart-data','json-workbench','json-format','json-minify','json-validate','json-key-sort','json-stringify','json-unstringify','json-array-dedupe','json-pick-fields','json-merge','json-lines-merge','json-to-array','json-flatten','json-unflatten','json-to-yaml','yaml-to-json','json-to-xml','xml-to-json','xml-format','xml-minify','xml-escape','xml-unescape','csv-to-json','json-to-csv','ini-to-json','json-to-ini','cookie-to-json','url-params-to-json','list-to-json','json-to-list','json-to-js-object','json-to-typescript','json-to-go','json-to-rust','json-to-cpp','json-to-java','json-to-kotlin','json-to-csharp','json-to-php','json-to-sql-table','json-to-html-table'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'removed data tools',status:'FAIL',detail:'数据工具仍残留在 tools.ts、tool-engine.js、工具页或首页中'});
+const declaredOps = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel' ,'image-lab','smart-codec','smart-security','smart-calc'].includes(op));
 const cases = new Set([...source.matchAll(/case '([^']+)'/g)].map(m => m[1]));
 const unmapped = declaredOps.filter(op => !cases.has(op));
 if(unmapped.length) failures.push({op:'catalog coverage',status:'FAIL',detail:`Missing handlers: ${unmapped.join(', ')}`});
 const allToolOps = new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]));
 const extraCases = [...cases].filter(c => !allToolOps.has(c));
 if (extraCases.length) failures.push({op:'dead engine cases',status:'FAIL',detail:`引擎里有无页面/下拉引用的 case：${extraCases.join(', ')}`});
-if (!pageSource.includes('id="json-operation"') || !toolText.includes('"operation": "json-workbench"')) failures.push({op:'JSON workbench UI coverage',status:'FAIL',detail:'Missing unified JSON selector or editor'});
 // 图片处理单独成大列：首页有图片专区，图片工具不再混在普通分组里；颜色工具已删除
 if (!indexSource.includes('id="visual"') || !indexSource.includes('图片处理') || !indexSource.includes('otherGroups.map') || indexSource.includes('groups.map(g => <section') || indexSource.includes('图片与颜色处理') || indexSource.includes('智能颜色工作台') || indexSource.includes('color-workbench')) failures.push({op:'Image featured section',status:'FAIL',detail:'Missing dedicated image section on homepage or color tools still present'});
 for (const op of operations) {

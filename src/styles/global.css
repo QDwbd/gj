@@ -307,28 +307,8 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:32px 24px
 
 
 
-/* JSON 状态 / 校验卡 */
-.json-status-bar{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin:0 0 14px;background:var(--surface);color:var(--muted)}
-.json-status-bar.is-ok{color:#1d7a4a;background:#e7f7ee;border-color:#bfe8cf}
-.json-status-bar.is-bad{color:#b3261e;background:#fdecea;border-color:#f5c6c0}
-.validate-card{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin:0 0 16px}
-.validate-card strong{font-size:20px;letter-spacing:-.5px}
-.validate-card span{font-size:11px;color:var(--muted)}
-.validate-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--surface-2);font-size:26px;font-weight:800;flex:none}
-.validate-mark.ok{background:#e7f7ee;color:#1d7a4a}
-.validate-mark.bad{background:#fdecea;color:#b3261e}
 
-/* 表格预览 */
-.table-preview{margin:0 0 16px;overflow:auto}
-.table-preview table{width:100%;border-collapse:collapse;font-size:12px;background:var(--card)}
-.table-preview th,.table-preview td{border:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}
-.table-preview th{background:var(--surface-2);font-weight:700}
-.table-preview .muted{margin:8px 0 0}
 
-/* 代码生成 */
-.codegen-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
-.codegen-lang{font-size:12px;font-weight:800;color:#4f63dc;background:#eef1ff;border-radius:20px;padding:7px 13px}
-[data-theme="dark"] .codegen-lang{background:#232c4a;color:#9db0ff}
 
 /* JWT / URL 键值表 */
 .jwt-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}

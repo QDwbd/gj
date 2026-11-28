@@ -5,7 +5,7 @@ export function getStaticPaths() {
   return tools.map(tool => ({ params: { slug: tool.slug }, props: { tool } }));
 }
 const { tool } = Astro.props;
-const HUB_OPS = ['json-workbench','smart-codec','smart-security'];
+const HUB_OPS = ['smart-codec','smart-security'];
 const isGeneric = HUB_OPS.includes(tool.operation);
 const isFileTool = ['smart-image','smart-pdf','smart-file','smart-db'].includes(tool.slug);
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
@@ -15,25 +15,9 @@ const children = isGeneric ? tools.filter(t => t.category === tool.category && t
 const sameCat = tools.filter(t => t.slug !== tool.slug && t.category === tool.category);
 const related = [...sameCat.filter(t => !HUB_OPS.includes(t.operation)), ...sameCat.filter(t => HUB_OPS.includes(t.operation)), ...tools.filter(t => t.slug !== tool.slug && t.category !== tool.category)].slice(0, 3);
 // 这些页的参数输入框放在量身区域顶部，隐藏引擎的通用 #tool-controls 区（引擎去重后仍能读到量身输入框）。
-const hideControls = ['uuid-bulk','json-pick-fields','json-merge','json-to-xml','json-to-typescript','json-to-go','json-to-kotlin','json-to-rust','json-to-cpp','json-to-sql-table','hmac-sha256'].includes(op);
-const INTERCHANGE_OPS = ['csv-to-json','json-to-csv','json-to-yaml','yaml-to-json','json-to-xml','xml-to-json','ini-to-json','json-to-ini','list-to-json','json-to-list'];
-const CODEGEN: Record<string, { lang: string; ext: string }> = {
-  'json-to-js-object': { lang: 'JavaScript', ext: '.js' },
-  'json-to-typescript': { lang: 'TypeScript', ext: '.ts' },
-  'json-to-go': { lang: 'Go', ext: '.go' },
-  'json-to-rust': { lang: 'Rust', ext: '.rs' },
-  'json-to-cpp': { lang: 'C++', ext: '.cpp' },
-  'json-to-java': { lang: 'Java', ext: '.java' },
-  'json-to-kotlin': { lang: 'Kotlin', ext: '.kt' },
-  'json-to-csharp': { lang: 'C#', ext: '.cs' },
-  'json-to-php': { lang: 'PHP', ext: '.php' },
-  'json-to-sql-table': { lang: 'SQL', ext: '.sql' },
-  'json-to-html-table': { lang: 'HTML', ext: '.html' },
-};
-const isCodegen = Object.prototype.hasOwnProperty.call(CODEGEN, op);
+const hideControls = ['uuid-bulk','hmac-sha256'].includes(op);
 const CODEC_SWAP: Record<string, string> = { 'url-encode': 'url-decode', 'url-decode': 'url-encode', 'base64-encode': 'base64-decode', 'base64-decode': 'base64-encode', 'base64url-encode': 'base64url-decode', 'base64url-decode': 'base64url-encode', 'hex-encode': 'hex-decode', 'hex-decode': 'hex-encode', 'binary-encode': 'binary-decode', 'binary-decode': 'binary-encode', 'unicode-escape': 'unicode-unescape', 'unicode-unescape': 'unicode-escape', 'html-encode': 'html-decode', 'html-decode': 'html-encode' };
 const HINTS: Record<string, string> = {
-  'json-validate': '粘贴 JSON，立即校验是否有效，并显示错误原因。',
   'jwt-decode': '粘贴 JWT（eyJ 开头），解码 Header 与 Payload；不验证签名。',
   'url-parse': '粘贴完整 URL，拆解协议、主机、路径与参数。',
   'password-gen': '拖动滑块调长度，勾选字符集，生成 5 条随机密码。',
@@ -256,8 +240,6 @@ const HINTS: Record<string, string> = {
 
     {showGeneric && <section class={`workbench${hideControls ? ' hide-controls' : ''}`} data-operation={tool.operation} data-tool-name={tool.name}>
       <div class="workbench-head"><div><span class="status-dot"></span><strong>{isGeneric ? '在线工作台' : tool.name}</strong></div><span class="privacy-label">在浏览器中处理</span></div>
-      {tool.operation === 'json-workbench' && <div class="text-tool-intro"><div><span class="text-tool-kicker">JSON & DATA WORKSPACE</span><strong>JSON 与数据格式处理中心</strong><small>格式整理、结构转换、字段处理和代码模型生成集中完成</small></div><span class="text-local-badge">本地处理 · 不上传数据</span></div>}
-      {tool.operation === 'json-workbench' && <label class="field-label" for="json-operation">选择处理功能</label>}
       {tool.operation === 'smart-codec' && <div class="text-tool-intro"><div><span class="text-tool-kicker">SMART CODEC</span><strong>粘贴即识别的编解码中心</strong><small>自动识别 Base64、URL、JWT、十六进制等格式，也可以手动选择</small></div><span class="text-local-badge">本地处理 · 不上传数据</span></div>}
       {tool.operation === 'smart-codec' && <label class="field-label" for="codec-operation">选择编解码功能（auto 为智能识别）</label>}
       {tool.operation === 'smart-codec' && <select id="codec-operation" class="text-operation-select">
@@ -271,12 +253,6 @@ const HINTS: Record<string, string> = {
       {tool.operation === 'smart-security' && <select id="security-operation" class="text-operation-select">
         <option value="password-gen">随机密码生成器</option><option value="uuid-bulk">批量 UUID 生成</option><option value="password-strength">密码强度检查</option><option value="hash-sha256">SHA-256 计算</option><option value="hash-sha1">SHA-1 计算</option><option value="hash-sha512">SHA-512 计算</option><option value="hmac-sha256">HMAC-SHA256</option>
       </select>}
-      {tool.operation === 'json-workbench' && <select id="json-operation" class="text-operation-select">
-        <optgroup label="JSON 基础"><option value="json-format">JSON 格式化</option><option value="json-minify">JSON 压缩</option><option value="json-validate">JSON 校验</option><option value="json-key-sort">JSON 键排序</option><option value="json-stringify">JSON 字符串化</option><option value="json-unstringify">JSON 字符串还原</option><option value="json-array-dedupe">JSON 数组去重</option></optgroup>
-        <optgroup label="JSON 结构处理"><option value="json-pick-fields">JSON 字段提取</option><option value="json-merge">JSON 深度合并</option><option value="json-lines-merge">JSON Lines 合并</option><option value="json-to-array">JSON 对象转数组</option><option value="json-flatten">JSON 展平</option><option value="json-unflatten">JSON 还原嵌套结构</option></optgroup>
-        <optgroup label="格式互转"><option value="json-to-yaml">JSON 转 YAML</option><option value="yaml-to-json">YAML 转 JSON</option><option value="json-to-xml">JSON 转 XML</option><option value="xml-to-json">XML 转 JSON</option><option value="xml-format">XML 格式化</option><option value="xml-minify">XML 压缩</option><option value="xml-escape">XML 转义</option><option value="xml-unescape">XML 反转义</option><option value="csv-to-json">CSV 转 JSON</option><option value="json-to-csv">JSON 转 CSV</option><option value="ini-to-json">INI 转 JSON</option><option value="json-to-ini">JSON 转 INI</option><option value="cookie-to-json">Cookie 转 JSON</option><option value="url-params-to-json">URL 参数转 JSON</option><option value="list-to-json">列表转 JSON</option><option value="json-to-list">JSON 数组转列表</option></optgroup>
-        <optgroup label="代码模型生成"><option value="json-to-js-object">JSON 转 JavaScript 对象</option><option value="json-to-typescript">JSON 转 TypeScript 接口</option><option value="json-to-go">JSON 转 Go struct</option><option value="json-to-rust">JSON 转 Rust struct</option><option value="json-to-cpp">JSON 转 C++ struct</option><option value="json-to-java">JSON 转 Java 模型</option><option value="json-to-kotlin">JSON 转 Kotlin data class</option><option value="json-to-csharp">JSON 转 C# 模型</option><option value="json-to-php">JSON 转 PHP 数组</option><option value="json-to-sql-table">JSON 转 SQL 建表语句</option><option value="json-to-html-table">JSON 转 HTML 表格</option></optgroup>
-      </select>}
 
       {!isGeneric && HINTS[op] && <p class="bespoke-hint">{HINTS[op]}</p>}
 
@@ -285,21 +261,8 @@ const HINTS: Record<string, string> = {
 
 
 
-      {['json-format','json-minify','json-validate'].includes(op) && <div id="json-status-bar" class="json-status-bar" role="status">等待输入</div>}
-      {['json-format','json-minify'].includes(op) && <div class="bespoke-actions"><button id="download-json" class="secondary-button" type="button">下载 .json</button></div>}
 
-      {op === 'json-pick-fields' && <div class="param-row"><label class="param-field">要提取的字段（逗号分隔）<input id="json-fields" type="text" value="id,name" placeholder="例如 id,name" /></label></div>}
-      {op === 'json-merge' && <div><label class="field-label" for="json-second">第二份 JSON（合并到第一份）</label><textarea id="json-second" rows="4" spellcheck="false" placeholder="{}"></textarea></div>}
-      {op === 'json-to-xml' && <div class="param-row"><label class="param-field">XML 根节点名称<input id="xml-root-name" type="text" value="root" placeholder="例如 root" /></label></div>}
 
-      {isCodegen && <div>
-        <div class="codegen-bar"><span class="codegen-lang">{CODEGEN[op].lang}</span><button id="download-code" class="secondary-button" type="button" data-ext={CODEGEN[op].ext}>下载文件（{CODEGEN[op].ext}）</button></div>
-        <div class="param-row">
-          {op === 'json-to-typescript' && <label class="param-field">根接口名称<input id="ts-interface-name" type="text" value="Root" placeholder="例如 Root" /></label>}
-          {['json-to-go','json-to-kotlin','json-to-rust','json-to-cpp'].includes(op) && <label class="param-field">类型名称<input id="model-name" type="text" value="Root" placeholder="例如 Root" /></label>}
-          {op === 'json-to-sql-table' && <label class="param-field">表名<input id="sql-table-name" type="text" value="items" placeholder="例如 items" /></label>}
-        </div>
-      </div>}
 
       {!isGeneric && CODEC_SWAP[op] && <div class="bespoke-actions"><button id="swap-codec" class="secondary-button" type="button" data-sibling={CODEC_SWAP[op]}>⇄ 交换编解码方向</button><span class="muted">跳到{CODEC_SWAP[op]}，带上当前输入</span></div>}
 
@@ -338,8 +301,6 @@ const HINTS: Record<string, string> = {
 
       <div class="text-tool-actions"><button id="run-tool" class="primary-button" type="button">运行工具 <span>→</span></button><span id="tool-status" role="status">等待输入</span></div>
 
-      {op === 'json-validate' && <div id="validate-card" class="validate-card"><span class="validate-mark">?</span><strong>等待校验</strong></div>}
-      {INTERCHANGE_OPS.includes(op) && <div id="table-preview" class="table-preview" hidden></div>}
       {op === 'jwt-decode' && <div id="jwt-cards" class="jwt-cards"><div class="jwt-card"><h3>Header</h3><pre id="jwt-header"></pre></div><div class="jwt-card"><h3>Payload</h3><pre id="jwt-payload"></pre></div></div>}
       {op === 'url-parse' && <table class="kv-table"><tbody id="url-table-body"></tbody></table>}
       {op === 'password-gen' && <div id="pw-list" class="pw-list"></div>}
@@ -398,14 +359,7 @@ const HINTS: Record<string, string> = {
         if (!input) { fill.hidden = true; }
         else fill.addEventListener('click', function () {
           var op = (document.querySelector('.workbench') || {}).dataset ? document.querySelector('.workbench').dataset.operation : '';
-          var samples = { 'json-workbench': '{\n  "name": "Alice",\n  "count": 3\n}', 'smart-codec': 'aGVsbG8=', 'smart-security': 'generate',
-            'json-format': '{\n  "name": "Alice",\n  "count": 3\n}', 'json-minify': '{\n  "name": "Alice",\n  "count": 3\n}', 'json-validate': '{\n  "ok": true\n}',
-            'json-to-yaml': '{\n  "site": "demo",\n  "enabled": true\n}', 'yaml-to-json': 'site: demo\nenabled: true', 'json-to-csv': '[{"name":"Alice","age":30},{"name":"Bob","age":28}]',
-            'csv-to-json': 'name,age\nAlice,30\nBob,28', 'json-to-typescript': '{\n  "name": "Alice",\n  "age": 30\n}', 'json-to-go': '{\n  "name": "Ada",\n  "age": 30\n}',
-            'json-to-sql-table': '[{"id":1,"name":"Ada"}]', 'json-to-html-table': '[{"name":"Ada","age":30}]', 'json-pick-fields': '[{"id":1,"name":"Alice","secret":"x"}]',
-            'json-merge': '{"a":1,"nested":{"x":1}}', 'json-to-xml': '{"name":"Ada","active":true}', 'xml-to-json': '<root><name>Ada</name><id>3</id></root>',
-            'ini-to-json': 'app=Demo\n[database]\nhost=localhost', 'json-to-ini': '{"app":"Demo","database":{"host":"localhost"}}',
-            'list-to-json': 'apple\nbanana\norange', 'json-to-list': '["apple","banana"]',
+          var samples = { 'smart-codec': 'aGVsbG8=', 'smart-security': 'generate',
             'url-encode': 'hello world 你好', 'url-decode': 'hello%20world', 'base64-encode': 'Hello, world!', 'base64-decode': 'aGVsbG8=',
             'base64url-encode': 'Hello, world!', 'base64url-decode': 'aGVsbG8', 'hex-encode': 'Hello', 'hex-decode': '48 65 6c 6c 6f',
             'binary-encode': 'Hi', 'binary-decode': '01001000 01101001', 'unicode-escape': '你好', 'unicode-unescape': '\\u4f60\\u597d', 'unicode-inspect': '你好A',
@@ -415,7 +369,6 @@ const HINTS: Record<string, string> = {
             'password-gen': 'generate', 'password-strength': 'Tr0ub4dor&3x', 'uuid-bulk': 'generate',
             'hash-sha256': 'hello', 'hash-sha1': 'hello', 'hash-sha512': 'hello', 'hmac-sha256': 'hello' };
           input.value = samples[op] || 'Hello, world!';
-          if (op === 'json-merge') { var js = document.getElementById('json-second'); if (js) js.value = '{"b":2,"nested":{"y":2}}'; }
           input.dispatchEvent(new Event('input', { bubbles: true }));
           input.focus();
           var runBtn = document.getElementById('run-tool');
@@ -459,56 +412,6 @@ const HINTS: Record<string, string> = {
         var inVal = input.value, outVal = output.value;
         var done = status.textContent === '处理完成';
         var failed = status.textContent === '处理失败';
-        var jsonBar = $('json-status-bar');
-        if (jsonBar) {
-          if (done) {
-            var ok = false;
-            if (op === 'json-validate') ok = outVal.indexOf('有效') >= 0;
-            else { try { JSON.parse(outVal); ok = true; } catch (e) { ok = false; } }
-            jsonBar.textContent = ok ? '✓ JSON 有效' : '✗ JSON 无效：' + (meta.textContent || '请检查格式');
-            jsonBar.classList.toggle('is-ok', ok); jsonBar.classList.toggle('is-bad', !ok);
-          } else if (failed) {
-            jsonBar.textContent = '✗ 无效：' + (meta.textContent || '请检查输入格式');
-            jsonBar.classList.add('is-bad'); jsonBar.classList.remove('is-ok');
-          } else { jsonBar.textContent = '等待输入'; jsonBar.classList.remove('is-ok'); jsonBar.classList.remove('is-bad'); }
-        }
-        var vCard = $('validate-card');
-        if (vCard) {
-          if (done) {
-            var okV = outVal.indexOf('有效') >= 0;
-            vCard.innerHTML = okV ? '<span class="validate-mark ok">✓</span><strong>JSON 有效</strong>' : '<span class="validate-mark bad">✗</span><strong>JSON 无效</strong><span>' + esc(meta.textContent || '') + '</span>';
-          } else if (failed) vCard.innerHTML = '<span class="validate-mark bad">✗</span><strong>JSON 无效</strong><span>' + esc(meta.textContent || '') + '</span>';
-          else vCard.innerHTML = '<span class="validate-mark">?</span><strong>等待校验</strong>';
-        }
-        var tablePrev = $('table-preview');
-        if (tablePrev) {
-          tablePrev.innerHTML = ''; tablePrev.hidden = true;
-          if (done && outVal) {
-            if (op === 'csv-to-json') {
-              try {
-                var rows = JSON.parse(outVal);
-                if (Array.isArray(rows) && rows.length) {
-                  var cols = [];
-                  rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (cols.indexOf(k) < 0) cols.push(k); }); });
-                  var html = '<table><thead><tr>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
-                  rows.slice(0, 5).forEach(function (r) { html += '<tr>' + cols.map(function (c) { return '<td>' + esc(r[c] == null ? '' : String(r[c])) + '</td>'; }).join('') + '</tr>'; });
-                  tablePrev.innerHTML = html + '</tbody></table><p class="muted">仅预览前 5 行；完整结果见上方文本框。</p>';
-                  tablePrev.hidden = false;
-                }
-              } catch (e) {}
-            } else if (op === 'json-to-csv') {
-              var lines = outVal.split(/\r?\n/).filter(Boolean);
-              if (lines.length > 1) {
-                var parseRow = function (line) { return line.split(',').map(function (c) { return c.replace(/^"|"$/g, '').replace(/""/g, '"'); }); };
-                var head = parseRow(lines[0]);
-                var html2 = '<table><thead><tr>' + head.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
-                lines.slice(1, 6).forEach(function (line) { html2 += '<tr>' + parseRow(line).map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; });
-                tablePrev.innerHTML = html2 + '</tbody></table><p class="muted">仅预览前 5 行；完整结果见上方文本框。</p>';
-                tablePrev.hidden = false;
-              }
-            }
-          }
-        }
         var jwtH = $('jwt-header');
         if (jwtH) {
           var jwtP = $('jwt-payload');
@@ -568,12 +471,10 @@ const HINTS: Record<string, string> = {
       input.addEventListener('input', function () {
         if (AUTO_RUN.indexOf(op) >= 0) debounceRun();
       });
-      ['json-fields','secret-key','model-name','ts-interface-name','xml-root-name','sql-table-name'].forEach(function (id) {
+      ['secret-key'].forEach(function (id) {
         var el = $(id);
         if (el) el.addEventListener('input', function () { debounceRun(); });
       });
-      var jsonSecond = $('json-second');
-      if (jsonSecond) jsonSecond.addEventListener('input', function () { debounceRun(600); });
       var uuidCount = $('uuid-count');
       if (uuidCount) uuidCount.addEventListener('input', function () { $('uuid-count-value').textContent = uuidCount.value; debounceRun(); });
       var pwLength = $('pw-length');
@@ -583,10 +484,6 @@ const HINTS: Record<string, string> = {
       if (swapCodec) swapCodec.addEventListener('click', function () {
         location.href = '/tools/' + swapCodec.dataset.sibling + '/?q=' + encodeURIComponent(input.value);
       });
-      var dlJson = $('download-json');
-      if (dlJson) dlJson.addEventListener('click', function () { downloadFile('result.json', output.value); });
-      var dlCode = $('download-code');
-      if (dlCode) dlCode.addEventListener('click', function () { downloadFile('result' + (dlCode.dataset.ext || '.txt'), output.value); });
       var dlUuids = $('download-uuids');
       if (dlUuids) dlUuids.addEventListener('click', function () { downloadFile('uuids.txt', output.value); });
       function bindCopyBtn(id, getText) {
