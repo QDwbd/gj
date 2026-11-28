@@ -34,16 +34,16 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
 
     <div class="smart-paste" id="smart-paste">
       <label class="field-label" for="smart-paste-input">智能粘贴框</label>
-      <textarea id="smart-paste-input" rows="4" spellcheck="false" placeholder="粘贴任意内容：JSON、URL、Base64、JWT、HEX 颜色、CSV、日期……"></textarea>
+      <textarea id="smart-paste-input" rows="4" spellcheck="false" placeholder="粘贴任意内容：JSON、URL、Base64、JWT、HEX 颜色、CSV……"></textarea>
       <div class="smart-paste-actions">
         <button id="smart-paste-go" class="primary-button" type="button">✦ 智能识别并前往</button>
         <button id="smart-paste-clear" class="secondary-button" type="button">清空</button>
         <span id="smart-paste-result" role="status"></span>
       </div>
-      <div class="smart-paste-hints"><span>JSON → 数据工作台</span><span>URL / JWT → 编解码中心</span><span>#4263EB → 颜色工作台</span><span>CSV → 数据工作台</span><span>日期 → 日期间隔</span></div>
+      <div class="smart-paste-hints"><span>JSON → 数据工作台</span><span>URL / JWT → 编解码中心</span><span>#4263EB → 颜色工作台</span><span>CSV → 数据工作台</span></div>
     </div>
 
-    <label class="search-wrap"><span>⌕</span><input id="tool-search" type="search" placeholder="搜索工具，例如 JSON、PDF、二维码、贷款月供…" autocomplete="off" /><kbd>⌕ 搜索</kbd></label>
+    <label class="search-wrap"><span>⌕</span><input id="tool-search" type="search" placeholder="搜索工具，例如 JSON、PDF、二维码、批量 UUID…" autocomplete="off" /><kbd>⌕ 搜索</kbd></label>
     <div class="hero-stats"><span><b>{hubs.length}</b> 个智能工作台</span><span><b>{tools.length}</b> 个工具</span><span><b>100%</b> 本地处理</span><span><b>0</b> 次安装</span></div>
   </section>
 
@@ -156,7 +156,6 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
         if (s.indexOf('\n') > 0 && s.split('\n')[0].indexOf(',') >= 0) return { slug: 'smart-data', op: 'csv-to-json', label: 'CSV → 智能数据工作台' };
         if (/%[0-9a-fA-F]{2}/.test(s)) return { slug: 'smart-codec', op: 'url-decode', label: 'URL 编码文本 → 智能编解码中心' };
         if (/^(?:[A-Za-z0-9+/]{4})+(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(s) && s.length >= 8) return { slug: 'smart-codec', op: 'base64-decode', label: 'Base64 → 智能编解码中心' };
-        if (/^\d{4}-\d{2}-\d{2}/.test(s)) return { slug: 'date-diff', op: 'date-diff', label: '日期 → 日期间隔计算' };
         return { slug: 'smart-text', op: 'text-count', label: '文本 → 智能文本工作台' };
       }
       var pasteInput = document.querySelector('#smart-paste-input');

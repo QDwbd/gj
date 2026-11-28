@@ -15,7 +15,7 @@ const children = isGeneric ? tools.filter(t => t.category === tool.category && t
 const sameCat = tools.filter(t => t.slug !== tool.slug && t.category === tool.category);
 const related = [...sameCat.filter(t => !HUB_OPS.includes(t.operation)), ...sameCat.filter(t => HUB_OPS.includes(t.operation)), ...tools.filter(t => t.slug !== tool.slug && t.category !== tool.category)].slice(0, 3);
 // 这些页的参数输入框放在量身区域顶部，隐藏引擎的通用 #tool-controls 区（引擎去重后仍能读到量身输入框）。
-const hideControls = ['text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract','text-replace','uuid-bulk','date-diff','json-pick-fields','json-merge','json-to-xml','json-to-typescript','json-to-go','json-to-kotlin','json-to-rust','json-to-cpp','json-to-sql-table','hmac-sha256'].includes(op);
+const hideControls = ['text-filter','text-prefix','text-suffix','text-wrap-quotes','substring-extract','text-replace','uuid-bulk','json-pick-fields','json-merge','json-to-xml','json-to-typescript','json-to-go','json-to-kotlin','json-to-rust','json-to-cpp','json-to-sql-table','hmac-sha256'].includes(op);
 const LINE_OPS = ['line-dedupe','trim-lines','blank-lines','text-clean'];
 const CONVERT_OPS = ['case-title','case-sentence','comma-to-lines','lines-to-comma','text-escape-regex','text-unique-words','text-to-slug'];
 const LIST_OPS = ['list-chunk','list-random-pick','list-group-random'];
@@ -44,8 +44,6 @@ const HINTS: Record<string, string> = {
   'url-parse': '粘贴完整 URL，拆解协议、主机、路径与参数。',
   'password-gen': '拖动滑块调长度，勾选字符集，生成 5 条随机密码。',
   'uuid-bulk': '拖动滑块选数量，批量生成 UUID，可下载或一键复制。',
-  'loan-payment': '拖动滑块调本金、年利率与年限，月供、总利息与总还款实时算出。',
-  'date-diff': '选两个日期，相差天数、周数与月数实时算出。',
   'color-contrast': '输入两种 HEX 颜色，实时预览 Aa 文字并给出 WCAG 等级。',
   'color-palette': '输入主色，生成 5 色配色板，点击色块复制 HEX。',
 };
@@ -387,17 +385,6 @@ const HINTS: Record<string, string> = {
 
       {op === 'hmac-sha256' && <div class="param-row"><label class="param-field">HMAC 密钥<input id="secret-key" type="text" placeholder="输入密钥" /></label></div>}
 
-      {op === 'loan-payment' && <div class="slider-grid">
-        <label class="slider-field">贷款本金 <output id="loan-principal-value">200,000</output><input id="loan-principal" type="range" min="10000" max="1000000" step="10000" value="200000" /><span class="muted">10,000 – 1,000,000 元</span></label>
-        <label class="slider-field">年利率 <output id="loan-rate-value">4.5%</output><input id="loan-rate" type="range" min="0" max="20" step="0.1" value="4.5" /><span class="muted">0 – 20%</span></label>
-        <label class="slider-field">贷款年限 <output id="loan-years-value">30 年</output><input id="loan-years" type="range" min="1" max="30" step="1" value="30" /><span class="muted">1 – 30 年</span></label>
-      </div>}
-
-      {op === 'date-diff' && <div class="param-row">
-        <label class="param-field">开始日期<input id="date-start" type="date" value="2026-01-01" /></label>
-        <label class="param-field">结束日期<input id="date-end" type="date" value="2026-12-31" /></label>
-      </div>}
-
       <div id="tool-controls" class="tool-controls"></div>
 
       {op === 'text-diff' ? <div>
@@ -443,8 +430,6 @@ const HINTS: Record<string, string> = {
       {op === 'password-strength' && <div><div class="strength-track"><div id="strength-bar" class="strength-bar"></div></div><ul id="strength-tips" class="strength-tips"></ul></div>}
       {op === 'uuid-bulk' && <div id="uuid-list" class="uuid-list"></div>}
       {['hash-sha256','hash-sha1','hash-sha512','hmac-sha256'].includes(op) && <div><div id="hash-big" class="hash-big"></div><div class="bespoke-actions"><button id="copy-hash" class="secondary-button" type="button">复制哈希</button></div></div>}
-      {op === 'loan-payment' && <div><div id="big-result" class="big-result">—</div><div class="stat-cards"><div class="stat-card"><span>总利息</span><strong id="loan-interest">—</strong></div><div class="stat-card"><span>总还款</span><strong id="loan-total">—</strong></div></div></div>}
-      {op === 'date-diff' && <div class="stat-cards"><div class="stat-card"><span>相差天数</span><strong id="dd-days">—</strong></div><div class="stat-card"><span>约合周数</span><strong id="dd-weeks">—</strong></div><div class="stat-card"><span>约合月数</span><strong id="dd-months">—</strong></div></div>}
     </section>}
 
     {isGeneric && children.length > 0 && <section class="related-panel hub-children">
@@ -520,11 +505,9 @@ const HINTS: Record<string, string> = {
             'color-hex-rgb': '#4263eb', 'color-rgb-hex': '66, 99, 235', 'color-rgb-hsl': '255, 0, 0', 'color-hsl-rgb': '120, 100, 50',
             'color-contrast': '#000000 #ffffff', 'color-luminance': '#4263eb', 'color-invert': '#4263eb', 'color-palette': '#4263eb',
             'password-gen': 'generate', 'password-strength': 'Tr0ub4dor&3x', 'uuid-bulk': 'generate',
-            'hash-sha256': 'hello', 'hash-sha1': 'hello', 'hash-sha512': 'hello', 'hmac-sha256': 'hello',
-            'loan-payment': '200000 4.5 30', 'date-diff': '2026-01-01 → 2026-12-31' };
+            'hash-sha256': 'hello', 'hash-sha1': 'hello', 'hash-sha512': 'hello', 'hmac-sha256': 'hello' };
           input.value = samples[op] || 'Hello, world!';
           if (op === 'text-diff') { var second = document.getElementById('diff-second'); if (second) second.value = 'apple\nbanana\ngrape'; }
-          if (op === 'date-diff') { var ds = document.getElementById('date-start'); if (ds) ds.value = '2026-01-01'; var de = document.getElementById('date-end'); if (de) de.value = '2026-12-31'; }
           if (op === 'json-merge') { var js = document.getElementById('json-second'); if (js) js.value = '{"b":2,"nested":{"y":2}}'; }
           input.dispatchEvent(new Event('input', { bubbles: true }));
           input.focus();
@@ -747,33 +730,6 @@ const HINTS: Record<string, string> = {
         }
         var hashBig = $('hash-big');
         if (hashBig) hashBig.textContent = done ? outVal : '';
-        var big = $('big-result');
-        if (big) {
-          if (!done) { big.textContent = '—'; }
-          else if (op === 'loan-payment') {
-            var mmp = outVal.match(/月供估算：([\d.,]+)/);
-            big.textContent = mmp ? '¥' + mmp[1] + ' / 月' : outVal.split('\n')[0];
-            var months = Number(($('loan-years') || {}).value || 0) * 12;
-            var principal = Number(($('loan-principal') || {}).value || 0);
-            if (mmp && months && principal) {
-              var total = parseFloat(mmp[1].replace(/,/g, '')) * months;
-              var li = $('loan-interest'), lt = $('loan-total');
-              if (li) li.textContent = '¥' + (total - principal).toFixed(2);
-              if (lt) lt.textContent = '¥' + total.toFixed(2);
-            }
-          } else big.textContent = outVal.split('\n')[0];
-        }
-        var dd = $('dd-days');
-        if (dd) {
-          if (!done) { dd.textContent = '—'; $('dd-weeks').textContent = '—'; $('dd-months').textContent = '—'; }
-          else {
-            var dm = outVal.match(/相差天数：(-?\d+)/);
-            var days = dm ? parseInt(dm[1], 10) : NaN;
-            dd.textContent = isNaN(days) ? '—' : Math.abs(days) + ' 天';
-            $('dd-weeks').textContent = isNaN(days) ? '—' : (Math.abs(days) / 7).toFixed(1) + ' 周';
-            $('dd-months').textContent = isNaN(days) ? '—' : (Math.abs(days) / 30.44).toFixed(1) + ' 个月';
-          }
-        }
       }
       if (status && 'MutationObserver' in window) {
         var mo = new MutationObserver(function () { renderBespoke(); });
@@ -784,7 +740,7 @@ const HINTS: Record<string, string> = {
         if (AUTO_RUN.indexOf(op) >= 0) debounceRun();
         if (op === 'text-diff') { var dv = $('diff-view'); if (dv) dv.innerHTML = ''; debounceRun(); }
       });
-      ['filter-pattern','filter-flags','line-prefix','line-suffix','line-quote','substring-start','substring-end','find-text','replace-text','chunk-size','pick-count','group-count','json-fields','secret-key','model-name','ts-interface-name','xml-root-name','sql-table-name','date-start','date-end'].forEach(function (id) {
+      ['filter-pattern','filter-flags','line-prefix','line-suffix','line-quote','substring-start','substring-end','find-text','replace-text','chunk-size','pick-count','group-count','json-fields','secret-key','model-name','ts-interface-name','xml-root-name','sql-table-name'].forEach(function (id) {
         var el = $(id);
         if (el) el.addEventListener('input', function () { debounceRun(); });
       });
@@ -799,16 +755,6 @@ const HINTS: Record<string, string> = {
       ['pw-upper','pw-lower','pw-digit','pw-symbol'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('change', function () { debounceRun(); }); });
       var colorPicker = $('color-picker');
       if (colorPicker) colorPicker.addEventListener('input', function () { input.value = colorPicker.value; debounceRun(150); });
-      function syncLoan() {
-        var p = $('loan-principal'), r = $('loan-rate'), y = $('loan-years');
-        if (!p) return;
-        $('loan-principal-value').textContent = Number(p.value).toLocaleString();
-        $('loan-rate-value').textContent = r.value + '%';
-        $('loan-years-value').textContent = y.value + ' 年';
-        input.value = p.value + ' ' + r.value + ' ' + y.value;
-        debounceRun();
-      }
-      ['loan-principal','loan-rate','loan-years'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', syncLoan); });
       var swapCodec = $('swap-codec');
       if (swapCodec) swapCodec.addEventListener('click', function () {
         location.href = '/tools/' + swapCodec.dataset.sibling + '/?q=' + encodeURIComponent(input.value);

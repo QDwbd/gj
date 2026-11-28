@@ -29,7 +29,6 @@ if (root) {
     if (/^(?:[A-Za-z0-9+/]{4})+(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(s) && s.length >= 8) return 'base64-decode';
     if (/^[01 ]+$/.test(s) && s.replace(/ /g,'').length % 8 === 0) return 'binary-decode';
     if (/^[0-9a-fA-F ]+$/.test(s) && s.replace(/ /g,'').length >= 4) return 'hex-decode';
-    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return 'date-diff';
     return 'text-count';
   };
   globalThis.__detectSmart = detectSmart;
@@ -133,14 +132,12 @@ if (root) {
   if (op === 'json-to-xml') addInput('xml-root-name','XML 根节点名称','root');
   if (op === 'json-to-typescript') addInput('ts-interface-name','根接口名称','Root');
   if (op === 'uuid-bulk') addInput('uuid-count','生成数量','10','number');
-  if (['date-diff'].includes(op)) { addInput('date-start','开始日期','2026-01-01','date'); addInput('date-end','结束日期','2026-12-31','date'); }
   if (op === 'list-chunk') addInput('chunk-size','每组数量','5','number');
   if (['json-to-go','json-to-kotlin','json-to-rust','json-to-cpp'].includes(op)) addInput('model-name','类型名称','Root');
   if (op === 'list-random-pick') addInput('pick-count','抽取数量','1','number');
   if (op === 'list-group-random') addInput('group-count','分组数量','3','number');
   if (op === 'json-to-sql-table') addInput('sql-table-name','表名','items');
   const words = s => s.trim() ? s.trim().split(/\s+/) : [];
-  const nums = s => s.split(/[\s,;]+/).filter(Boolean).map(Number);
   const b64encode = s => btoa(unescape(encodeURIComponent(s)));
   const b64decode = s => decodeURIComponent(escape(atob(s.trim())));
   const toHex = s => [...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join(' ');
@@ -270,7 +267,6 @@ if (root) {
       case 'unicode-inspect': return [...s].map(c=>`${c}  U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}  UTF-16: ${Array.from({length:c.length},(_,i)=>c.charCodeAt(i).toString(16).padStart(4,'0')).join(' ')}`).join('\n');
       case 'csv-to-json': {const rows=parseCsv(s);if(rows.length<1)throw Error('请输入包含表头的 CSV 数据');const head=rows.shift().map(x=>x.trim());if(head.some(x=>!x))throw Error('CSV 表头不能为空');return JSON.stringify(rows.map(row=>Object.fromEntries(head.map((h,i)=>[h,row[i]??'']))),null,2);}
       case 'json-to-csv': {const rows=JSON.parse(s);if(!Array.isArray(rows)||!rows.length||rows.some(o=>!o||typeof o!=='object'||Array.isArray(o)))throw Error('请输入非空 JSON 对象数组');const keys=[...new Set(rows.flatMap(o=>Object.keys(o)))];return [keys.map(csvCell).join(','),...rows.map(o=>keys.map(k=>csvCell(o[k])).join(','))].join('\n');}
-      case 'date-diff': {const a=new Date(v('date-start')),b=new Date(v('date-end'));if(Number.isNaN(a.getTime())||Number.isNaN(b.getTime()))throw Error('请选择有效的开始和结束日期');return `相差天数：${Math.round((b-a)/86400000)}\n绝对天数：${Math.abs(Math.round((b-a)/86400000))}`;}
 
       case 'color-hex-rgb': {const h=s.trim().replace('#','');if(!/^[0-9a-f]{3}$|^[0-9a-f]{6}$/i.test(h))throw Error('请输入 #RGB 或 #RRGGBB');const full=h.length===3?[...h].map(c=>c+c).join(''):h;return `RGB(${parseInt(full.slice(0,2),16)}, ${parseInt(full.slice(2,4),16)}, ${parseInt(full.slice(4,6),16)})`;}
       case 'color-rgb-hex': {const m=s.match(/\d+/g)?.map(Number);if(!m||m.length<3||m.slice(0,3).some(x=>x<0||x>255))throw Error('输入 0 到 255 范围内的 RGB 值，例如 rgb(66, 99, 235)');return '#'+m.slice(0,3).map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();}
@@ -286,7 +282,6 @@ if (root) {
       case 'json-key-sort': {const sort=o=>Array.isArray(o)?o.map(sort):o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,sort(o[k])])):o;return JSON.stringify(sort(JSON.parse(s)),null,2);}
       case 'json-stringify': return JSON.stringify(s);
       case 'json-unstringify': {const x=JSON.parse(s);return typeof x==='string'?x:JSON.stringify(x,null,2);}
-      case 'loan-payment': {const a=nums(s);if(a.length<3||!a.every(Number.isFinite)||a[0]<=0||a[1]<0||a[2]<=0)throw Error('输入有效的贷款本金、非负年利率、年限，例如 200000 4.5 30');const [p,rate,years]=a,r=rate/1200,m=years*12;return `月供估算：${(r===0?p/m:p*r/(1-Math.pow(1+r,-m))).toFixed(2)}\n未包含税费、保险及其他费用。`;}
       case 'json-to-js-object': { const x=JSON.parse(s); const emit=v=>Array.isArray(v)?'['+v.map(emit).join(', ')+']':v&&typeof v==='object'?'{ '+Object.entries(v).map(([k,z])=>((/^[A-Za-z_$][\w$]*$/.test(k)&&k!=='__proto__')?k:JSON.stringify(k))+': '+emit(z)).join(', ')+' }':JSON.stringify(v); return 'const data = '+emit(x)+';'; }
       case 'json-to-csharp': { const x=JSON.parse(s),o=Array.isArray(x)?x[0]:x;if(!o||typeof o!=='object'||Array.isArray(o))throw Error('请输入 JSON 对象或对象数组');const nm=k=>{let n=k.replace(/[^\p{L}\p{N}_]+/gu,' ').trim().split(/\s+/).map(t=>t[0]?.toUpperCase()+t.slice(1)).join('');return /^[\p{L}_]/u.test(n)?n:'Field'+n};const ty=v=>v===null?'object?':typeof v==='string'?'string':typeof v==='boolean'?'bool':typeof v==='number'?(Number.isInteger(v)?'long':'double'):Array.isArray(v)?'List<object>':'Dictionary<string, object>';return 'using System;\nusing System.Collections.Generic;\n\npublic class Root\n{\n'+Object.entries(o).map(([k,v])=>'    public '+ty(v)+' '+nm(k)+' { get; set; }'+(typeof v==='string'?' = "";':'')).join('\n')+'\n}';}
       case 'json-to-java': { const x=JSON.parse(s),o=Array.isArray(x)?x[0]:x;if(!o||typeof o!=='object'||Array.isArray(o))throw Error('请输入 JSON 对象或对象数组');const nm=k=>k.replace(/[^\p{L}\p{N}_$]+/gu,' ').trim().split(/\s+/).map((t,i)=>i?t[0].toUpperCase()+t.slice(1):t).join('');const ty=v=>v===null?'Object':typeof v==='string'?'String':typeof v==='boolean'?'Boolean':typeof v==='number'?(Number.isInteger(v)?'Long':'Double'):Array.isArray(v)?'List<Object>':'Map<String, Object>';return 'import java.util.*;\n\npublic class Root {\n'+Object.entries(o).map(([k,v])=>'    private '+ty(v)+' '+nm(k)+';').join('\n')+'\n}';}
@@ -693,7 +688,6 @@ if (root) {
     'url-parse':'https://example.com/path?a=1#top',
     'querystring-parse':'?q=hello&page=2',
     'querystring-build':'{\"q\":\"hello world\",\"page\":2}',
-    'date-diff':'日期请在上方选择',
     'color-hex-rgb':'#4263eb',
     'color-rgb-hex':'rgb(66, 99, 235)',
     'color-rgb-hsl':'255, 0, 0',
@@ -702,7 +696,6 @@ if (root) {
     'color-palette':'#4263eb',
     'color-invert':'#4263eb',
     'color-luminance':'#4263eb',
-    'loan-payment':'200000 4.5 30',
     'csv-to-json':'name,age\nAlice,30\nBob,28',
     'json-to-csv':'[{\"name\":\"Alice\",\"age\":30}]',
     'json-key-sort':'{\"z\":1,\"a\":2}',
@@ -714,10 +707,6 @@ if (root) {
     'json-to-list':'[\"apple\",\"banana\"]'
   };
   if (examples[op]) input.placeholder = examples[op];
-  if (op === 'date-diff') {
-    const label=input.closest?.('label');
-    input.setAttribute?.('aria-label','按上方字段填写参数；本输入框可留空');
-  }
   // A few controls used by advanced tools
   if (['hmac-sha256'].includes(op)) addInput('secret-key','HMAC 密钥');
   const inputStats=document.querySelector('#text-input-stats');

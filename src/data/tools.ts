@@ -716,20 +716,6 @@ export const tools: Tool[] = [
     "operation": "hmac-sha256"
   },
   {
-    "slug": "date-diff",
-    "name": "日期间隔",
-    "category": "数学与数字",
-    "description": "计算两个日期之间相差的天数",
-    "operation": "date-diff"
-  },
-  {
-    "slug": "loan-payment",
-    "name": "贷款月供",
-    "category": "数学与数字",
-    "description": "按本金、利率与年限算等额本息月供",
-    "operation": "loan-payment"
-  },
-  {
     "slug": "smart-image",
     "name": "智能图片工作台",
     "category": "图片工具",

@@ -63,7 +63,6 @@ const samples = {
   'unicode-inspect':'中',
   'csv-to-json':'name,notes\nAlice,\"likes apples, pears\"\nBob,\"said \"\"hello\"\"\"',
   'json-to-csv':'[{"name":"Alice","notes":"likes apples, pears"}]',
-  'date-diff':'',
   'color-hex-rgb':'#ff0000',
   'color-rgb-hex':'255,0,0',
   'color-rgb-hsl':'255,0,0',
@@ -77,8 +76,7 @@ const samples = {
   'json-to-list':'["a","b"]',
   'json-key-sort':'{"z":1,"a":2}',
   'json-stringify':'hello',
-  'json-unstringify':'"hello"',
-  'loan-payment':'200000 4.5 30'
+  'json-unstringify':'"hello"'
 };
 const controlDefaults = {
   'xml-root-name':'root',
@@ -96,8 +94,6 @@ const controlDefaults = {
   'diff-second':'apple\nberry\norange',
   'find-text':'foo',
   'replace-text':'bar',
-  'date-start':'2026-01-01',
-  'date-end':'2026-12-31',
   'secret-key':'test-key',
   'chunk-size':'3'
 };
@@ -123,7 +119,6 @@ const expectedContains = {
   'base64-encode':'aGVsbG8=',
   'url-encode':'hello%20world',
   'querystring-parse':'"a": "1"',
-  'date-diff':'绝对天数：364',
   'json-to-csv':'"likes apples, pears"',
   'yaml-to-json':'"items": [\n    "alpha",\n    "beta"\n  ]'
 };
@@ -143,11 +138,13 @@ if (toolText.includes('image-remove-background') || toolText.includes('在线抠
 if (toolText.includes('image-mirror') || toolText.includes('镜像图片生成器')) failures.push({op:'removed image mirror generator catalog',status:'FAIL',detail:'镜像图片生成器仍出现在工具目录中'});
 if (toolText.includes('image-sepia') || toolText.includes('棕褐色调滤镜')) failures.push({op:'removed sepia filter catalog',status:'FAIL',detail:'棕褐色调滤镜仍出现在工具目录中'});
 if (toolText.includes('"slug": "uuid-gen"') || toolText.includes('"slug": "smart-qr"')) failures.push({op:'removed single UUID / smart-qr catalog',status:'FAIL',detail:'单个 UUID 生成或 smart-qr 仍出现在工具目录中'});
-const removedSlugs = ['smart-calc','calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle'];
+const removedSlugs = ['smart-calc','calculator','percentage','percent-change','average','median','sum','random-number','number-base','round-number','unit-convert','temperature','weekday','date-timestamp','timestamp-date','number-format','byte-convert','bmi','calorie-estimate','tip-calculator','discount','split-bill','case-upper','case-lower','text-reverse','line-sort','line-reverse','color-random','list-shuffle','date-diff','loan-payment'];
 const stillPresent = removedSlugs.filter(slug => toolText.includes(`"slug": "${slug}"`));
 if (stillPresent.length) failures.push({op:'removed tools catalog',status:'FAIL',detail:`已删除功能仍出现在工具目录中：${stillPresent.join(', ')}`});
 if (operations.includes('uuid-gen')) failures.push({op:'removed single UUID operation',status:'FAIL',detail:'uuid-gen 仍出现在待测 operations 中'});
 if (['uuid-gen','calculator','morse-encode','rot13','caesar'].some(op => source.includes(`case '${op}'`)) || source.includes('smart-calc')) failures.push({op:'removed code shells in tool-engine',status:'FAIL',detail:'已删除功能的 case 或 smart-calc 仍残留在 tool-engine.js 中'});
+// 数学与数字已整体删除：日期间隔、贷款月供不得出现在目录、引擎、工具页、首页中
+if (['date-diff','loan-payment'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'removed math tools',status:'FAIL',detail:'date-diff 或 loan-payment 仍残留在 tools.ts、tool-engine.js、工具页或首页中'});
 const declaredOps = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !['image-editor','image-to-base64','base64-to-image','svg-to-png','qr-generator','barcode-generator','pdf-page-editor','pdf-merge','pdf-to-images','audio-player','video-speed','screen-recorder','sqlite-browser','excel-to-json','excel-to-html','json-to-excel' ,'image-lab','json-workbench','color-workbench','text-workbench','smart-codec','smart-security','smart-calc'].includes(op));
 const cases = new Set([...source.matchAll(/case '([^']+)'/g)].map(m => m[1]));
 const unmapped = declaredOps.filter(op => !cases.has(op));
@@ -227,4 +224,4 @@ console.log(`Smoke test: ${passed}/${operations.length} operations returned succ
 if(failures.length) { console.log(JSON.stringify(failures,null,2)); process.exitCode=1; }
 
 const mathCategory = toolText.split(/\{\s*"slug":\s*"/).slice(1).map(block => ({slug:block.match(/^([^"]+)/)?.[1],category:block.match(/"category":\s*"([^"]+)"/)?.[1]})).filter(tool => tool.category === '数学与数字').map(tool => tool.slug);
-if (JSON.stringify(mathCategory) !== JSON.stringify(['date-diff','loan-payment'])) throw new Error('数学与数字分类必须且只能是 2 个计算单页（按 tools.ts 顺序）');
+if (mathCategory.length) throw new Error('数学与数字分类已整体删除，tools.ts 中不应再有该分类的工具：' + mathCategory.join(', '));
