@@ -84,6 +84,12 @@ export const tools: Tool[] = [  {
     "description": "解析 JSON Web Token 的头部与载荷，不校验签名",
     "operation": "jwt-decode"
   },  {
+    "slug": "file-reader",
+    "name": "文件阅读器",
+    "category": "开发者工具",
+    "description": "打开 YAML、JSON、TOML 等文本文件直接阅读，带行号与语法高亮",
+    "operation": "file-reader"
+  },  {
     "slug": "password-gen",
     "name": "随机密码",
     "category": "安全与生成器",

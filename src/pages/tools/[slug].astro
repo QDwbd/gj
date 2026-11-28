@@ -7,7 +7,7 @@ export function getStaticPaths() {
 const { tool } = Astro.props;
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
 // 文件类工具（原工作台内功能独立成页）：不走通用输入/输出引擎，各自用专属脚本。
-const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','images-to-pdf','pdf-to-text','pdf-split','excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser'];
+const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','images-to-pdf','pdf-to-text','pdf-split','excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser','file-reader'];
 const isFileTool = FILE_OPS.includes(tool.operation);
 const showGeneric = !isBarcode && !isFileTool;
 const op = tool.operation;
@@ -33,6 +33,7 @@ const HINTS: Record<string, string> = {
   'docx-to-text': '选一个 .docx 文件，提取纯文本，可复制或下载 .txt。',
   'markdown-to-html': '粘贴或上传 Markdown，左侧源码、右侧渲染预览，可复制 HTML 或下载 .html。',
   'txt-to-pdf': '粘贴或上传纯文本，生成 A4 PDF 下载，中文正常显示，单次最多 200 页。',
+  'file-reader': '选一个文本文件（YAML、JSON、TOML、INI、XML、TXT、Markdown、CSV、日志或代码文件），按行查看并高亮显示，可复制全文。',
   'csv-to-excel': '选 CSV 文件，选分隔符与表头，生成 XLSX 下载。',
   'excel-to-csv': '选 XLSX 文件，选工作表后转 CSV，可复制或下载。',
   'excel-to-json': '选 XLSX 文件，选工作表后转 JSON。',
@@ -311,6 +312,17 @@ const CODEC_INFO: Record<string, string> = {
       <label class="field-label" for="txt-pdf-file">或上传文件（.txt，最大 20 MB）</label><input id="txt-pdf-file" type="file" accept=".txt,text/plain" />
       <div class="action-row"><button id="txt-pdf-generate" class="primary-button" type="button">生成 PDF</button><button id="txt-pdf-download" class="secondary-button" type="button" disabled>下载 PDF</button></div>
       <p id="txt-pdf-status" role="status">输入或上传文本后点击“生成 PDF”。单次最多生成 200 页。</p>
+    </section>}
+
+    {op === 'file-reader' && <section id="file-reader-workbench" class="workbench file-reader-workbench" data-file-operation="file-reader" style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">▤</span><div><strong>文件阅读器</strong><small>打开文本文件直接阅读，带行号与语法高亮，浏览器本地处理</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>文件阅读器</strong></div><span class="privacy-label">文件在浏览器本地处理</span></div>
+      <div id="file-reader-dropzone" class="file-reader-dropzone" role="button" tabindex="0"><strong>点击选择文件，或把文件拖到这里</strong><span>支持 YAML、JSON、TOML、INI、XML、TXT、Markdown、CSV、日志与代码文件（最大 20 MB）</span></div>
+      <label class="field-label" for="file-reader-file">选择文件（最大 20 MB）</label><input id="file-reader-file" type="file" accept=".yaml,.yml,.json,.toml,.ini,.cfg,.conf,.xml,.txt,.md,.markdown,.csv,.log,.js,.mjs,.cjs,.ts,.py,.html,.htm,.css,.sh,.bash,.sql" />
+      <div id="file-reader-info" class="file-reader-info" hidden></div>
+      <div class="action-row"><button id="file-reader-copy" class="secondary-button" type="button" disabled>复制全文</button></div>
+      <div id="file-reader-view" class="file-reader-view" hidden><div id="file-reader-gutter" class="file-reader-gutter" aria-hidden="true"></div><pre id="file-reader-code" class="file-reader-code"></pre></div>
+      <p id="file-reader-status" role="status">请选择一个文本文件开始阅读。文件内容不会主动上传到服务器。</p>
     </section>}
 
     {showGeneric && <section class={`workbench${hideControls ? ' hide-controls' : ''}`} data-operation={tool.operation} data-tool-name={tool.name}>
@@ -798,6 +810,7 @@ const CODEC_INFO: Record<string, string> = {
   {op === 'pdf-to-images' && <script src="../../scripts/pdf-render.js"></script>}
   {['images-to-pdf','pdf-to-text','pdf-split'].includes(op) && <script src="../../scripts/pdf-convert.js"></script>}
   {['docx-to-text','markdown-to-html','txt-to-pdf'].includes(op) && <script src="../../scripts/doc-convert.js"></script>}
+  {op === 'file-reader' && <script src="../../scripts/file-reader.js"></script>}
   {op === 'sqlite-browser' && <script src="../../scripts/sqlite-browser.js"></script>}
   {['excel-to-json','excel-to-html','json-to-excel'].includes(op) && <script src="../../scripts/excel-tools.js"></script>}
   <script src="../../scripts/barcode-tools.js"></script>

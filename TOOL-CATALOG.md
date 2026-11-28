@@ -4,7 +4,7 @@
 
 - 每个功能页的链接格式均为 `/tools/<slug>/`。
 
-## 开发者工具：编解码（12 页）
+## 开发者工具：编解码（13 页）
 
 | 页面 | 路径 | 用途 |
 |---|---|---|
@@ -20,6 +20,7 @@
 | Unicode 转义 / 反转义 | `/tools/unicode-codec/` | 字符与 `\uXXXX` 转义序列互转，可切换方向 |
 | HTML 编解码 | `/tools/html-codec/` | HTML 实体编码与解码，可切换方向 |
 | JWT 解码 | `/tools/jwt-decode/` | 解析 JWT 头部与载荷，不校验签名 |
+| 文件阅读器 | `/tools/file-reader/` | 打开 YAML、JSON、TOML 等文本文件直接阅读，带行号与语法高亮 |
 
 ## 图片工具（5 页）
 

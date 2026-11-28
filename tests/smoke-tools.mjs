@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 
 const toolText = fs.readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
 let passed=0; const failures=[];
-const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','images-to-pdf','pdf-to-text','pdf-split','excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser'];
+const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-to-images','images-to-pdf','pdf-to-text','pdf-split','excel-to-json','excel-to-html','json-to-excel','csv-to-excel','excel-to-csv','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser','file-reader'];
 const excludedOps = ['qr-generator','barcode-generator', ...FILE_OPS];
 const operations = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !excludedOps.includes(op));
 const source = fs.readFileSync(new URL('../public/scripts/tool-engine.js', import.meta.url), 'utf8');
@@ -17,6 +17,7 @@ const sqliteSource = fs.readFileSync(new URL('../src/scripts/sqlite-browser.js',
 const excelSource = fs.readFileSync(new URL('../src/scripts/excel-tools.js', import.meta.url), 'utf8');
 const pdfConvertSource = fs.readFileSync(new URL('../src/scripts/pdf-convert.js', import.meta.url), 'utf8');
 const docConvertSource = fs.readFileSync(new URL('../src/scripts/doc-convert.js', import.meta.url), 'utf8');
+const fileReaderSource = fs.readFileSync(new URL('../src/scripts/file-reader.js', import.meta.url), 'utf8');
 const pageSource = fs.readFileSync(new URL('../src/pages/tools/[slug].astro', import.meta.url), 'utf8');
 const indexSource = fs.readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
 const barcodeSource = fs.readFileSync(new URL('../src/scripts/barcode-tools.js', import.meta.url), 'utf8');
@@ -183,6 +184,7 @@ if (!docConvertSource.includes("import mammoth from 'mammoth'") || !docConvertSo
 if (!pageSource.includes('id="docx-file"') || !pageSource.includes('id="docx-output"') || !pageSource.includes('id="docx-download"')) failures.push({op:'docx-to-text UI coverage',status:'FAIL',detail:'Missing docx file input, text output or download controls'});
 if (!pageSource.includes('id="md-input"') || !pageSource.includes('id="md-preview"') || !pageSource.includes('id="md-output"') || !pageSource.includes('id="md-download"')) failures.push({op:'markdown-to-html UI coverage',status:'FAIL',detail:'Missing markdown input, preview, HTML output or download controls'});
 if (!pageSource.includes('id="txt-pdf-input"') || !pageSource.includes('id="txt-pdf-generate"') || !pageSource.includes('id="txt-pdf-download"')) failures.push({op:'txt-to-PDF UI coverage',status:'FAIL',detail:'Missing txt-to-PDF input, generate or download controls'});
+if (!fileReaderSource.includes('highlightText') || !fileReaderSource.includes('detectFileType') || !fileReaderSource.includes('isTextContent') || !fileReaderSource.includes('不是文本文件，无法打开阅读') || !fileReaderSource.includes('TextDecoder') || !pageSource.includes('id="file-reader-workbench"') || !pageSource.includes('id="file-reader-file"') || !pageSource.includes('id="file-reader-dropzone"') || !pageSource.includes('id="file-reader-gutter"') || !pageSource.includes('id="file-reader-code"') || !pageSource.includes('id="file-reader-copy"')) failures.push({op:'file reader UI coverage',status:'FAIL',detail:'Missing file reader UI, highlight, text validation or copy controls'});
 if (!excelSource.includes('parseCsv') || !excelSource.includes('toCsv') || !excelSource.includes('csvEscape') || !excelSource.includes("op==='csv-to-excel'") || !excelSource.includes("op==='excel-to-csv'") || !pageSource.includes('id="csv-file"') || !pageSource.includes('id="csv-delimiter"') || !pageSource.includes('id="csv-has-header"') || !pageSource.includes('id="csv-export"') || !pageSource.includes('id="excel-download"')) failures.push({op:'CSV Excel UI coverage',status:'FAIL',detail:'Missing CSV/Excel converter UI or implementation'});
 // 音频/视频播放与屏幕录制已删除：不再检查 getDisplayMedia / playbackRate / screen-recorder-workbench。
 if (!barcodeSource.includes("import bwipjs from 'bwip-js'") || !barcodeSource.includes('bwipjs.toCanvas') || !pageSource.includes('id="barcode-workbench"')) failures.push({op:'QR/barcode UI coverage',status:'FAIL',detail:'Missing barcode generator UI or implementation'});
