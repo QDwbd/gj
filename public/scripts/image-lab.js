@@ -12,17 +12,13 @@ if (root) {
   let selectedFiles = [];
   const computeSettings = s => ({
     amount: s==='image-size' || ['grayscale','sharpen','emboss','engrave','blur','pixelate','brightness','watermark','noise','sepia','contrast','saturation','vignette','scale-up','scale-down','quality','tint'].some(k=>s.includes(k)),
-    threshold: s.includes('remove-background') || s.includes('replace-color'),
-    feather: s.includes('remove-background') || s.includes('cutout'),
     color: ['remove-background','replace-color','tint','watermark','border','background','rectangle-fit'].some(k=>s.includes(k)),
-    color2: s.includes('replace-color'),
     angle: s.includes('rotate') || s==='image-transform',
     'transform-mode': s==='image-transform',
     'size-mode': s==='image-size',
     radius: s.includes('round') || s.includes('border'),
     text: s.includes('watermark') || s.includes('corner-mark'),
     opacity: s==='image-watermark-tile',
-    count: s.includes('copy') || s.includes('duplicate'),
     dimensions: s==='image-size' || ['resize','icon','background','rectangle-fit','crop'].some(k=>s.includes(k)),
     'crop-region': s.includes('crop') || s==='image-size',
     'ratio-lock': s==='image-size' || ['resize','icon','crop'].some(k=>s.includes(k)),
@@ -57,11 +53,9 @@ if (root) {
   const thresholdInput=root.querySelector('#lab-threshold'), featherInput=root.querySelector('#lab-feather');
   const thresholdNumber=root.querySelector('#lab-threshold-number'), featherNumber=root.querySelector('#lab-feather-number');
   const syncRangePair=(range,number,output)=>{if(!range||!number)return;const update=()=>{number.value=range.value;if(output)output.textContent=range.value;};range.addEventListener('input',update);number.addEventListener('input',()=>{if(number.value!=='' ){const n=Math.min(Number(range.max),Math.max(Number(range.min),Number(number.value)));range.value=String(n);if(output)output.textContent=String(n);}});number.addEventListener('change',()=>{const n=Math.min(Number(range.max),Math.max(Number(range.min),Number(number.value)||0));number.value=String(n);range.value=String(n);if(output)output.textContent=String(n);});update();};
-  syncRangePair(thresholdInput,thresholdNumber,root.querySelector('#lab-threshold-value'));
-  syncRangePair(featherInput,featherNumber,root.querySelector('#lab-feather-value'));
   const opacityInput=root.querySelector('#lab-opacity'),opacityNumber=root.querySelector('#lab-opacity-number');
   syncRangePair(opacityInput,opacityNumber,root.querySelector('#lab-opacity-value'));
-  const isPercent=()=>slug.includes('quality')||slug.includes('brightness')||slug.includes('contrast')||slug.includes('saturation')||slug.includes('scale-')||slug==='image-size'||slug.includes('vignette')||slug.includes('tint');
+  const isPercent=()=>slug.includes('quality')||slug.includes('brightness')||slug.includes('contrast')||slug.includes('saturation')||slug.includes('scale-')||slug==='image-size';
   const syncAmount=()=>{const suffix=isPercent()?'%':'';amountValue.textContent=amountInput.value+suffix;if(amountNumber)amountNumber.value=amountInput.value;if(amountUnit)amountUnit.textContent=suffix;};
   amountInput.addEventListener('input',syncAmount);
   amountNumber?.addEventListener('input',()=>{if(amountNumber.value!==''){const n=Math.min(Number(amountInput.max),Math.max(Number(amountInput.min),Number(amountNumber.value)));amountInput.value=String(n);syncAmount();}});
@@ -74,10 +68,8 @@ if (root) {
     if (slug.includes('brightness')) amountLabel.textContent='亮度';
     else if (slug.includes('contrast')) amountLabel.textContent='对比度';
     else if (slug.includes('saturation')) amountLabel.textContent='饱和度';
-    else if (slug.includes('tint')) amountLabel.textContent='颜色深浅';
     else if (slug.includes('quality')) amountLabel.textContent='导出质量';
     else if (slug.includes('scale-')) amountLabel.textContent='缩放百分比';
-    else if (slug.includes('vignette')) amountLabel.textContent='暗角强度';
     else if (slug.includes('watermark')) amountLabel.textContent='水印字号';
     else if (slug.includes('grayscale')) amountLabel.textContent='灰度级数';
     else if (slug.includes('sepia')) amountLabel.textContent='棕褐色强度';
@@ -85,26 +77,18 @@ if (root) {
     amountInput.min='0'; amountInput.max='200'; amountInput.value='100';
     if(slug.includes('scale-down')) { amountInput.value='50'; amountInput.min='1'; amountInput.max='100'; }
     else if(slug.includes('scale-up')) { amountInput.value='150'; amountInput.min='100'; amountInput.max='800'; }
-    else if(slug.includes('noise')) { amountInput.value='18'; amountInput.max='100'; }
     else if(slug.includes('sepia')) { amountInput.value='100'; amountInput.max='100'; }
-    else if(slug.includes('vignette')) { amountInput.value='35'; amountInput.max='100'; }
     else if(slug.includes('blur')) { amountInput.value='8'; amountInput.max='40'; }
     else if(slug.includes('pixel')) { amountInput.value='12'; amountInput.max='80'; }
     else if(slug.includes('sharpen')) { amountInput.value='65'; amountInput.max='200'; }
     else if(slug.includes('brightness')||slug.includes('contrast')||slug.includes('saturation')) { amountInput.value='100'; amountInput.max='200'; }
     else if(slug.includes('quality')) { amountInput.value='82'; amountInput.max='100'; }
-    else if(slug.includes('tint')) { amountInput.value='100'; amountInput.max='100'; }
     if(slug==='image-watermark-tile'){amountInput.min='12';amountInput.max='160';amountInput.value='52';}
     if(amountNumber){amountNumber.min=amountInput.min;amountNumber.max=amountInput.max;}
     if(slug.includes('quality')&&formatSelect)formatSelect.value='image/jpeg';
-    if(slug.includes('border')) root.querySelector('#lab-radius-label').textContent='边框宽度';
     if(slug.includes('round')) root.querySelector('#lab-radius-label').textContent='圆角半径（px）';
     syncAmount();syncGroupedSettings();
   };
-  if(slug.includes('resize')||slug.includes('icon')||slug.includes('background')||slug.includes('rectangle-fit')) {
-    root.querySelector('#lab-width').value=1200; root.querySelector('#lab-height').value=800;
-    root.querySelector('#lab-radius-label').textContent='边框 / 圆角宽度';
-  }
   if(slug.includes('round') && root.querySelector('#lab-radius').value==='40')root.querySelector('#lab-radius').value='80';
   if(slug==='image-watermark-tile'){root.querySelector('#lab-color').value='#172033';root.querySelector('#lab-text').value='请勿盗用';}
   applySlug();
@@ -152,7 +136,7 @@ if (root) {
     flat.toBlob(done,'image/jpeg',quality);
   });
   const exportQuality=()=>slug.includes('quality')?Math.min(1,Math.max(.05,num('lab-amount')/100)):.92;
-  const mime = () => { if(slug.includes('png-to-jpg')||slug.includes('webp-to-jpg')) return 'image/jpeg'; if(slug.includes('jpg-to-webp')||slug.includes('png-to-webp')) return 'image/webp'; return val('lab-format'); };
+  const mime = () => { if(slug.includes('png-to-jpg')) return 'image/jpeg'; if(slug.includes('jpg-to-webp')) return 'image/webp'; return val('lab-format'); };
   const ext = t => ({'image/jpeg':'jpg','image/webp':'webp','image/png':'png'}[t] || 'png');
   const downloadBlob = (blob,name) => { const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500); };
   const drawRounded = (c, radius) => {
@@ -169,7 +153,7 @@ if (root) {
     const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
     x.drawImage(img,0,0,w,h);
     let image=x.getImageData(0,0,w,h), d=image.data;
-    const color=val('lab-color'), threshold=num('lab-threshold'), amount=num('lab-amount');
+    const amount=num('lab-amount');
     if(slug.includes('crop')||(slug==='image-size'&&val('lab-size-mode')==='crop')){
       // Crop percentages are measured against each source image. Empty output dimensions keep the crop at its natural pixel size.
       const xPercent=Math.max(0,Math.min(99,Number(val('lab-crop-x'))||0));
@@ -195,34 +179,12 @@ if (root) {
       ox.drawImage(c,sx,sy,sw,sh,0,0,targetW,targetH);
       return {canvas:out,name:file.name};
     }
-    const rgb=hex=>[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];
-    if(slug.includes('grayscale')||slug.includes('black-white')) {
+    if(slug.includes('grayscale')) {
       const mode=val('lab-mode'), weights=mode==='601'?[.299,.587,.114]:mode==='average'?[1/3,1/3,1/3]:[.2126,.7152,.0722];
       for(let i=0;i<d.length;i+=4){const g=d[i]*weights[0]+d[i+1]*weights[1]+d[i+2]*weights[2];const v=amount>0?Math.round(g/(256/Math.max(2,amount))* (256/Math.max(2,amount))):g;d[i]=d[i+1]=d[i+2]=v;}
-    } else if(slug.includes('alpha')||slug.includes('transparent')) {
-      for(let i=3;i<d.length;i+=4)d[i]=255-d[i];
-    } else if(slug.includes('invert')||slug.includes('negative')) {
-      for(let i=0;i<d.length;i+=4){d[i]=255-d[i];d[i+1]=255-d[i+1];d[i+2]=255-d[i+2];}
-    } else if(slug.includes('remove-background')||slug.includes('cutout')) {
-      // Edge-connected color segmentation: only remove background-colored pixels connected to the image border.
-      const target=rgb(color), tolerance=Math.max(0,threshold*1.75), feather=Math.max(0,num('lab-feather')*1.5);
-      const total=w*h, visited=new Uint8Array(total), queue=new Uint32Array(total);
-      let head=0,tail=0;
-      const distanceAt=p=>{const i=p*4;return Math.hypot(d[i]-target[0],d[i+1]-target[1],d[i+2]-target[2]);};
-      const enqueue=p=>{if(p<0||p>=total||visited[p])return;visited[p]=1;if(distanceAt(p)<=tolerance+feather)queue[tail++]=p;};
-      for(let xx=0;xx<w;xx++){enqueue(xx);if(h>1)enqueue((h-1)*w+xx);}
-      for(let yy=1;yy<h-1;yy++){enqueue(yy*w);if(w>1)enqueue(yy*w+w-1);}
-      while(head<tail){
-        const p=queue[head++], x0=p%w, y0=(p-x0)/w, i=p*4, dist=distanceAt(p);
-        if(dist<=tolerance)d[i+3]=0;
-        else if(feather>0)d[i+3]=Math.round(d[i+3]*Math.max(0,Math.min(1,(dist-tolerance)/feather)));
-        if(x0>0)enqueue(p-1);if(x0<w-1)enqueue(p+1);if(y0>0)enqueue(p-w);if(y0<h-1)enqueue(p+w);
-      }
-    } else if(slug.includes('replace-color')) {
-      const target=rgb(val('lab-color')), replacement=rgb(val('lab-color2'));for(let i=0;i<d.length;i+=4){if(Math.hypot(d[i]-target[0],d[i+1]-target[1],d[i+2]-target[2])<=threshold*1.75){d[i]=replacement[0];d[i+1]=replacement[1];d[i+2]=replacement[2];}}
-    } else if(slug.includes('sharpen')||slug.includes('emboss')||slug.includes('engrave')) {
-      const src=new Uint8ClampedArray(d), isSharp=slug.includes('sharpen'), kernel=isSharp?[0,-1,0,-1,5,-1,0,-1,0]:[-2,-1,0,-1,1,1,0,1,2], strength=Math.max(0,amount)/100;
-      for(let y=1;y<h-1;y++)for(let xx=1;xx<w-1;xx++)for(let ch=0;ch<3;ch++){let sum=0,k=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)sum+=src[((y+dy)*w+xx+dx)*4+ch]*kernel[k++];const i=(y*w+xx)*4+ch,original=src[i],filtered=isSharp?sum:128+sum;d[i]=Math.max(0,Math.min(255,isSharp?original+(filtered-original)*strength:128+(filtered-128)*Math.min(2,strength)));}
+    } else if(slug.includes('sharpen')) {
+      const src=new Uint8ClampedArray(d), kernel=[0,-1,0,-1,5,-1,0,-1,0], strength=Math.max(0,amount)/100;
+      for(let y=1;y<h-1;y++)for(let xx=1;xx<w-1;xx++)for(let ch=0;ch<3;ch++){let sum=0,k=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)sum+=src[((y+dy)*w+xx+dx)*4+ch]*kernel[k++];const i=(y*w+xx)*4+ch,original=src[i],filtered=sum;d[i]=Math.max(0,Math.min(255,original+(filtered-original)*strength));}
     } else if(slug.includes('blur')) {
       const radius=Math.max(.5,Math.min(40,amount)),blurred=document.createElement('canvas');blurred.width=w;blurred.height=h;const bx=blurred.getContext('2d');bx.filter='blur('+radius+'px)';bx.drawImage(c,0,0);x.clearRect(0,0,w,h);x.drawImage(blurred,0,0);image=x.getImageData(0,0,w,h);d=image.data;
     } else if(slug.includes('pixel')) {
@@ -255,10 +217,6 @@ if (root) {
       x.save();x.font='600 '+size+'px sans-serif';x.textAlign='right';x.textBaseline='bottom';x.lineWidth=Math.max(2,size/8);x.strokeStyle='rgba(0,0,0,.55)';x.fillStyle='rgba(255,255,255,.9)';x.strokeText(text,w-size,h-size);x.fillText(text,w-size,h-size);x.restore();
       // Return the composited canvas directly; the common putImageData below would otherwise overwrite the watermark.
       return {canvas:c,name:file.name};
-    } else if(slug.includes('watermark')) {
-      x.putImageData(image,0,0);const text=val('lab-text')||'©';x.save();x.globalAlpha=.32;x.fillStyle=val('lab-color');x.font='bold '+Math.max(12,amount)+'px sans-serif';x.rotate(-Math.PI/6);for(let yy=-h;yy<h*2;yy+=Math.max(80,amount*4))for(let xx=-w;xx<w*2;xx+=Math.max(140,amount*8))x.fillText(text,xx,yy);x.restore();
-    } else if(slug.includes('tile')||slug.includes('duplicate')||slug.includes('copy')) {
-      const count=Math.max(1,Math.min(10,Math.floor(num('lab-count')||2))), vertical=val('lab-mode')==='vertical';const out=document.createElement('canvas');out.width=vertical?w:Math.round(w*count);out.height=vertical?Math.round(h*count):h;if(out.width>32767||out.height>32767||out.width*out.height>16000000)throw Error('拼接后输出超过浏览器安全尺寸（1600 万像素），请减少复制数量或缩小原图');const ox=out.getContext('2d');for(let i=0;i<count;i++)ox.drawImage(c,vertical?0:i*w,vertical?i*h:0);return {canvas:out,name:file.name};
     } else if(slug.includes('scale-up')||slug.includes('scale-down')||(slug==='image-size'&&['scale-up','scale-down'].includes(val('lab-size-mode')))) {
       const percent=Math.max(1,Math.min(800,num('lab-amount')||100))/100;
       const down=slug.includes('scale-down')||(slug==='image-size'&&val('lab-size-mode')==='scale-down');const requested=down?Math.min(1,percent):Math.max(1,percent),factor=Math.min(requested,8192/w,8192/h);
@@ -275,22 +233,13 @@ if (root) {
       else if(mode==='cover'){const scale=Math.max(targetW/w,targetH/h),sw=w,sh=h,sx=(w-targetW/scale)/2,sy=(h-targetH/scale)/2;ox.drawImage(c,sx,sy,targetW/scale,targetH/scale,0,0,targetW,targetH);}
       else {const scale=Math.min(targetW/w,targetH/h),dw=w*scale,dh=h*scale;ox.drawImage(c,(targetW-dw)/2,(targetH-dh)/2,dw,dh);}
       return {canvas:out,name:file.name};
-    } else if(slug.includes('color')||slug.includes('tint')) {
-      const target=rgb(color),strength=slug.includes('tint')?Math.max(0,Math.min(100,amount))/100:1;for(let i=0;i<d.length;i+=4){for(let ch=0;ch<3;ch++){const tinted=d[i+ch]*target[ch]/255;d[i+ch]=Math.round(d[i+ch]+(tinted-d[i+ch])*strength);}}
-    } else if(slug.includes('mirror')) {
-      const out=document.createElement('canvas');out.width=w*2;out.height=h;const ox=out.getContext('2d');ox.drawImage(c,0,0);ox.save();ox.translate(w*2,0);ox.scale(-1,1);ox.drawImage(c,0,0);ox.restore();return {canvas:out,name:file.name};
-    } else if(slug.includes('noise')) {
-      const strength=Math.min(100,amount)/100*72;
-      for(let i=0;i<d.length;i+=4){const n=(Math.random()*2-1)*strength;for(let ch=0;ch<3;ch++)d[i+ch]=Math.max(0,Math.min(255,d[i+ch]+n));}
     } else if(slug.includes('sepia')) {
       const strength=Math.min(100,amount)/100;
       for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],sr=.393*r+.769*g+.189*b,sg=.349*r+.686*g+.168*b,sb=.272*r+.534*g+.131*b;d[i]=r+(sr-r)*strength;d[i+1]=g+(sg-g)*strength;d[i+2]=b+(sb-b)*strength;}
     } else if(slug.includes('contrast')) {
       const delta=(amount-100)*1.2,factor=(259*(delta+255))/(255*(259-delta));for(let i=0;i<d.length;i+=4)for(let ch=0;ch<3;ch++)d[i+ch]=Math.max(0,Math.min(255,factor*(d[i+ch]-128)+128));
-    } else if(slug.includes('saturation')||slug.includes('vibrance')) {
+    } else if(slug.includes('saturation')) {
       const filtered=document.createElement('canvas');filtered.width=w;filtered.height=h;const fx=filtered.getContext('2d');fx.filter='saturate('+Math.max(0,amount)/100+')';fx.drawImage(c,0,0);image=fx.getImageData(0,0,w,h);d=image.data;
-    } else if(slug.includes('vignette')) {
-      x.putImageData(image,0,0);const g=x.createRadialGradient(w/2,h/2,Math.min(w,h)*.15,w/2,h/2,Math.max(w,h)*.72);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+Math.min(.95,amount/100)+')');x.fillStyle=g;x.fillRect(0,0,w,h);image=x.getImageData(0,0,w,h);d=image.data;
     } else if(slug.includes('horizontal-flip')||(slug==='image-transform'&&val('lab-transform-mode')==='horizontal')) {
       const out=document.createElement('canvas');out.width=w;out.height=h;const ox=out.getContext('2d');ox.translate(w,0);ox.scale(-1,1);ox.drawImage(c,0,0);return {canvas:out,name:file.name};
     } else if(slug.includes('vertical-flip')||(slug==='image-transform'&&val('lab-transform-mode')==='vertical')) {
@@ -303,19 +252,6 @@ if (root) {
       const scale=Math.min(1,8192/boundsW,8192/boundsH);
       const out=document.createElement('canvas');out.width=Math.max(1,Math.ceil(boundsW*scale));out.height=Math.max(1,Math.ceil(boundsH*scale));
       const ox=out.getContext('2d');ox.translate(out.width/2,out.height/2);ox.scale(scale,scale);ox.rotate(angle);ox.drawImage(c,-w/2,-h/2);return {canvas:out,name:file.name};
-    } else if(slug.includes('border')) {
-      const size=Math.min(500,num('lab-radius')||20),out=document.createElement('canvas');out.width=w+size*2;out.height=h+size*2;if(out.width*out.height>16000000)throw Error('添加边框后输出超过 1600 万像素，请缩小原图或减小边框');const ox=out.getContext('2d');ox.fillStyle=val('lab-color');ox.fillRect(0,0,out.width,out.height);ox.drawImage(c,size,size);return {canvas:out,name:file.name};
-    } else if(slug.includes('background')||slug.includes('rectangle-fit')) {
-      const nw=Math.max(1,Math.min(8192,num('lab-width')||w)),nh=Math.max(1,Math.min(8192,num('lab-height')||h)),out=document.createElement('canvas');out.width=nw;out.height=nh;const ox=out.getContext('2d');ox.fillStyle=val('lab-color');ox.fillRect(0,0,nw,nh);const scale=fitMode()==='cover'?Math.max(nw/w,nh/h):Math.min(nw/w,nh/h);ox.drawImage(c,(nw-w*scale)/2,(nh-h*scale)/2,w*scale,h*scale);return {canvas:out,name:file.name};
-    } else if(slug.includes('resize')||slug.includes('icon')) {
-      const nw=Math.max(1,Math.min(8192,Math.floor(num('lab-width')||w))),nh=Math.max(1,Math.min(8192,Math.floor(num('lab-height')||h)));
-      const out=document.createElement('canvas');out.width=nw;out.height=nh;const ox=out.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';
-      const mode=fitMode();
-      if(mode==='stretch')ox.drawImage(c,0,0,nw,nh);
-      else {const scale=mode==='cover'?Math.max(nw/w,nh/h):Math.min(nw/w,nh/h),dw=w*scale,dh=h*scale;ox.drawImage(c,(nw-dw)/2,(nh-dh)/2,dw,dh);}
-      return {canvas:out,name:file.name};
-    } else if(slug.includes('format-')||slug.includes('convert-')) {
-      // Canvas export below performs browser-native PNG/JPEG/WebP conversion.
     } else if(slug.includes('quality')) {
       // JPEG/WebP quality is applied during export.
     }

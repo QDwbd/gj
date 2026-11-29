@@ -28,7 +28,6 @@ if(root){
       if('result' in value)return value.result??null;
       if(Array.isArray(value.richText))return value.richText.map(x=>x.text||'').join('');
       if('text' in value)return value.text;
-      if('hyperlink' in value&&'text' in value)return value.text;
       return JSON.stringify(value);
     }
     return value;

@@ -6,14 +6,12 @@ if (root) {
   const status = document.querySelector('#tool-status');
   const controls = document.querySelector('#tool-controls');
   const meta = document.querySelector('#output-meta');
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const addInput = (id, label, value='', type='text') => {
     const existing = document.querySelector('#' + id);
     if (existing) return existing;
     const wrap = document.createElement('label'); wrap.textContent = label;
     const el = document.createElement('input'); el.id=id; el.type=type; el.value=value; wrap.appendChild(el); controls.appendChild(wrap); return el;
   };
-  const addTextArea = (id, label, value='') => { const existing = document.querySelector('#' + id); if (existing) return existing; const wrap=document.createElement('label'); wrap.textContent=label; const el=document.createElement('textarea'); el.id=id; el.value=value; el.rows=4; wrap.appendChild(el); controls.appendChild(wrap); return el; };
 ;
 
   if (op === 'uuid-bulk') addInput('uuid-count','生成数量','10','number');
@@ -30,7 +28,6 @@ if (root) {
   const dir = () => document.querySelector('#codec-direction')?.value === 'decode' ? 'decode' : 'encode';
   async function run(s) {
     const v = id => document.querySelector('#'+id)?.value ?? '';
-    const n = id => Number(v(id));
     switch(op) {
 
       case 'html-codec': return dir() === 'decode' ? htmlUnescape(s) : htmlEscape(s);
@@ -102,27 +99,6 @@ if (root) {
         const makeUuid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
         return Array.from({length: count}, makeUuid).join('\n');
       }
-      case 'keypair-gen': {
-        const norm = (s || '').trim().toUpperCase().replace(/[-\s]/g, '') || 'ED25519';
-        let alg, usages;
-        if (norm === 'ED25519') { alg = { name: 'Ed25519' }; usages = ['sign', 'verify']; }
-        else if (norm === 'X25519') { alg = { name: 'X25519' }; usages = ['deriveKey', 'deriveBits']; }
-        else if (/^RSA(2048|3072|4096)?$/.test(norm)) { alg = { name: 'RSASSA-PKCS1-v1_5', modulusLength: Number(norm.slice(3)) || 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }; usages = ['sign', 'verify']; }
-        else if (/^ECDSA(P256|P384|P521)?$/.test(norm)) { alg = { name: 'ECDSA', namedCurve: norm.slice(5) ? 'P-' + norm.slice(6) : 'P-256' }; usages = ['sign', 'verify']; }
-        else if (/^ECDH(P256|P384|P521)?$/.test(norm)) { alg = { name: 'ECDH', namedCurve: norm.slice(4) ? 'P-' + norm.slice(5) : 'P-256' }; usages = ['deriveKey', 'deriveBits']; }
-        else throw Error('密钥类型无效，请用 Ed25519、X25519、RSA-2048、ECDSA-P-256、ECDH-P-256 等');
-        const pair = await crypto.subtle.generateKey(alg, true, usages);
-        const pub = await crypto.subtle.exportKey('spki', pair.publicKey);
-        const priv = await crypto.subtle.exportKey('pkcs8', pair.privateKey);
-        return arrayBufferToPem(pub, 'PUBLIC KEY') + '\n\n' + arrayBufferToPem(priv, 'PRIVATE KEY');
-      }
-
-
-
-
-
-
-
       case 'unicode-codec': return dir() === 'decode' ? s.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex,16))) : [...s].map(ch => [...ch].map(unit => '\\u' + unit.charCodeAt(0).toString(16).padStart(4,'0')).join('')).join('');
 
 
@@ -140,7 +116,6 @@ if (root) {
     'url-parse':'https://example.com/path?a=1#top',
     'querystring-parse':'?q=hello&page=2',
     'querystring-build':'{"q":"hello world","page":2}',
-    'keypair-gen':'Ed25519'
   };
   if (examples[op] && input) input.placeholder = examples[op];
   // A few controls used by advanced tools
@@ -186,7 +161,6 @@ if (root) {
     document.querySelectorAll?.('[data-codec-dir]')?.forEach(b => b.classList.toggle('is-active', b.dataset.codecDir === d));
   };
   document.querySelectorAll?.('[data-codec-dir]')?.forEach(b => b.addEventListener('click', () => setCodecDir(b.dataset.codecDir)));
-  if (op === 'password-gen') input.value = 'generate';
 
   // 从 ?q= 参数带过来的内容（编解码交换方向、哈希切换在用）。
   try {

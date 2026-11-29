@@ -33,7 +33,6 @@ const HINTS: Record<string, string> = {
   'markdown-to-html': '粘贴或上传 Markdown，左侧源码、右侧渲染预览，可复制 HTML 或下载 .html。',
   'txt-to-pdf': '粘贴或上传纯文本，生成 A4 PDF 下载，中文正常显示，单次最多 200 页。',
   'file-editor': '打开文本文件直接编辑，改完点保存下载；未列出的后缀只要是纯文本也能打开。',
-  'pdf-image-codec': 'PDF 与图片双向互转：选 PDF 渲染 PNG 打包下载，或选图片合成 PDF。',
   'csv-excel-codec': 'CSV 与 Excel 双向互转：选 XLSX 文件转 CSV，或选 CSV 文件生成 XLSX。',
   'json-excel-codec': 'JSON 与 Excel 双向互转：选 XLSX 文件转 JSON，或粘贴 JSON 对象数组生成 XLSX。',
   'excel-to-html': '选 XLSX 文件，选工作表后转 HTML 表格。',
@@ -162,7 +161,7 @@ const CODEC_INFO: Record<string, string> = {
             <label data-setting="ratio-lock" hidden class="image-ratio-lock"><input id="lab-ratio-lock" type="checkbox" checked /> 保持裁切区域比例</label>
             <label data-setting="fit-mode" hidden>尺寸适配方式<select id="lab-fit-mode"><option value="contain">完整显示（留白）</option><option value="cover">填满尺寸（自动裁边）</option><option value="stretch">拉伸至指定尺寸</option></select></label>
             <div class="image-source-info" id="lab-source-info" data-setting="source-info" hidden>原图尺寸：等待读取</div>
-            <label data-setting="mode">算法 / 排列方向<select id="lab-mode"><option value="709">BT.709 灰度 / 横向</option><option value="601">BT.601 灰度</option><option value="average">平均灰度</option><option value="vertical">纵向排列</option></select></label>
+            <label data-setting="mode">算法 / 排列方向<select id="lab-mode"><option value="709">BT.709 灰度 / 横向</option><option value="601">BT.601 灰度</option><option value="average">平均灰度</option></select></label>
             <label data-setting="format">导出格式<select id="lab-format"><option value="image/png">PNG · 无损</option><option value="image/jpeg">JPEG · 通用</option><option value="image/webp">WebP · 高压缩</option></select></label>
           </div>
           <div class="image-lab-actions"><button id="lab-process" class="primary-button" type="button">应用处理 <span>→</span></button><button id="lab-reset" class="secondary-button" type="button">重置</button></div>
@@ -670,10 +669,10 @@ const CODEC_INFO: Record<string, string> = {
       bindCopyBtn('copy-uuids', function () { return output.value; });
       bindCopyBtn('copy-hash', function () { return output.value; });
       root.addEventListener('click', function (e) {
-        var t = e.target && e.target.closest ? e.target.closest('[data-copy],[data-hex]') : null;
+        var t = e.target && e.target.closest ? e.target.closest('[data-copy]') : null;
         if (!t) return;
         var label = t.textContent;
-        copyText(t.dataset.copy || t.dataset.hex, t, label);
+        copyText(t.dataset.copy, t, label);
       });
       var clearBtn = $('clear-tool');
       if (clearBtn) clearBtn.addEventListener('click', function () {

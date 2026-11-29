@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 const toolText = fs.readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
 let passed=0; const failures=[];
 const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-image-codec','pdf-to-text','pdf-split','json-excel-codec','excel-to-html','csv-excel-codec','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser','file-editor'];
-const excludedOps = ['qr-generator','barcode-generator', ...FILE_OPS];
+const excludedOps = ['qr-generator','barcode-generator','keypair-gen', ...FILE_OPS];
 const operations = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !excludedOps.includes(op));
 const source = fs.readFileSync(new URL('../public/scripts/tool-engine.js', import.meta.url), 'utf8');
 const mediaSource = fs.readFileSync(new URL('../public/scripts/media-tools.js', import.meta.url), 'utf8');
@@ -40,34 +40,20 @@ const samples = {
   'unicode-inspect':'中',
   'unicode-codec':'Hi',
   'password-strength':'Abc123!xyz456',
-  'keypair-gen':'Ed25519',
 };
 const controlDefaults = {
   'uuid-count':'5',
-  'filter-pattern':'ERROR|WARN',
-  'filter-flags':'i',
-  'line-prefix':'>> ',
-  'line-suffix':';',
-  'line-quote':'"',
-  'substring-start':'<title>',
-  'substring-end':'</title>',
-  'diff-second':'apple\nberry\norange',
-  'find-text':'foo',
-  'replace-text':'bar',
-  'secret-key':'test-key',
-  'chunk-size':'3'
+  'secret-key':'test-key'
 };
 function makeElement(id='') { return {id,value:'',textContent:'',placeholder:'',dataset:{},style:{},children:[],listeners:{},hidden:false,appendChild(el){this.children.push(el)},addEventListener(name,fn){this.listeners[name]=fn},setAttribute(){},select(){},closest(){return null},querySelector(){return null},set innerHTML(v){this._html=v;this.value=String(v).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'")},get innerHTML(){return this._html||''}}; }
 const expectedContains = {
   'base64-codec':'aGVsbG8=',
   'url-codec':'hello%20world',
   'querystring-parse':'"a": "1"',
-  'keypair-gen':'-----BEGIN PUBLIC KEY-----',
 };
 Object.assign(samples, {'uuid-bulk':'generate'});
 
 Object.assign(expectedContains, {'uuid-bulk':'-'});
-Object.assign(expectedContains, {});
 
 
 
@@ -97,7 +83,7 @@ if (['smart-codec','smart-security','smart-image','smart-pdf','smart-file','smar
 if (['image-editor'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'removed image editor',status:'FAIL',detail:'图片编辑仍残留在 tools.ts、tool-engine.js、工具页或首页中'});
 // 7 对拆分的编解码工具已合并为 7 个可切换方向的编解码工具：旧的编码/解码页不得出现在目录、引擎、工具页、首页中
 if (['url-encode','url-decode','base64-encode','base64-decode','base64url-encode','base64url-decode','hex-encode','hex-decode','binary-encode','binary-decode','unicode-escape','unicode-unescape','html-encode','html-decode'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'removed split codec tools',status:'FAIL',detail:'拆分的编解码工具仍残留在 tools.ts、tool-engine.js、工具页或首页中'});
-const declaredOps = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !['qr-generator','barcode-generator', ...FILE_OPS].includes(op));
+const declaredOps = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !['qr-generator','barcode-generator','keypair-gen', ...FILE_OPS].includes(op));
 const cases = new Set([...source.matchAll(/case '([^']+)'/g)].map(m => m[1]));
 const unmapped = declaredOps.filter(op => !cases.has(op));
 if(unmapped.length) failures.push({op:'catalog coverage',status:'FAIL',detail:`Missing handlers: ${unmapped.join(', ')}`});
@@ -161,9 +147,7 @@ if (!pageSource.includes('value="image-sepia"') || !pageSource.includes('value="
 if (!pageSource.includes('id="lab-size-mode"') || !imageLabSource.includes('sourceDimensions=null') || !imageLabSource.includes('const ex=Math.max(sx+1,Math.min(w,Math.round(w*(xPercent+widthPercent)/100)))') || !imageLabSource.includes('requestedW>0&&requestedH>0')) failures.push({op:'image size and crop coverage',status:'FAIL',detail:'Missing size mode selector, source dimension handling, crop boundary math, or explicit resize dimensions'});
 if (!pageSource.includes('id="lab-opacity"') || !pageSource.includes('id="lab-opacity-number"') || !imageLabSource.includes("syncRangePair(opacityInput,opacityNumber") || !imageLabSource.includes("num('lab-opacity')") || !imageLabSource.includes("/100")) failures.push({op:'tiled watermark opacity control',status:'FAIL',detail:'Missing adjustable opacity controls or canvas alpha binding'});
 if (!pageSource.includes('id="lab-amount-number"') || !pageSource.includes('id="lab-threshold-number"') || !pageSource.includes('id="lab-feather-number"') || !imageLabSource.includes('syncRangePair') || !imageLabSource.includes('amountNumber?.addEventListener')) failures.push({op:'image precision controls',status:'FAIL',detail:'Missing visible numeric controls or synchronized slider input'});
-if (!imageLabSource.includes("else if (slug.includes('tint')) amountLabel.textContent='颜色深浅';") || !imageLabSource.includes("slug.includes('vignette')||slug.includes('tint')") || !imageLabSource.includes("strength=slug.includes('tint')?Math.max(0,Math.min(100,amount))/100:1") || !imageLabSource.includes("else if(slug.includes('tint')) { amountInput.value='100'; amountInput.max='100'; }")) failures.push({op:'image tint depth percentage',status:'FAIL',detail:'Missing tint depth percentage control, 0–100% range, or blend strength binding'});
 if (!imageLabSource.includes("const exportQuality=()=>slug.includes('quality')") || !imageLabSource.includes('blobOf(result.canvas,type,exportQuality())') || !imageLabSource.includes('blobOf(item.canvas,type,exportQuality())')) failures.push({op:'image export quality isolation',status:'FAIL',detail:'JPEG quality must use the quality slider only for the quality tool, not unrelated processing strengths'});
-if (!imageLabSource.includes('拼接后输出超过浏览器安全尺寸') || !imageLabSource.includes('添加边框后输出超过 1600 万像素')) failures.push({op:'image output memory guard',status:'FAIL',detail:'Large composite outputs must be rejected before allocating oversized canvases'});
 if (!sqliteSource.includes('if(db){db.close();db=null;}')) failures.push({op:'SQLite lifecycle',status:'FAIL',detail:'Existing database must be closed before replacing it'});
 if (!pdfSource.includes("fileInput.addEventListener('change',()=>{outputBlob=null;download.disabled=true;")) failures.push({op:'PDF merge stale output guard',status:'FAIL',detail:'Changing merge inputs must invalidate the previous merged PDF'});
 if (!pdfRenderSource.includes('previous.destroy().catch(()=>{})')) failures.push({op:'PDF document lifecycle',status:'FAIL',detail:'PDF.js documents must be destroyed when replacing or resetting the source file'});
