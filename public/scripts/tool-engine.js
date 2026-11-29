@@ -134,15 +134,18 @@ if (root) {
   document.querySelector('#run-tool')?.addEventListener('click', async () => {
     status.textContent='处理中…';
     try {
-      const result=await run(input.value);
-      output.value=String(result);
+      const result=await run(input ? input.value : '');
+      const text=String(result);
+      root.dataset.lastResult=text;
+      if(output)output.value=text;
       status.textContent='处理完成';
-      meta.textContent=`${[...output.value].length.toLocaleString()} 个字符`;
-      if(outputStats)outputStats.textContent=[...output.value].length.toLocaleString()+' 字符 · '+(output.value?output.value.split(/\\r\\n|\\r|\\n/).length:0)+' 行';
+      if(meta)meta.textContent=`${[...text].length.toLocaleString()} 个字符`;
+      if(outputStats)outputStats.textContent=[...text].length.toLocaleString()+' 字符 · '+(text?text.split(/\r\n|\r|\n/).length:0)+' 行';
     } catch(e) {
-      output.value='';
+      if(output)output.value='';
+      root.dataset.lastResult='';
       status.textContent='处理失败';
-      meta.textContent=e?.message||'请检查输入格式';
+      if(meta)meta.textContent=e?.message||'请检查输入格式';
       if(outputStats)outputStats.textContent='请检查输入格式';
     }
   });

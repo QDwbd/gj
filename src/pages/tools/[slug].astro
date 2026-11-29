@@ -425,7 +425,7 @@ const CODEC_INFO: Record<string, string> = {
 
       {op !== 'keypair-gen' && <div id="tool-controls" class="tool-controls"></div>}
 
-      {op !== 'keypair-gen' && <div class="bp-layout">
+      {!['keypair-gen','password-gen','uuid-bulk'].includes(op) && <div class="bp-layout">
         <div class="bp-panel">
           <div class="bp-panel-head"><strong>输入</strong><span id="text-input-stats">0 字符 · 0 行</span></div>
           <label class="field-label" for="tool-input">输入文本</label>
@@ -522,7 +522,7 @@ const CODEC_INFO: Record<string, string> = {
       var status = document.getElementById('tool-status');
       var meta = document.getElementById('output-meta');
       var runBtn = document.getElementById('run-tool');
-      if (!input || !output || !runBtn) return;
+      if (!runBtn) return;
       function $(id) { return document.getElementById(id); }
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
       function run() { runBtn.click(); }
@@ -542,7 +542,7 @@ const CODEC_INFO: Record<string, string> = {
       }
       var AUTO_RUN = ['password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256'];
       function renderBespoke() {
-        var inVal = input.value, outVal = output.value;
+        var inVal = input ? input.value : '', outVal = output ? output.value : (root.dataset.lastResult || '');
         var done = status.textContent === '处理完成';
         var failed = status.textContent === '处理失败';
         var jwtH = $('jwt-header');
@@ -630,7 +630,7 @@ const CODEC_INFO: Record<string, string> = {
         var uuidList = $('uuid-list');
         if (uuidList) {
           if (!done) uuidList.innerHTML = '';
-          else uuidList.innerHTML = outVal.split(/\r?\n/).filter(Boolean).map(function (u, i) { return '<div class="uuid-row"><span>' + (i + 1) + '</span><code>' + esc(u) + '</code></div>'; }).join('');
+          else uuidList.innerHTML = outVal.split(/\r?\n/).filter(Boolean).map(function (u, i) { return '<div class="uuid-row"><span>' + (i + 1) + '</span><code>' + esc(u) + '</code><button type="button" class="secondary-button" data-copy="' + esc(u) + '">复制</button></div>'; }).join('');
         }
         var hashBig = $('hash-big');
         if (hashBig) hashBig.textContent = done ? outVal : '';
@@ -639,7 +639,7 @@ const CODEC_INFO: Record<string, string> = {
         var mo = new MutationObserver(function () { renderBespoke(); });
         mo.observe(status, { childList: true, characterData: true, subtree: true });
       }
-      input.addEventListener('input', function () {
+      if (input) input.addEventListener('input', function () {
         if (AUTO_RUN.indexOf(op) >= 0) debounceRun();
       });
       ['secret-key'].forEach(function (id) {
@@ -657,12 +657,12 @@ const CODEC_INFO: Record<string, string> = {
         });
       });
       var dlUuids = $('download-uuids');
-      if (dlUuids) dlUuids.addEventListener('click', function () { downloadFile('uuids.txt', output.value); });
+      if (dlUuids) dlUuids.addEventListener('click', function () { downloadFile('uuids.txt', root.dataset.lastResult || (output ? output.value : '')); });
       function bindCopyBtn(id, getText) {
         var b = $(id);
         if (b) b.addEventListener('click', function () { copyText(getText(), b, b.textContent); });
       }
-      bindCopyBtn('copy-uuids', function () { return output.value; });
+      bindCopyBtn('copy-uuids', function () { return root.dataset.lastResult || (output ? output.value : ''); });
       bindCopyBtn('copy-hash', function () { return output.value; });
       root.addEventListener('click', function (e) {
         var t = e.target && e.target.closest ? e.target.closest('[data-copy]') : null;
@@ -677,7 +677,7 @@ const CODEC_INFO: Record<string, string> = {
       renderBespoke();
       try {
         var qp = new URLSearchParams(location.search);
-        if (qp.get('q') && input.value.trim()) setTimeout(run, 400);
+        if (qp.get('q') && input && input.value.trim()) setTimeout(run, 400);
       } catch (e) {}
     })();
   </script>

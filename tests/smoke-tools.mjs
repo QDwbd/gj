@@ -175,6 +175,10 @@ if (!pageSource.includes('bp-')) failures.push({op:'bespoke layout markers',stat
 const bespokeMarkers = ['unicode-chars','qs-table-body','qs-build-body','jwt-signature','strength-verdict','data-hash-link'];
 const missingMarkers = bespokeMarkers.filter(m => !pageSource.includes(m));
 if (missingMarkers.length) failures.push({op:'bespoke per-op markers',status:'FAIL',detail:'缺少量身标记：' + missingMarkers.join(', ')});
+// 随机密码与批量 UUID：不渲染通用输入/输出框，点运行直接生成，结果经 lastResult 走列表展示
+if (!pageSource.includes("!['keypair-gen','password-gen','uuid-bulk'].includes(op)")) failures.push({op:'password/uuid no input-output boxes',status:'FAIL',detail:'随机密码或批量 UUID 页仍渲染通用输入/输出框'});
+if (!source.includes("run(input ? input.value : '')") || !source.includes('root.dataset.lastResult')) failures.push({op:'password/uuid lastResult',status:'FAIL',detail:'引擎未在无输入框时用空串运行，也未把结果写入 root.dataset.lastResult'});
+if (!pageSource.includes("data-copy=\"' + esc(u) + '\"")) failures.push({op:'uuid list row copy',status:'FAIL',detail:'UUID 列表行缺少单行复制按钮'});
 console.log(`Smoke test: ${passed}/${operations.length} operations returned success.`);
 if(failures.length) { console.log(JSON.stringify(failures,null,2)); process.exitCode=1; }
 
