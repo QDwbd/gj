@@ -11,13 +11,14 @@ if (root) {
   const dropzone = root.querySelector('#lab-dropzone');
   let selectedFiles = [];
   const computeSettings = s => ({
-    amount: s==='image-size' || ['grayscale','sharpen','emboss','engrave','blur','pixelate','brightness','watermark','noise','sepia','contrast','saturation','vignette','scale-up','scale-down','quality','tint'].some(k=>s.includes(k)),
+    amount: s==='image-size' || ['grayscale','sharpen','emboss','engrave','blur','pixelate','brightness','watermark','corner-mark','noise','sepia','contrast','saturation','vignette','scale-up','scale-down','quality','tint'].some(k=>s.includes(k)),
     color: ['remove-background','replace-color','tint','watermark','border','background','rectangle-fit'].some(k=>s.includes(k)),
     angle: s.includes('rotate') || s==='image-transform',
     'transform-mode': s==='image-transform',
     'size-mode': s==='image-size',
     radius: s.includes('round') || s.includes('border'),
     text: s.includes('watermark') || s.includes('corner-mark'),
+    font: s.includes('watermark') || s.includes('corner-mark'),
     opacity: s==='image-watermark-tile',
     dimensions: s==='image-size' || ['resize','icon','background','rectangle-fit','crop'].some(k=>s.includes(k)),
     'crop-region': s.includes('crop') || s==='image-size',
@@ -69,6 +70,7 @@ if (root) {
     else if (slug.includes('quality')) amountLabel.textContent='导出质量';
     else if (slug.includes('scale-')) amountLabel.textContent='缩放百分比';
     else if (slug.includes('watermark')) amountLabel.textContent='水印字号';
+    else if (slug.includes('corner-mark')) amountLabel.textContent='水印字号';
     else if (slug.includes('grayscale')) amountLabel.textContent='灰度级数';
     else if (slug.includes('sepia')) amountLabel.textContent='棕褐色强度';
     else amountLabel.textContent='处理强度';
@@ -81,7 +83,7 @@ if (root) {
     else if(slug.includes('sharpen')) { amountInput.value='65'; amountInput.max='200'; }
     else if(slug.includes('brightness')||slug.includes('contrast')||slug.includes('saturation')) { amountInput.value='100'; amountInput.max='200'; }
     else if(slug.includes('quality')) { amountInput.value='82'; amountInput.max='100'; }
-    if(slug==='image-watermark-tile'){amountInput.min='12';amountInput.max='160';amountInput.value='52';}
+    if(slug==='image-watermark-tile'||slug.includes('corner-mark')){amountInput.min='12';amountInput.max='160';amountInput.value='52';}
     if(amountNumber){amountNumber.min=amountInput.min;amountNumber.max=amountInput.max;}
     if(slug.includes('quality')&&formatSelect)formatSelect.value='image/jpeg';
     if(slug.includes('round')) root.querySelector('#lab-radius-label').textContent='圆角半径（px）';
@@ -109,6 +111,15 @@ if (root) {
   filesInput.addEventListener('change',()=>setFiles(filesInput.files));
   const val = id => root.querySelector('#' + id).value;
   const num = id => Math.max(0, Number(val(id)) || 0);
+  // 水印字体风格 → canvas 字体：宋体/黑体/楷体各带系统回退，斜体在字体族前加 italic。
+  const watermarkFont = () => {
+    const style = val('lab-font') || 'default';
+    if (style === 'songti') return '"Songti SC","SimSun",serif';
+    if (style === 'heiti') return '"Heiti SC","Microsoft YaHei",sans-serif';
+    if (style === 'kaiti') return '"Kaiti SC","KaiTi",cursive';
+    if (style === 'italic') return 'italic sans-serif';
+    return 'sans-serif';
+  };
   const say = s => status.textContent = s;
   const load = file => new Promise((resolve,reject) => {
     const url = URL.createObjectURL(file), img = new Image();
@@ -198,7 +209,7 @@ if (root) {
       x.putImageData(image,0,0);
       const text=val('lab-text')||'©',fontSize=Math.max(12,Math.min(160,amount));
       const stepX=Math.max(100,fontSize*3.6),stepY=Math.max(68,fontSize*2.35);
-      x.save();x.globalAlpha=Math.max(0,Math.min(100,num('lab-opacity')))/100;x.fillStyle=val('lab-color')||'#172033';x.strokeStyle='rgba(255,255,255,.72)';x.lineWidth=Math.max(1.5,fontSize*.055);x.lineJoin='round';x.font='800 '+fontSize+'px sans-serif';x.textAlign='center';x.textBaseline='middle';
+      x.save();x.globalAlpha=Math.max(0,Math.min(100,num('lab-opacity')))/100;x.fillStyle=val('lab-color')||'#172033';x.strokeStyle='rgba(255,255,255,.72)';x.lineWidth=Math.max(1.5,fontSize*.055);x.lineJoin='round';x.font='800 '+fontSize+'px '+watermarkFont();x.textAlign='center';x.textBaseline='middle';
       for(let row=-3;row<Math.ceil(h/stepY)+4;row++)for(let col=-3;col<Math.ceil(w/stepX)+4;col++){
         const px=col*stepX+(row%2?stepX/2:0),py=row*stepY;
         x.save();x.translate(px,py);x.rotate(-Math.PI/6);x.strokeText(text,0,0);x.fillText(text,0,0);x.restore();
@@ -208,11 +219,11 @@ if (root) {
       // would otherwise overwrite the watermark with the original pixel buffer.
       return {canvas:c,name:file.name};
     } else if(slug.includes('corner-mark')) {
-      // 角落水印：与图片编辑一致，右下角单行文字，白字加深色描边，字号随画布宽度自适应。
+      // 角落水印：与图片编辑一致，右下角单行文字，白字加深色描边，字号由滑块调节，上限为画布宽度的四分之一。
       x.putImageData(image,0,0);
       const text=val('lab-text')||'©';
-      const size=Math.max(14,Math.round(w/32));
-      x.save();x.font='600 '+size+'px sans-serif';x.textAlign='right';x.textBaseline='bottom';x.lineWidth=Math.max(2,size/8);x.strokeStyle='rgba(0,0,0,.55)';x.fillStyle='rgba(255,255,255,.9)';x.strokeText(text,w-size,h-size);x.fillText(text,w-size,h-size);x.restore();
+      const cap=Math.floor(w/4),size=cap<12?Math.max(1,cap):Math.max(12,Math.min(160,amount,cap));
+      x.save();x.font='600 '+size+'px '+watermarkFont();x.textAlign='right';x.textBaseline='bottom';x.lineWidth=Math.max(2,size/8);x.strokeStyle='rgba(0,0,0,.55)';x.fillStyle='rgba(255,255,255,.9)';x.strokeText(text,w-size,h-size);x.fillText(text,w-size,h-size);x.restore();
       // Return the composited canvas directly; the common putImageData below would otherwise overwrite the watermark.
       return {canvas:c,name:file.name};
     } else if(slug.includes('scale-up')||slug.includes('scale-down')||(slug==='image-size'&&['scale-up','scale-down'].includes(val('lab-size-mode')))) {
