@@ -145,17 +145,13 @@ const CODEC_INFO: Record<string, string> = {
           <div class="image-lab-section-title"><span>02</span><div><strong>调整参数</strong><small>根据当前工具显示相关选项</small></div></div>
           <div class="image-settings">
             <label data-setting="amount" class="image-range-setting"><span id="lab-amount-label">处理强度</span><output id="lab-amount-value">100</output><div class="image-range-control"><input id="lab-amount" type="range" min="0" max="200" value="100" /><div class="image-range-number"><input id="lab-amount-number" type="number" min="0" max="200" value="100" aria-label="精确输入处理数值" /><span class="image-range-unit" id="lab-amount-unit">%</span></div></div></label>
-            <label data-setting="threshold" class="image-range-setting"><span>背景颜色容差</span><output id="lab-threshold-value">35</output><div class="image-range-control"><input id="lab-threshold" type="range" min="0" max="255" value="35" /><input id="lab-threshold-number" type="number" min="0" max="255" value="35" aria-label="精确输入背景颜色容差" /></div></label>
-            <label data-setting="feather" class="image-range-setting"><span>边缘柔化</span><output id="lab-feather-value">24</output><div class="image-range-control"><input id="lab-feather" type="range" min="0" max="100" value="24" /><input id="lab-feather-number" type="number" min="0" max="100" value="24" aria-label="精确输入边缘柔化数值" /></div></label>
             <label data-setting="color"><span id="lab-color-label">目标颜色</span><input id="lab-color" type="color" value="#ffffff" /></label>
-            <label data-setting="color2">替换颜色<input id="lab-color2" type="color" value="#4263eb" /></label>
             <label data-setting="transform-mode">变换方式<select id="lab-transform-mode"><option value="rotate">旋转</option><option value="horizontal">水平翻转</option><option value="vertical">垂直翻转</option></select></label>
             <label data-setting="size-mode">尺寸操作<select id="lab-size-mode"><option value="resize">调整尺寸</option><option value="crop">裁切图片</option><option value="scale-up">按比例放大</option><option value="scale-down">按比例缩小</option></select></label>
             <label data-setting="angle">旋转角度（度）<input id="lab-angle" type="number" min="-3600" max="3600" step="1" value="90" /></label>
             <label data-setting="radius"><span id="lab-radius-label">圆角半径</span><input id="lab-radius" type="number" min="0" max="2000" value="40" /></label>
             <label data-setting="text">水印文字<input id="lab-text" type="text" maxlength="80" value="请勿盗用" /></label>
             <label data-setting="opacity" class="image-range-setting"><span>水印透明度</span><output id="lab-opacity-value">68%</output><div class="image-range-control"><input id="lab-opacity" type="range" min="0" max="100" value="68" /><div class="image-range-number"><input id="lab-opacity-number" type="number" min="0" max="100" value="68" aria-label="精确输入水印透明度" /><span class="image-range-unit">%</span></div></div></label>
-            <label data-setting="count">复制数量<input id="lab-count" type="number" min="1" max="10" value="2" /></label>
             <div class="image-dimensions" data-setting="dimensions"><label>输出宽度（px）<input id="lab-width" type="number" min="0" max="8192" value="0" /></label><label>输出高度（px）<input id="lab-height" type="number" min="0" max="8192" value="0" /></label></div>
             <div class="image-dimensions" data-setting="crop-region" hidden><label>裁切起点 X（%）<input id="lab-crop-x" type="number" min="0" max="99" value="0" /></label><label>裁切起点 Y（%）<input id="lab-crop-y" type="number" min="0" max="99" value="0" /></label><label>裁切宽度（%）<input id="lab-crop-width" type="number" min="1" max="100" value="100" /></label><label>裁切高度（%）<input id="lab-crop-height" type="number" min="1" max="100" value="100" /></label></div>
             <label data-setting="ratio-lock" hidden class="image-ratio-lock"><input id="lab-ratio-lock" type="checkbox" checked /> 保持裁切区域比例</label>
@@ -821,5 +817,5 @@ const CODEC_INFO: Record<string, string> = {
   {op === 'file-editor' && <script src="../../scripts/file-editor.js"></script>}
   {op === 'sqlite-browser' && <script src="../../scripts/sqlite-browser.js"></script>}
   {['excel-to-html','json-excel-codec','csv-excel-codec'].includes(op) && <script src="../../scripts/excel-tools.js"></script>}
-  <script src="../../scripts/barcode-tools.js"></script>
+  {isBarcode && <script src="../../scripts/barcode-tools.js"></script>}
 </BaseLayout>

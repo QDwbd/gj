@@ -50,8 +50,6 @@ if (root) {
     }
   };
   transformMode?.addEventListener('change',syncGroupedSettings);sizeMode?.addEventListener('change',syncGroupedSettings);
-  const thresholdInput=root.querySelector('#lab-threshold'), featherInput=root.querySelector('#lab-feather');
-  const thresholdNumber=root.querySelector('#lab-threshold-number'), featherNumber=root.querySelector('#lab-feather-number');
   const syncRangePair=(range,number,output)=>{if(!range||!number)return;const update=()=>{number.value=range.value;if(output)output.textContent=range.value;};range.addEventListener('input',update);number.addEventListener('input',()=>{if(number.value!=='' ){const n=Math.min(Number(range.max),Math.max(Number(range.min),Number(number.value)));range.value=String(n);if(output)output.textContent=String(n);}});number.addEventListener('change',()=>{const n=Math.min(Number(range.max),Math.max(Number(range.min),Number(number.value)||0));number.value=String(n);range.value=String(n);if(output)output.textContent=String(n);});update();};
   const opacityInput=root.querySelector('#lab-opacity'),opacityNumber=root.querySelector('#lab-opacity-number');
   syncRangePair(opacityInput,opacityNumber,root.querySelector('#lab-opacity-value'));
