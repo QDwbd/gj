@@ -14,7 +14,7 @@
    - Build output directory：`dist`
 5. 点击 Save and Deploy。以后推送到 `main` 会自动重新部署。
 6. 部署成功后，在 Pages 项目的 **Custom domains** 中绑定子域名或专门用于工具站的域名。
-7. 站点域名已设为 `https://没用的功能.肏.top`（`astro.config.mjs`），换域名时改这里再提交一次。
+7. 站点域名已设为 `https://工具.肏.top`（`astro.config.mjs`），换域名时改这里再提交一次。
 
 ## 本地开发与测试
 
