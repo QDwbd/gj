@@ -24,7 +24,7 @@ if (root) {
   const htmlEscape = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const htmlUnescape = s => { const d=document.createElement('textarea'); d.innerHTML=s; return d.value; };
 ;
-  // 编解码合并工具（xxx-codec）：按页面上的方向选择（#codec-direction）分发到原有的编码/解码实现。
+  // 编解码工具（xxx-codec）：按页面上的方向选择（#codec-direction）分发到原有的编码/解码实现。
   const dir = () => document.querySelector('#codec-direction')?.value === 'decode' ? 'decode' : 'encode';
   async function run(s) {
     const v = id => document.querySelector('#'+id)?.value ?? '';

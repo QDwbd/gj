@@ -6,7 +6,7 @@ export function getStaticPaths() {
 }
 const { tool } = Astro.props;
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
-// 文件类工具（原工作台内功能独立成页）：不走通用输入/输出引擎，各自用专属脚本。
+// 文件类工具：不走通用输入/输出引擎，各自用专属脚本。
 const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-image-codec','pdf-to-text','pdf-split','json-excel-codec','excel-to-html','csv-excel-codec','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser','file-editor'];
 const isFileTool = FILE_OPS.includes(tool.operation);
 const showGeneric = !isBarcode && !isFileTool;
