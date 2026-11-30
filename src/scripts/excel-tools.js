@@ -115,7 +115,7 @@ if(root){
       const blob=new Blob(['\uFEFF'+result.value],{type:'text/csv;charset=utf-8'});
       const url=URL.createObjectURL(blob),a=document.createElement('a');
       const src=fileInput.files&&fileInput.files[0]?fileInput.files[0].name:'export.xlsx';
-      a.href=url;a.download=src.replace(/\.xlsx$/i,'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+      a.href=url;a.download=src.replace(/\.xlsx$/i,'')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1200);
       setStatus('已下载 CSV 文件');
     });
   }
@@ -137,7 +137,7 @@ if(root){
         const bytes=await book.xlsx.writeBuffer();
         const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
         const url=URL.createObjectURL(blob),a=document.createElement('a');
-        a.href=url;a.download=(document.querySelector('#excel-filename').value.trim()||'export').replace(/\.xlsx$/i,'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+        a.href=url;a.download=(document.querySelector('#excel-filename').value.trim()||'export').replace(/\.xlsx$/i,'')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1200);
         setStatus('导出成功：'+data.length+' 行、'+keys.length+' 列。');
       }catch(e){setStatus('导出失败：'+(e?.message||String(e)));}
     });
@@ -183,7 +183,7 @@ if(root){
         const bytes=await book.xlsx.writeBuffer();
         const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
         const url=URL.createObjectURL(blob),a=document.createElement('a');
-        a.href=url;a.download=file.name.replace(/\.csv$/i,'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+        a.href=url;a.download=file.name.replace(/\.csv$/i,'')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1200);
         setStatus('导出成功：'+dataRows.length+' 行、'+colCount+' 列。');
       }catch(e){setStatus('导出失败：'+(e?.message||String(e)));}
     });

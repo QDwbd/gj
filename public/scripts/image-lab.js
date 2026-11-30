@@ -137,7 +137,7 @@ if (root) {
   const exportQuality=()=>slug.includes('quality')?Math.min(1,Math.max(.05,num('lab-amount')/100)):.92;
   const mime = () => { if(slug.includes('png-to-jpg')) return 'image/jpeg'; if(slug.includes('jpg-to-webp')) return 'image/webp'; return val('lab-format'); };
   const ext = t => ({'image/jpeg':'jpg','image/webp':'webp','image/png':'png'}[t] || 'png');
-  const downloadBlob = (blob,name) => { const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500); };
+  const downloadBlob = (blob,name) => { const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},1500); };
   const drawRounded = (c, radius) => {
     const x=c.getContext('2d'),w=c.width,h=c.height,r=Math.max(0,Math.min(Number(radius)||0,w/2,h/2));
     const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;tmp.getContext('2d').drawImage(c,0,0);

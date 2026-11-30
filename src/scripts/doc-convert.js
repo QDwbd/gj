@@ -10,8 +10,8 @@ if (root) {
   const saveBlob = (blob, filename) => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = filename; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1200);
   };
   const copyText = async (text, statusEl, setStatus) => {
     if (!text) { setStatus('没有可复制的内容'); return; }

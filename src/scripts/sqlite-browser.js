@@ -72,8 +72,8 @@ if (root) {
     try{
       const bytes=db.export(),blob=new Blob([bytes],{type:'application/x-sqlite3'});
       const url=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=url;a.download=filename.replace(/\.(db|sqlite|sqlite3)$/i,'')+'-edited.sqlite';a.click();
-      setTimeout(()=>URL.revokeObjectURL(url),1200);
+      a.href=url;a.download=filename.replace(/\.(db|sqlite|sqlite3)$/i,'')+'-edited.sqlite';document.body.appendChild(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1200);
       setStatus('数据库已导出。请下载并自行备份原文件。');
     }catch(e){setStatus('导出失败：'+(e?.message||String(e)));}
   });

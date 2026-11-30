@@ -143,8 +143,9 @@ if (root) {
       const a = document.createElement('a');
       a.href = url;
       a.download = (op === 'qr-generator' ? 'qrcode' : 'barcode') + '.png';
+      document.body.appendChild(a);
       a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1200);
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1200);
       setStatus('已导出 ' + a.download);
     }, 'image/png');
   });

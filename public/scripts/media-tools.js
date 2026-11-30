@@ -62,8 +62,9 @@ if (root) {
       const a = document.createElement('a');
       a.href = url;
       a.download = 'decoded-image.' + ({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/avif':'avif'}[actualMime] || 'png');
+      document.body.appendChild(a);
       a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1200);
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1200);
     });
     document.querySelector('#media-clear-decode').addEventListener('click', () => { input.value = ''; preview.removeAttribute('src'); document.querySelector('#media-download-decode').disabled = true; setStatus('已清空'); });
     setDir('encode');
@@ -98,8 +99,8 @@ if (root) {
       canvas.toBlob(blob => {
         if (!blob) { setStatus('PNG 导出失败'); return; }
         const url = URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = url; a.download = 'converted.svg.png'; a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        a.href = url; a.download = 'converted.svg.png'; document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
       }, 'image/png');
     });
     document.querySelector('#media-clear').addEventListener('click', () => { input.value = ''; canvas.hidden = true; ready = false; document.querySelector('#media-download').disabled = true; setStatus('已清空'); });

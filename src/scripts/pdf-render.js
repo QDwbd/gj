@@ -102,7 +102,7 @@ if (root) {
   download.addEventListener('click',()=>{
     if(!zipBlob)return;
     const url=URL.createObjectURL(zipBlob),a=document.createElement('a');
-    a.href=url;a.download='pdf-pages.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+    a.href=url;a.download='pdf-pages.zip';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1200);
   });
   document.querySelector('#pdf-image-reset').addEventListener('click',()=>{
     input.value='';if(pdfDocument){const previous=pdfDocument;pdfDocument=null;previous.destroy().catch(()=>{});}document.querySelector('#pdf-image-pages').value='';document.querySelector('#pdf-image-scale').value='1.5';document.querySelector('#pdf-image-background').value='#ffffff';clearPreview();setStatus('已重置');
