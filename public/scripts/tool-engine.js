@@ -20,7 +20,6 @@ if (root) {
   const toHex = s => [...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join(' ');
   const fromHex = s => new TextDecoder().decode(new Uint8Array(s.trim().split(/[\s,:-]+/).filter(Boolean).map(x=>parseInt(x,16))));
   const sha = async (s, alg) => [...new Uint8Array(await crypto.subtle.digest(alg,new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  const arrayBufferToPem = (buf, label) => { const bytes = new Uint8Array(buf); let binary = ''; for (const b of bytes) binary += String.fromCharCode(b); const b64 = btoa(binary); const lines = []; for (let i = 0; i < b64.length; i += 64) lines.push(b64.slice(i, i + 64)); return `-----BEGIN ${label}-----\n${lines.join('\n')}\n-----END ${label}-----`; };
   const htmlEscape = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const htmlUnescape = s => { const d=document.createElement('textarea'); d.innerHTML=s; return d.value; };
 ;

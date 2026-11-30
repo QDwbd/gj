@@ -112,7 +112,7 @@ if(root){
   if(op==='csv-excel-codec'){
     document.querySelector('#excel-download').addEventListener('click',()=>{
       if(!result.value){setStatus('没有可下载的 CSV 结果，请先转换');return;}
-      const blob=new Blob(['\uFEFF'+result.value],{type:'text/csv;charset=utf-8'});
+      const blob=new Blob(['\uFEFF'+result.value],{type:'application/octet-stream'});
       const url=URL.createObjectURL(blob),a=document.createElement('a');
       const src=fileInput.files&&fileInput.files[0]?fileInput.files[0].name:'export.xlsx';
       a.href=url;a.download=src.replace(/\.xlsx$/i,'')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1200);

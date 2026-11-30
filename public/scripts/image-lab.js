@@ -117,12 +117,9 @@ if (root) {
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('无法读取图片：' + file.name)); };
     img.src = url;
   });
-  let syncingDimensions=false;
   let sourceDimensions=null;
   const sourceInfo=root.querySelector('#lab-source-info');
   const widthField=root.querySelector('#lab-width'), heightField=root.querySelector('#lab-height');
-  const cropX=root.querySelector('#lab-crop-x'), cropY=root.querySelector('#lab-crop-y');
-  const cropW=root.querySelector('#lab-crop-width'), cropH=root.querySelector('#lab-crop-height');
   const ratioLocked=()=>root.querySelector('#lab-ratio-lock')?.checked!==false;
   sizeMode?.addEventListener('change',()=>{if(sizeMode.value==='crop'){widthField.value='';heightField.value='';}else if(sizeMode.value==='resize'&&sourceDimensions){widthField.value=sourceDimensions.width;heightField.value=sourceDimensions.height;}});
   const fitMode=()=>root.querySelector('#lab-fit-mode')?.value||'contain';
@@ -141,7 +138,8 @@ if (root) {
   const exportQuality=()=>slug.includes('quality')?Math.min(1,Math.max(.05,num('lab-amount')/100)):.92;
   const mime = () => { if(slug.includes('png-to-jpg')) return 'image/jpeg'; if(slug.includes('jpg-to-webp')) return 'image/webp'; return val('lab-format'); };
   const ext = t => ({'image/jpeg':'jpg','image/webp':'webp','image/png':'png'}[t] || 'png');
-  const downloadBlob = (blob,name) => { const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},1500); };
+  // 下载用 octet-stream：iOS Safari 看到可渲染的 MIME 类型会直接打开预览而不是下载，文件名后缀不变。
+  const downloadBlob = (blob,name) => { const file=new Blob([blob],{type:'application/octet-stream'});const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},1500); };
   const drawRounded = (c, radius) => {
     const x=c.getContext('2d'),w=c.width,h=c.height,r=Math.max(0,Math.min(Number(radius)||0,w/2,h/2));
     const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;tmp.getContext('2d').drawImage(c,0,0);

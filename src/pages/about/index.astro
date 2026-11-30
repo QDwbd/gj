@@ -4,7 +4,7 @@ import { tools } from '../../data/tools';
 ---
 <BaseLayout title="关于本站 - AiMiの工具箱">
   <section class="simple-page"><span class="eyebrow">ABOUT</span><h1>关于 AiMiの工具箱</h1>
-  <p>AiMiの工具箱现在只有 {tools.length} 个单独工具，每个工具页都量身定做。搜索直达。</p>
+  <p>AiMiの工具箱共有 {tools.length} 个单独工具，每个工具页都量身定做。搜索直达。</p>
   <h2>{tools.length} 个单独工具</h2>
   <ul>
     {tools.map(t => <li><strong>{t.name}</strong>（{t.category}）：{t.description}</li>)}

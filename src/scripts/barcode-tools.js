@@ -144,7 +144,8 @@ if (root) {
       const bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const blob = new Blob([bytes], { type: 'image/png' });
+      // PNG 用 octet-stream：iOS Safari 看到 image/png 会直接打开预览而不是下载，文件名仍是 .png。
+      const blob = new Blob([bytes], { type: 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

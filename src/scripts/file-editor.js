@@ -147,7 +147,8 @@ if (root) {
     if (!isDirty()) { setStatus(opened ? '内容没有改动，不需要保存。' : '请先打开或新建一个文件。'); return; }
     const name = sanitizeFilename(filenameInput.value);
     filenameInput.value = name;
-    const blob = new Blob([textarea.value], { type: 'text/plain;charset=utf-8' });
+    // 保存下载用 octet-stream：iOS Safari 看到 text/plain 会直接打开预览而不是下载，文件名不变。
+    const blob = new Blob([textarea.value], { type: 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = name;
