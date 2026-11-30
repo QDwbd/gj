@@ -231,12 +231,12 @@ const CODEC_INFO: Record<string, string> = {
       {op === 'json-excel-codec' && <div data-excel-panel="json" hidden>
         <label class="field-label" for="excel-json">JSON 对象数组</label><textarea id="excel-json" rows="10" spellcheck="false" placeholder="[{&quot;name&quot;:&quot;Ada&quot;,&quot;age&quot;:30}]"></textarea>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0"><label>工作表名称 <input id="excel-sheet-name" type="text" maxlength="31" value="Sheet1" /></label><label>文件名 <input id="excel-filename" type="text" value="export.xlsx" /></label></div>
-        <div class="action-row"><button id="excel-export" class="primary-button" type="button">生成并下载 XLSX</button></div>
+        <div class="action-row"><button id="excel-export" class="primary-button" type="button">下载 XLSX</button></div>
       </div>}
       {op === 'csv-excel-codec' && <div data-excel-panel="csv" hidden>
         <label class="field-label" for="csv-file">选择 CSV 文件（最大 20 MB）</label><input id="csv-file" type="file" accept=".csv,text/csv" />
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0"><label>分隔符 <select id="csv-delimiter"><option value=",">逗号 ,</option><option value=";">分号 ;</option><option value="tab">制表符（Tab）</option><option value="|">竖线 |</option></select></label><label><input id="csv-has-header" type="checkbox" checked /> 第一行是表头</label></div>
-        <div class="action-row"><button id="csv-export" class="primary-button" type="button">生成并下载 XLSX</button></div>
+        <div class="action-row"><button id="csv-export" class="primary-button" type="button">下载 XLSX</button></div>
       </div>}
       {(op === 'json-excel-codec' || op === 'csv-excel-codec') && <p id="excel-status" role="status">请选择 XLSX 文件开始。</p>}
     </section>}

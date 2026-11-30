@@ -137,8 +137,14 @@ if (root) {
   });
   download.addEventListener('click', () => {
     if (canvas.hidden || !canvas.width) return;
-    canvas.toBlob(blob => {
-      if (!blob) { setStatus('导出失败，请重试'); return; }
+    // iOS Safari 要求下载同步发生在点按手势里：toBlob 回调是异步的，点按后才点链接会被当作导航打开预览。
+    // 改成同步的 toDataURL → atob → Blob，全程在点击处理里完成。
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      const bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: 'image/png' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -147,7 +153,7 @@ if (root) {
       a.click();
       setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1200);
       setStatus('已导出 ' + a.download);
-    }, 'image/png');
+    } catch { setStatus('导出失败，请重试'); }
   });
   // 渐变控制：改动即更新预览条；已生成过则重新渲染以应用新渐变。
   ['#gradient-mode', '#gradient-from', '#gradient-to', '#gradient-type', '#barcode-foreground'].forEach(sel => {

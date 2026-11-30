@@ -96,12 +96,18 @@ if (root) {
     });
     document.querySelector('#media-download').addEventListener('click', () => {
       if (!ready) return;
-      canvas.toBlob(blob => {
-        if (!blob) { setStatus('PNG 导出失败'); return; }
+      // iOS Safari 要求下载同步发生在点按手势里：toBlob 回调是异步的，点按后才点链接会被当作导航打开预览。
+      // 改成同步的 toDataURL → atob → Blob，全程在点击处理里完成。
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([bytes], { type: 'image/png' });
         const url = URL.createObjectURL(blob), a = document.createElement('a');
         a.href = url; a.download = 'converted.svg.png'; document.body.appendChild(a); a.click();
         setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
-      }, 'image/png');
+      } catch { setStatus('PNG 导出失败'); }
     });
     document.querySelector('#media-clear').addEventListener('click', () => { input.value = ''; canvas.hidden = true; ready = false; document.querySelector('#media-download').disabled = true; setStatus('已清空'); });
   }

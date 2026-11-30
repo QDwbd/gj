@@ -127,13 +127,17 @@ if (root) {
   sizeMode?.addEventListener('change',()=>{if(sizeMode.value==='crop'){widthField.value='';heightField.value='';}else if(sizeMode.value==='resize'&&sourceDimensions){widthField.value=sourceDimensions.width;heightField.value=sourceDimensions.height;}});
   const fitMode=()=>root.querySelector('#lab-fit-mode')?.value||'contain';
   // Width and height are shared target dimensions; every source image keeps its own aspect ratio independently.
-    const blobOf = (c, type='image/png', quality=.92) => new Promise((resolve,reject) => {
-    const done=blob=>blob?resolve(blob):reject(new Error('浏览器无法导出图片，请尝试 PNG 或降低图片尺寸'));
-    if(type!=='image/jpeg'){c.toBlob(done,type,quality);return;}
-    const flat=document.createElement('canvas');flat.width=c.width;flat.height=c.height;
-    const fx=flat.getContext('2d');fx.fillStyle='#fff';fx.fillRect(0,0,flat.width,flat.height);fx.drawImage(c,0,0);
-    flat.toBlob(done,'image/jpeg',quality);
-  });
+  const dataUrlToBlob = url => { const bin = atob(url.slice(url.indexOf(',') + 1)); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new Blob([bytes], { type: url.slice(5, url.indexOf(';')) }); };
+  // 导出必须是同步的：iOS Safari 要求下载发生在点按手势里，toBlob 回调/await 会把点击带出手势、只打开预览。
+  // toDataURL 本身是同步的；JPEG 仍先在白底画布上平铺（与原来一致），再同步转 Blob，失败返回 null。
+    const blobOf = (c, type='image/png', quality=.92) => {
+    try {
+      if (type !== 'image/jpeg') return dataUrlToBlob(c.toDataURL(type,quality));
+      const flat = document.createElement('canvas'); flat.width = c.width; flat.height = c.height;
+      const fx = flat.getContext('2d'); fx.fillStyle = '#fff'; fx.fillRect(0,0,flat.width,flat.height); fx.drawImage(c,0,0);
+      return dataUrlToBlob(flat.toDataURL('image/jpeg',quality));
+    } catch { return null; }
+  };
   const exportQuality=()=>slug.includes('quality')?Math.min(1,Math.max(.05,num('lab-amount')/100)):.92;
   const mime = () => { if(slug.includes('png-to-jpg')) return 'image/jpeg'; if(slug.includes('jpg-to-webp')) return 'image/webp'; return val('lab-format'); };
   const ext = t => ({'image/jpeg':'jpg','image/webp':'webp','image/png':'png'}[t] || 'png');
@@ -262,13 +266,13 @@ if (root) {
     if(files.length>100){say('一次最多处理 100 张图片');return;}
     outputs=[];preview.innerHTML='';download.disabled=true;countLabel.textContent='处理中…';say('正在处理 '+files.length+' 张图片，请稍候…');
     let failed=0;const totalBytes=files.reduce((n,f)=>n+f.size,0);
-    for(let i=0;i<files.length;i++){const file=files[i];try{const result=await process(file);outputs.push({canvas:result.canvas,name:result.name});const card=document.createElement('article');card.className='image-result-card';const thumb=document.createElement('canvas');const thumbScale=Math.min(1,640/result.canvas.width,480/result.canvas.height);thumb.width=Math.max(1,Math.round(result.canvas.width*thumbScale));thumb.height=Math.max(1,Math.round(result.canvas.height*thumbScale));const thumbCtx=thumb.getContext('2d');thumbCtx.imageSmoothingEnabled=true;thumbCtx.imageSmoothingQuality='high';thumbCtx.drawImage(result.canvas,0,0,thumb.width,thumb.height);const thumbImage=document.createElement('img');thumbImage.className='image-result-thumb';thumbImage.alt='处理结果缩略图：'+file.name;thumbImage.loading='lazy';thumbImage.src=thumb.toDataURL('image/png');const meta=document.createElement('div');meta.className='image-result-meta';const title=document.createElement('strong');title.textContent=file.name;const dims=document.createElement('small');dims.textContent=result.canvas.width+' × '+result.canvas.height+' px · 原图 '+(file.size/1024/1024).toFixed(2)+' MB';const btn=document.createElement('button');btn.type='button';btn.className='secondary-button';btn.textContent='下载';btn.addEventListener('click',async()=>{const type=mime(),blob=await blobOf(result.canvas,type,exportQuality());if(blob)downloadBlob(blob,result.name.replace(/\.[^.]+$/,'')+'.'+ext(type));});meta.append(title,dims,btn);card.append(thumbImage,meta);preview.appendChild(card);say('处理进度 '+(i+1)+' / '+files.length+' 张');}catch(e){failed++;if(failed<=3)say('处理遇到问题：'+(e?.message||String(e)));}}
+    for(let i=0;i<files.length;i++){const file=files[i];try{const result=await process(file);outputs.push({canvas:result.canvas,name:result.name});const card=document.createElement('article');card.className='image-result-card';const thumb=document.createElement('canvas');const thumbScale=Math.min(1,640/result.canvas.width,480/result.canvas.height);thumb.width=Math.max(1,Math.round(result.canvas.width*thumbScale));thumb.height=Math.max(1,Math.round(result.canvas.height*thumbScale));const thumbCtx=thumb.getContext('2d');thumbCtx.imageSmoothingEnabled=true;thumbCtx.imageSmoothingQuality='high';thumbCtx.drawImage(result.canvas,0,0,thumb.width,thumb.height);const thumbImage=document.createElement('img');thumbImage.className='image-result-thumb';thumbImage.alt='处理结果缩略图：'+file.name;thumbImage.loading='lazy';thumbImage.src=thumb.toDataURL('image/png');const meta=document.createElement('div');meta.className='image-result-meta';const title=document.createElement('strong');title.textContent=file.name;const dims=document.createElement('small');dims.textContent=result.canvas.width+' × '+result.canvas.height+' px · 原图 '+(file.size/1024/1024).toFixed(2)+' MB';const btn=document.createElement('button');btn.type='button';btn.className='secondary-button';btn.textContent='下载';btn.addEventListener('click',()=>{const type=mime(),blob=blobOf(result.canvas,type,exportQuality());if(blob)downloadBlob(blob,result.name.replace(/\.[^.]+$/,'')+'.'+ext(type));});meta.append(title,dims,btn);card.append(thumbImage,meta);preview.appendChild(card);say('处理进度 '+(i+1)+' / '+files.length+' 张');}catch(e){failed++;if(failed<=3)say('处理遇到问题：'+(e?.message||String(e)));}}
     if(outputs.length){download.disabled=false;countLabel.textContent=outputs.length+' 张已完成';say('处理完成：成功 '+outputs.length+' 张'+(failed?'，失败 '+failed+' 张':'')+'；输入总计 '+(totalBytes/1024/1024).toFixed(2)+' MB。可逐张下载。');}
     else {countLabel.textContent='没有可预览的结果';say('处理失败，请确认文件格式受浏览器支持。');}
   });
-  root.querySelector('#lab-download').addEventListener('click',async()=>{
+  root.querySelector('#lab-download').addEventListener('click',()=>{
     if(!outputs.length)return;const type=mime(),item=outputs[0];
-    const blob=await blobOf(item.canvas,type,exportQuality());
+    const blob=blobOf(item.canvas,type,exportQuality());
     if(blob)downloadBlob(blob,item.name.replace(/\.[^.]+$/,'')+'.'+ext(type));
     say('已下载第一张结果。其余图片请点击对应结果记录中的“下载”。');
   });

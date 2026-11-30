@@ -153,8 +153,9 @@ if (root) {
     let sourceDocument = null;
     let sourceName = 'document';
     let outputs = [];
+    let zipBlob = null;
     downloadAll.disabled = true;
-    const clearResults = () => { outputs = []; list.replaceChildren(); downloadAll.disabled = true; };
+    const clearResults = () => { outputs = []; zipBlob = null; list.replaceChildren(); downloadAll.disabled = true; };
     const parseRanges = (raw, total) => {
       const groups = [];
       for (const part of raw.split(',').map(x => x.trim()).filter(Boolean)) {
@@ -218,19 +219,20 @@ if (root) {
           row.append(label, button);
           list.appendChild(row);
         });
-        downloadAll.disabled = false;
+        // ZIP 提前生成好存在 zipBlob 里：iOS Safari 要求下载同步发生在点按手势里，点按后再 generateAsync 会被当作导航打开预览。
+        try {
+          const zip = new JSZip();
+          outputs.forEach(item => zip.file(item.name, item.blob));
+          zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+          downloadAll.disabled = false;
+        } catch (zipError) { zipBlob = null; downloadAll.disabled = true; }
         setStatus('拆分完成：' + outputs.length + ' 个文件、共 ' + totalPages + ' 页。');
       } catch (e) { clearResults(); setStatus('拆分失败：' + (e?.message || String(e))); }
     });
-    downloadAll.addEventListener('click', async () => {
-      if (!outputs.length) return;
-      try {
-        const zip = new JSZip();
-        outputs.forEach(item => zip.file(item.name, item.blob));
-        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
-        saveBlob(zipBlob, sourceName + '-split.zip');
-        setStatus('已打包下载全部 ' + outputs.length + ' 个文件（' + Math.round(zipBlob.size / 1024) + ' KB）。');
-      } catch (e) { setStatus('打包下载失败：' + (e?.message || String(e))); }
+    downloadAll.addEventListener('click', () => {
+      if (!outputs.length || !zipBlob) return;
+      saveBlob(zipBlob, sourceName + '-split.zip');
+      setStatus('已打包下载全部 ' + outputs.length + ' 个文件（' + Math.round(zipBlob.size / 1024) + ' KB）。');
     });
   }
 }

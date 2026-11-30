@@ -120,14 +120,27 @@ if(root){
     });
   }
   if(op==='json-excel-codec'){
-    document.querySelector('#excel-export').addEventListener('click',async()=>{
+    const jsonInput=document.querySelector('#excel-json');
+    const sheetNameInput=document.querySelector('#excel-sheet-name');
+    const filenameInput=document.querySelector('#excel-filename');
+    const jsonExportBtn=document.querySelector('#excel-export');
+    let jsonXlsx=null;
+    let jsonTimer=null;
+    let jsonGen=0;
+    jsonExportBtn.disabled=true;
+    // XLSX 生成是异步的（writeBuffer），不能放在下载点击里：iOS Safari 要求下载同步发生在点按手势里。
+    // 输入就绪时提前生成好存在 jsonXlsx 里，下载点击只同步保存；文件名在点击时现取，不会被旧值覆盖。
+    const prepareJsonXlsx=async()=>{
+      const gen=++jsonGen;
+      jsonXlsx=null;jsonExportBtn.disabled=true;
+      if(!jsonInput.value.trim())return;
       try{
-        const data=JSON.parse(document.querySelector('#excel-json').value);
+        const data=JSON.parse(jsonInput.value);
         if(!Array.isArray(data)||!data.length||data.some(row=>!row||typeof row!=='object'||Array.isArray(row)))throw Error('请输入非空 JSON 对象数组');
         const keys=[...new Set(data.flatMap(row=>Object.keys(row)))];
         if(!keys.length)throw Error('对象数组中没有可导出的字段');
         if(data.length>100000)throw Error('最多导出 100000 行');
-        const name=(document.querySelector('#excel-sheet-name').value||'Sheet1').trim().slice(0,31)||'Sheet1';
+        const name=(sheetNameInput.value||'Sheet1').trim().slice(0,31)||'Sheet1';
         const book=new ExcelJS.Workbook();
         const ws=book.addWorksheet(name);
         ws.columns=keys.map(key=>({header:key,key,width:Math.min(40,Math.max(12,key.length+2))}));
@@ -135,11 +148,20 @@ if(root){
         ws.getRow(1).font={bold:true};
         ws.views=[{state:'frozen',ySplit:1}];
         const bytes=await book.xlsx.writeBuffer();
-        const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-        const url=URL.createObjectURL(blob),a=document.createElement('a');
-        a.href=url;a.download=(document.querySelector('#excel-filename').value.trim()||'export').replace(/\.xlsx$/i,'')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1200);
-        setStatus('导出成功：'+data.length+' 行、'+keys.length+' 列。');
-      }catch(e){setStatus('导出失败：'+(e?.message||String(e)));}
+        if(gen!==jsonGen)return;
+        jsonXlsx={blob:new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),rows:data.length,cols:keys.length};
+        jsonExportBtn.disabled=false;
+        setStatus('已生成 XLSX：'+data.length+' 行、'+keys.length+' 列，点击“下载 XLSX”保存。');
+      }catch(e){if(gen!==jsonGen)return;jsonXlsx=null;jsonExportBtn.disabled=true;setStatus('导出失败：'+(e?.message||String(e)));}
+    };
+    const scheduleJsonPrepare=()=>{clearTimeout(jsonTimer);jsonTimer=setTimeout(prepareJsonXlsx,400);};
+    jsonInput.addEventListener('input',scheduleJsonPrepare);
+    sheetNameInput.addEventListener('input',()=>{if(jsonInput.value.trim())scheduleJsonPrepare();});
+    jsonExportBtn.addEventListener('click',()=>{
+      if(!jsonXlsx){setStatus('请先输入有效的 JSON 对象数组');return;}
+      const url=URL.createObjectURL(jsonXlsx.blob),a=document.createElement('a');
+      a.href=url;a.download=(filenameInput.value.trim()||'export').replace(/\.xlsx$/i,'')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1200);
+      setStatus('导出成功：'+jsonXlsx.rows+' 行、'+jsonXlsx.cols+' 列。');
     });
   }
   if(op==='csv-excel-codec'){
@@ -147,12 +169,17 @@ if(root){
     const delimiterSelect=document.querySelector('#csv-delimiter');
     const hasHeaderBox=document.querySelector('#csv-has-header');
     const delimiters={',':',',';':';','tab':'\t','|':'|'};
-    csvFile.addEventListener('change',()=>{
-      setStatus(csvFile.files&&csvFile.files[0]?'已选择 CSV 文件，请点击“生成并下载 XLSX”。':'请选择 CSV 文件开始。');
-    });
-    document.querySelector('#csv-export').addEventListener('click',async()=>{
+    const csvExportBtn=document.querySelector('#csv-export');
+    let csvXlsx=null;
+    let csvGen=0;
+    csvExportBtn.disabled=true;
+    // XLSX 生成是异步的（file.text + writeBuffer），不能放在下载点击里：iOS Safari 要求下载同步发生在点按手势里。
+    // 选好文件（或改分隔符/表头选项）时提前生成好存在 csvXlsx 里，下载点击只同步保存；文件名在点击时现取。
+    const prepareCsvXlsx=async()=>{
+      const gen=++csvGen;
+      csvXlsx=null;csvExportBtn.disabled=true;
       const file=csvFile.files&&csvFile.files[0];
-      if(!file){setStatus('请先选择 CSV 文件');return;}
+      if(!file){setStatus('请选择 CSV 文件开始。');return;}
       if(!/\.csv$/i.test(file.name)){setStatus('目前只支持 .csv 格式文件');return;}
       if(file.size>20*1024*1024){setStatus('文件不能超过 20 MB');return;}
       try{
@@ -181,11 +208,21 @@ if(root){
         ws.addRows(dataRows.map(r=>{const obj={};keys.forEach((key,i)=>{obj[key]=r[i]??'';});return obj;}));
         if(hasHeader){ws.getRow(1).font={bold:true};ws.views=[{state:'frozen',ySplit:1}];}
         const bytes=await book.xlsx.writeBuffer();
-        const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-        const url=URL.createObjectURL(blob),a=document.createElement('a');
-        a.href=url;a.download=file.name.replace(/\.csv$/i,'')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1200);
-        setStatus('导出成功：'+dataRows.length+' 行、'+colCount+' 列。');
-      }catch(e){setStatus('导出失败：'+(e?.message||String(e)));}
+        if(gen!==csvGen)return;
+        csvXlsx={blob:new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),rows:dataRows.length,cols:colCount};
+        csvExportBtn.disabled=false;
+        setStatus('已生成 XLSX：'+dataRows.length+' 行、'+colCount+' 列，点击“下载 XLSX”保存。');
+      }catch(e){if(gen!==csvGen)return;csvXlsx=null;csvExportBtn.disabled=true;setStatus('导出失败：'+(e?.message||String(e)));}
+    };
+    csvFile.addEventListener('change',()=>{prepareCsvXlsx();});
+    delimiterSelect.addEventListener('change',()=>{if(csvFile.files&&csvFile.files[0])prepareCsvXlsx();});
+    hasHeaderBox.addEventListener('change',()=>{if(csvFile.files&&csvFile.files[0])prepareCsvXlsx();});
+    csvExportBtn.addEventListener('click',()=>{
+      const file=csvFile.files&&csvFile.files[0];
+      if(!csvXlsx||!file){setStatus('请先选择 CSV 文件');return;}
+      const url=URL.createObjectURL(csvXlsx.blob),a=document.createElement('a');
+      a.href=url;a.download=file.name.replace(/\.csv$/i,'')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1200);
+      setStatus('导出成功：'+csvXlsx.rows+' 行、'+csvXlsx.cols+' 列。');
     });
   }
 }
