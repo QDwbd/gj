@@ -8,7 +8,9 @@ if (root) {
   const MAX_FILE_SIZE = 20 * 1024 * 1024;
   const MAX_PDF_PAGES = 200;
   const saveBlob = (blob, filename) => {
-    const url = URL.createObjectURL(blob);
+    // PDF 用 octet-stream：iOS Safari 看到 application/pdf 会直接打开预览而不是下载，文件名仍是 .pdf。
+    const file = /\.pdf$/i.test(filename) ? new Blob([blob], { type: 'application/octet-stream' }) : blob;
+    const url = URL.createObjectURL(file);
     const a = document.createElement('a');
     a.href = url; a.download = filename; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1200);
