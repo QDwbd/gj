@@ -155,7 +155,7 @@ if (root) {
       document.querySelector('#run-tool')?.click();
     }
   });
-  document.querySelector('#clear-tool')?.addEventListener('click',()=>{input.value='';output.value='';status.textContent='等待输入';meta.textContent='结果仅在本页显示';if(outputStats)outputStats.textContent='等待处理';updateTextStats();input.focus();});
+  document.querySelector('#clear-tool')?.addEventListener('click',()=>{input.value='';if(output)output.value='';status.textContent='等待输入';if(meta)meta.textContent='结果仅在本页显示';if(outputStats)outputStats.textContent='等待处理';updateTextStats();input.focus();});
   document.querySelector('#copy-tool')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='已复制';}catch{output.select();status.textContent='请手动复制';}});
   // 编解码方向切换：点选编码/解码 chips。
   const setCodecDir = d => {

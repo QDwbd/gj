@@ -15,6 +15,8 @@ const sameCat = tools.filter(t => t.slug !== tool.slug && t.category === tool.ca
 const related = [...sameCat, ...tools.filter(t => t.slug !== tool.slug && t.category !== tool.category)].slice(0, 3);
 // 这些页的参数输入框放在量身区域顶部，隐藏引擎的通用 #tool-controls 区（引擎去重后仍能读到量身输入框）。
 const hideControls = ['uuid-bulk','hmac-sha256'].includes(op);
+// 输出框冗余的工具：结果已有专属展示（哈希大字、JWT 卡片、参数表格、字符网格、强度条），只留输入框，输出面板不渲染。
+const NO_OUTPUT_OPS = ['hash-sha256','hash-sha1','hash-sha512','hmac-sha256','jwt-decode','url-parse','querystring-parse','querystring-build','unicode-inspect','password-strength'];
 const HINTS: Record<string, string> = {
   'jwt-decode': '粘贴 JWT（eyJ 开头），解码 Header 与 Payload；不验证签名。',
   'url-parse': '粘贴完整 URL，拆解协议、主机、路径与参数。',
@@ -425,31 +427,36 @@ const CODEC_INFO: Record<string, string> = {
 
       {op !== 'keypair-gen' && <div id="tool-controls" class="tool-controls"></div>}
 
-      {!['keypair-gen','password-gen','uuid-bulk'].includes(op) && <div class="bp-layout">
+      {!['keypair-gen','password-gen','uuid-bulk'].includes(op) && <div class={NO_OUTPUT_OPS.includes(op) ? 'bp-layout bp-layout-single' : 'bp-layout'}>
         <div class="bp-panel">
           <div class="bp-panel-head"><strong>输入</strong><span id="text-input-stats">0 字符 · 0 行</span></div>
           <label class="field-label" for="tool-input">输入文本</label>
           <textarea id="tool-input" rows="12" spellcheck="false" placeholder="在这里输入或粘贴文本…"></textarea>
           <div class="bp-action-row"><button id="clear-tool" class="secondary-button" type="button">清空输入</button><span class="bp-note">支持直接粘贴，也可使用 Ctrl / ⌘ + Enter 运行</span></div>
         </div>
-        <div class="bp-panel bp-result">
+        {!NO_OUTPUT_OPS.includes(op) && <div class="bp-panel bp-result">
           <div class="bp-panel-head"><strong>处理结果</strong><span id="text-output-stats">等待处理</span></div>
           <label class="field-label output-label" for="tool-output">处理结果</label>
           <textarea id="tool-output" rows="12" readonly spellcheck="false" placeholder="处理结果会显示在这里…"></textarea>
           <div class="bp-action-row"><button id="copy-tool" class="secondary-button" type="button">复制结果</button><span id="output-meta" class="bp-note">结果仅在本页显示</span></div>
-        </div>
+        </div>}
       </div>}
 
       {op !== 'keypair-gen' && <div class="bp-action-row"><button id="run-tool" class="primary-button" type="button">运行工具 <span>→</span></button><span id="tool-status" role="status">等待输入</span></div>}
 
       {op === 'jwt-decode' && <div id="jwt-cards" class="jwt-cards"><div class="jwt-card"><h3>Header</h3><pre id="jwt-header"></pre></div><div class="jwt-card"><h3>Payload</h3><pre id="jwt-payload"></pre></div><div class="jwt-card"><h3>Signature</h3><div id="jwt-signature"></div></div></div>}
+      {op === 'jwt-decode' && <div class="bp-action-row"><button id="copy-jwt" class="secondary-button" type="button">复制结果</button></div>}
       {op === 'url-parse' && <div class="bp-kv"><table class="kv-table"><tbody id="url-table-body"></tbody></table></div>}
+      {op === 'url-parse' && <div class="bp-action-row"><button id="copy-url" class="secondary-button" type="button">复制结果</button></div>}
       {op === 'querystring-parse' && <div class="bp-kv"><table><thead><tr><th>参数</th><th>值</th></tr></thead><tbody id="qs-table-body"></tbody></table></div>}
+      {op === 'querystring-parse' && <div class="bp-action-row"><button id="copy-qs" class="secondary-button" type="button">复制结果</button></div>}
       {op === 'querystring-build' && <div class="bp-kv"><table><thead><tr><th>参数</th><th>值（编码后）</th></tr></thead><tbody id="qs-build-body"></tbody></table></div>}
+      {op === 'querystring-build' && <div class="bp-action-row"><button id="copy-qs-build" class="secondary-button" type="button">复制结果</button></div>}
       {op === 'unicode-inspect' && <div id="unicode-chars" class="bp-char-grid"></div>}
+      {op === 'unicode-inspect' && <div class="bp-action-row"><button id="copy-unicode" class="secondary-button" type="button">复制结果</button></div>}
       {op === 'password-gen' && <div id="pw-list" class="pw-list"></div>}
       {op === 'password-gen' && <p class="bp-note">每次生成 5 条，刷新页面即消失。</p>}
-      {op === 'password-strength' && <div><div class="strength-track"><div id="strength-bar" class="strength-bar"></div></div><div id="strength-verdict" class="bp-verdict"><span>强度</span><span class="bp-verdict-badge">等待输入</span></div><ul id="strength-tips" class="strength-tips"></ul></div>}
+      {op === 'password-strength' && <div><div class="strength-track"><div id="strength-bar" class="strength-bar"></div></div><div id="strength-verdict" class="bp-verdict"><span>强度</span><span class="bp-verdict-badge">等待输入</span></div><ul id="strength-tips" class="strength-tips"></ul><div class="bp-action-row"><button id="copy-strength" class="secondary-button" type="button">复制结果</button></div><p class="muted">这是本地启发式估算，不代表密码绝对安全。</p></div>}
       {op === 'uuid-bulk' && <div id="uuid-list" class="uuid-list"></div>}
       {['hash-sha256','hash-sha1','hash-sha512','hmac-sha256'].includes(op) && <div><div id="hash-big" class="hash-big"></div><div class="bp-action-row"><button id="copy-hash" class="secondary-button" type="button">复制哈希</button></div></div>}
     </section>}
@@ -663,7 +670,14 @@ const CODEC_INFO: Record<string, string> = {
         if (b) b.addEventListener('click', function () { copyText(getText(), b, b.textContent); });
       }
       bindCopyBtn('copy-uuids', function () { return root.dataset.lastResult || (output ? output.value : ''); });
-      bindCopyBtn('copy-hash', function () { return output.value; });
+      var lastText = function () { return root.dataset.lastResult || (output ? output.value : ''); };
+      bindCopyBtn('copy-hash', lastText);
+      bindCopyBtn('copy-jwt', lastText);
+      bindCopyBtn('copy-url', lastText);
+      bindCopyBtn('copy-qs', lastText);
+      bindCopyBtn('copy-qs-build', lastText);
+      bindCopyBtn('copy-unicode', lastText);
+      bindCopyBtn('copy-strength', lastText);
       root.addEventListener('click', function (e) {
         var t = e.target && e.target.closest ? e.target.closest('[data-copy]') : null;
         if (!t) return;

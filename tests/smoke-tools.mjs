@@ -179,6 +179,11 @@ if (missingMarkers.length) failures.push({op:'bespoke per-op markers',status:'FA
 if (!pageSource.includes("!['keypair-gen','password-gen','uuid-bulk'].includes(op)")) failures.push({op:'password/uuid no input-output boxes',status:'FAIL',detail:'随机密码或批量 UUID 页仍渲染通用输入/输出框'});
 if (!source.includes("run(input ? input.value : '')") || !source.includes('root.dataset.lastResult')) failures.push({op:'password/uuid lastResult',status:'FAIL',detail:'引擎未在无输入框时用空串运行，也未把结果写入 root.dataset.lastResult'});
 if (!pageSource.includes("data-copy=\"' + esc(u) + '\"")) failures.push({op:'uuid list row copy',status:'FAIL',detail:'UUID 列表行缺少单行复制按钮'});
+// 输出框冗余的 10 个工具：不渲染输出面板，输入区单列占满宽，结果用专属展示 + 复制按钮
+if (!pageSource.includes("const NO_OUTPUT_OPS = ['hash-sha256','hash-sha1','hash-sha512','hmac-sha256','jwt-decode','url-parse','querystring-parse','querystring-build','unicode-inspect','password-strength']") || !pageSource.includes("!NO_OUTPUT_OPS.includes(op) && <div class=\"bp-panel bp-result\">") || !pageSource.includes('bp-layout-single')) failures.push({op:'no-output-box pages',status:'FAIL',detail:'输出框冗余的工具页仍渲染输出面板，或输入区未单列占满'});
+if (!['copy-hash','copy-jwt','copy-url','copy-qs','copy-qs-build','copy-unicode','copy-strength'].every(id => pageSource.includes('id="' + id + '"'))) failures.push({op:'bespoke copy buttons',status:'FAIL',detail:'专属展示缺少复制结果按钮'});
+if (!pageSource.includes("bindCopyBtn('copy-hash', lastText)") || !pageSource.includes("bindCopyBtn('copy-strength', lastText)") || !pageSource.includes('这是本地启发式估算，不代表密码绝对安全。')) failures.push({op:'bespoke copy reads lastResult',status:'FAIL',detail:'复制按钮未读 lastResult，或强度页缺少估算提示文案'});
+if (!source.includes("if(output)output.value=''") || !source.includes("if(meta)meta.textContent='结果仅在本页显示'")) failures.push({op:'clear handler null guards',status:'FAIL',detail:'清空处理在输出框不存在时会抛错'});
 console.log(`Smoke test: ${passed}/${operations.length} operations returned success.`);
 if(failures.length) { console.log(JSON.stringify(failures,null,2)); process.exitCode=1; }
 

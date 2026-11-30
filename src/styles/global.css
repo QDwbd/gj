@@ -275,6 +275,7 @@ footer{border-top:1px solid var(--line);background:var(--glass);backdrop-filter:
 
 /* ===== bespoke 组件类（量身工具页共用） ===== */
 .bp-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.bp-layout-single{grid-template-columns:minmax(0,1fr)}
 .bp-layout>*{min-width:0}
 .bp-panel{min-width:0;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-soft)}
 .bp-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
