@@ -53,7 +53,17 @@ if (root) {
     document.querySelector('#media-convert-decode').addEventListener('click', show);
     document.querySelector('#media-download-decode').addEventListener('click', () => {
       if (!preview.src || !preview.naturalWidth) return;
-      const a = document.createElement('a'); a.href = preview.src; a.download = 'decoded-image.' + ({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/avif':'avif'}[actualMime] || 'png'); a.click();
+      const dataUrl = preview.src;
+      const bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: actualMime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'decoded-image.' + ({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/avif':'avif'}[actualMime] || 'png');
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
     });
     document.querySelector('#media-clear-decode').addEventListener('click', () => { input.value = ''; preview.removeAttribute('src'); document.querySelector('#media-download-decode').disabled = true; setStatus('已清空'); });
     setDir('encode');

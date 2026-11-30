@@ -137,11 +137,16 @@ if (root) {
   });
   download.addEventListener('click', () => {
     if (canvas.hidden || !canvas.width) return;
-    const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
-    a.download = (op === 'qr-generator' ? 'qrcode' : 'barcode') + '.png';
-    a.click();
-    setStatus('已导出 ' + a.download);
+    canvas.toBlob(blob => {
+      if (!blob) { setStatus('导出失败，请重试'); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (op === 'qr-generator' ? 'qrcode' : 'barcode') + '.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+      setStatus('已导出 ' + a.download);
+    }, 'image/png');
   });
   // 渐变控制：改动即更新预览条；已生成过则重新渲染以应用新渐变。
   ['#gradient-mode', '#gradient-from', '#gradient-to', '#gradient-type', '#barcode-foreground'].forEach(sel => {
