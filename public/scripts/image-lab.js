@@ -59,7 +59,7 @@ if (root) {
   amountNumber?.addEventListener('input',()=>{if(amountNumber.value!==''){const n=Math.min(Number(amountInput.max),Math.max(Number(amountInput.min),Number(amountNumber.value)));amountInput.value=String(n);syncAmount();}});
   amountNumber?.addEventListener('change',()=>{const n=Math.min(Number(amountInput.max),Math.max(Number(amountInput.min),Number(amountNumber.value)||0));amountNumber.value=String(n);amountInput.value=String(n);syncAmount();});
   const formatSelect=root.querySelector('#lab-format');
-  // 切换模式时不重载页面：只刷新参数区与强度默认值，已上传的图片保留。
+
   const applySlug = () => {
     const m = computeSettings(slug);
     root.querySelectorAll('[data-setting]').forEach(el => { el.hidden = !m[el.dataset.setting]; });
@@ -123,10 +123,9 @@ if (root) {
   const ratioLocked=()=>root.querySelector('#lab-ratio-lock')?.checked!==false;
   sizeMode?.addEventListener('change',()=>{if(sizeMode.value==='crop'){widthField.value='';heightField.value='';}else if(sizeMode.value==='resize'&&sourceDimensions){widthField.value=sourceDimensions.width;heightField.value=sourceDimensions.height;}});
   const fitMode=()=>root.querySelector('#lab-fit-mode')?.value||'contain';
-  // Width and height are shared target dimensions; every source image keeps its own aspect ratio independently.
+
   const dataUrlToBlob = url => { const bin = atob(url.slice(url.indexOf(',') + 1)); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new Blob([bytes], { type: url.slice(5, url.indexOf(';')) }); };
-  // 导出必须是同步的：iOS Safari 要求下载发生在点按手势里，toBlob 回调/await 会把点击带出手势、只打开预览。
-  // toDataURL 本身是同步的；JPEG 仍先在白底画布上平铺（与原来一致），再同步转 Blob，失败返回 null。
+
     const blobOf = (c, type='image/png', quality=.92) => {
     try {
       if (type !== 'image/jpeg') return dataUrlToBlob(c.toDataURL(type,quality));
@@ -138,7 +137,7 @@ if (root) {
   const exportQuality=()=>slug.includes('quality')?Math.min(1,Math.max(.05,num('lab-amount')/100)):.92;
   const mime = () => { if(slug.includes('png-to-jpg')) return 'image/jpeg'; if(slug.includes('jpg-to-webp')) return 'image/webp'; return val('lab-format'); };
   const ext = t => ({'image/jpeg':'jpg','image/webp':'webp','image/png':'png'}[t] || 'png');
-  // 下载用 octet-stream：iOS Safari 看到可渲染的 MIME 类型会直接打开预览而不是下载，文件名后缀不变。
+
   const downloadBlob = (blob,name) => { const file=new Blob([blob],{type:'application/octet-stream'});const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},1500); };
   const drawRounded = (c, radius) => {
     const x=c.getContext('2d'),w=c.width,h=c.height,r=Math.max(0,Math.min(Number(radius)||0,w/2,h/2));
@@ -156,7 +155,7 @@ if (root) {
     let image=x.getImageData(0,0,w,h), d=image.data;
     const amount=num('lab-amount');
     if(slug.includes('crop')||(slug==='image-size'&&val('lab-size-mode')==='crop')){
-      // Crop percentages are measured against each source image. Empty output dimensions keep the crop at its natural pixel size.
+
       const xPercent=Math.max(0,Math.min(99,Number(val('lab-crop-x'))||0));
       const yPercent=Math.max(0,Math.min(99,Number(val('lab-crop-y'))||0));
       const widthPercent=Math.max(1,Math.min(100-xPercent,Number(val('lab-crop-width'))||100));
@@ -194,8 +193,7 @@ if (root) {
       const offset=(amount-100)*1.8;for(let i=0;i<d.length;i+=4){for(let ch=0;ch<3;ch++)d[i+ch]=Math.max(0,Math.min(255,d[i+ch]+offset));}
     } else if(slug.includes('round')) {
       x.putImageData(image,0,0);drawRounded(c,num('lab-radius'));
-      // Return the rounded canvas directly; the common putImageData below would
-      // restore the original opaque corner pixels and erase the transparent clipping.
+
       return {canvas:c,name:file.name};
     } else if(slug==='image-watermark-tile') {
       x.putImageData(image,0,0);
@@ -207,16 +205,15 @@ if (root) {
         x.save();x.translate(px,py);x.rotate(-Math.PI/6);x.strokeText(text,0,0);x.fillText(text,0,0);x.restore();
       }
       x.restore();
-      // Return the composited canvas directly. The common putImageData below
-      // would otherwise overwrite the watermark with the original pixel buffer.
+
       return {canvas:c,name:file.name};
     } else if(slug.includes('corner-mark')) {
-      // 角落水印：与图片编辑一致，右下角单行文字，白字加深色描边，字号由滑块调节，上限为画布宽度的四分之一。
+
       x.putImageData(image,0,0);
       const text=val('lab-text')||'©';
       const cap=Math.floor(w/4),size=cap<12?Math.max(1,cap):Math.max(12,Math.min(160,amount,cap));
       x.save();x.font='600 '+size+'px sans-serif';x.textAlign='right';x.textBaseline='bottom';x.lineWidth=Math.max(2,size/8);x.strokeStyle='rgba(0,0,0,.55)';x.fillStyle='rgba(255,255,255,.9)';x.strokeText(text,w-size,h-size);x.fillText(text,w-size,h-size);x.restore();
-      // Return the composited canvas directly; the common putImageData below would otherwise overwrite the watermark.
+
       return {canvas:c,name:file.name};
     } else if(slug.includes('scale-up')||slug.includes('scale-down')||(slug==='image-size'&&['scale-up','scale-down'].includes(val('lab-size-mode')))) {
       const percent=Math.max(1,Math.min(800,num('lab-amount')||100))/100;
@@ -254,7 +251,7 @@ if (root) {
       const out=document.createElement('canvas');out.width=Math.max(1,Math.ceil(boundsW*scale));out.height=Math.max(1,Math.ceil(boundsH*scale));
       const ox=out.getContext('2d');ox.translate(out.width/2,out.height/2);ox.scale(scale,scale);ox.rotate(angle);ox.drawImage(c,-w/2,-h/2);return {canvas:out,name:file.name};
     } else if(slug.includes('quality')) {
-      // JPEG/WebP quality is applied during export.
+
     }
     x.putImageData(image,0,0);
     return {canvas:c,name:file.name};

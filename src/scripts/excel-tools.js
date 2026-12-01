@@ -5,7 +5,7 @@ if(root){
   const op=root.dataset.excelOperation;
   const status=document.querySelector('#excel-status');
   const setStatus=message=>{status.textContent=message;};
-  // 互转方向切换（JSON 与 Excel 互转、CSV 与 Excel 互转两页）：沿用图片 Base64 互转的 chips 做法
+
   const dirInput=document.querySelector('#excel-direction');
   const dirPanels=[...document.querySelectorAll('[data-excel-panel]')];
   if(dirInput&&dirPanels.length){
@@ -54,7 +54,7 @@ if(root){
     return {headers,rows};
   };
   const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  // 小型 CSV 解析器：双引号包裹字段、"" 转义、引号内换行与分隔符、\r\n 换行、空行跳过。
+
   const parseCsv=(text,delimiter)=>{
     const rows=[];let row=[],field='',inQuotes=false;
     const pushField=()=>{row.push(field);field='';};
@@ -73,7 +73,7 @@ if(root){
     if(field!==''||row.length)pushRow();
     return rows;
   };
-  // CSV 序列化：字段含分隔符、双引号或换行时用双引号包裹，双引号翻倍。
+
   const csvEscape=value=>{
     const s=value===null||value===undefined?'':String(value);
     return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
@@ -128,8 +128,7 @@ if(root){
     let jsonTimer=null;
     let jsonGen=0;
     jsonExportBtn.disabled=true;
-    // XLSX 生成是异步的（writeBuffer），不能放在下载点击里：iOS Safari 要求下载同步发生在点按手势里。
-    // 输入就绪时提前生成好存在 jsonXlsx 里，下载点击只同步保存；文件名在点击时现取，不会被旧值覆盖。
+
     const prepareJsonXlsx=async()=>{
       const gen=++jsonGen;
       jsonXlsx=null;jsonExportBtn.disabled=true;
@@ -173,8 +172,7 @@ if(root){
     let csvXlsx=null;
     let csvGen=0;
     csvExportBtn.disabled=true;
-    // XLSX 生成是异步的（file.text + writeBuffer），不能放在下载点击里：iOS Safari 要求下载同步发生在点按手势里。
-    // 选好文件（或改分隔符/表头选项）时提前生成好存在 csvXlsx 里，下载点击只同步保存；文件名在点击时现取。
+
     const prepareCsvXlsx=async()=>{
       const gen=++csvGen;
       csvXlsx=null;csvExportBtn.disabled=true;

@@ -14,7 +14,7 @@ if (root) {
       document.querySelectorAll('[data-media-dir]').forEach(b => b.classList.toggle('is-active', b.dataset.mediaDir === dir));
     };
     document.querySelectorAll('[data-media-dir]').forEach(b => b.addEventListener('click', () => setDir(b.dataset.mediaDir)));
-    // 图片→Base64：沿用原图片转 Base64 的逻辑与限制
+
     const file = document.querySelector('#media-image-file');
     const output = document.querySelector('#media-base64-output');
     const runEncode = () => {
@@ -33,7 +33,7 @@ if (root) {
       catch { output.select(); setStatus('浏览器不允许自动复制，请手动复制'); }
     });
     document.querySelector('#media-clear-encode').addEventListener('click', () => { file.value = ''; output.value = ''; setStatus('已清空'); });
-    // Base64→图片：沿用原 Base64 转图片的逻辑与校验
+
     const input = document.querySelector('#media-base64-input');
     const preview = document.querySelector('#media-image-preview');
     const mime = document.querySelector('#media-mime');
@@ -57,7 +57,7 @@ if (root) {
       const bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      // 图片用 octet-stream：iOS Safari 看到可渲染的 MIME 类型会直接打开预览而不是下载，文件名后缀不变。
+
       const blob = new Blob([bytes], { type: 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -97,14 +97,13 @@ if (root) {
     });
     document.querySelector('#media-download').addEventListener('click', () => {
       if (!ready) return;
-      // iOS Safari 要求下载同步发生在点按手势里：toBlob 回调是异步的，点按后才点链接会被当作导航打开预览。
-      // 改成同步的 toDataURL → atob → Blob，全程在点击处理里完成。
+
       try {
         const dataUrl = canvas.toDataURL('image/png');
         const bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        // PNG 用 octet-stream：iOS Safari 看到 image/png 会直接打开预览而不是下载，文件名仍是 .png。
+
         const blob = new Blob([bytes], { type: 'application/octet-stream' });
         const url = URL.createObjectURL(blob), a = document.createElement('a');
         a.href = url; a.download = 'converted.svg.png'; document.body.appendChild(a); a.click();

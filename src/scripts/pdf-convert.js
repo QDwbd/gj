@@ -8,7 +8,7 @@ const root = document.querySelector('#pdf-convert-workbench');
 if (root) {
   const op = root.dataset.pdfOperation;
   const saveBlob = (blob, filename) => {
-    // PDF / TXT 用 octet-stream：iOS Safari 看到可渲染的 MIME 类型会直接打开预览而不是下载，文件名不变。
+
     const file = /\.(pdf|txt)$/i.test(filename) ? new Blob([blob], { type: 'application/octet-stream' }) : blob;
     const url = URL.createObjectURL(file);
     const a = document.createElement('a');
@@ -221,7 +221,7 @@ if (root) {
           row.append(label, button);
           list.appendChild(row);
         });
-        // ZIP 提前生成好存在 zipBlob 里：iOS Safari 要求下载同步发生在点按手势里，点按后再 generateAsync 会被当作导航打开预览。
+
         try {
           const zip = new JSZip();
           outputs.forEach(item => zip.file(item.name, item.blob));

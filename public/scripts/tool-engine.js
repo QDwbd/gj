@@ -23,17 +23,13 @@ if (root) {
   const htmlEscape = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const htmlUnescape = s => { const d=document.createElement('textarea'); d.innerHTML=s; return d.value; };
 ;
-  // 编解码工具（xxx-codec）：按页面上的方向选择（#codec-direction）分发到原有的编码/解码实现。
+
   const dir = () => document.querySelector('#codec-direction')?.value === 'decode' ? 'decode' : 'encode';
   async function run(s) {
     const v = id => document.querySelector('#'+id)?.value ?? '';
     switch(op) {
 
       case 'html-codec': return dir() === 'decode' ? htmlUnescape(s) : htmlEscape(s);
-
-
-
-
 
       case 'url-codec': return dir() === 'decode' ? decodeURIComponent(s.trim()) : encodeURIComponent(s);
       case 'base64-codec': return dir() === 'decode' ? b64decode(s) : b64encode(s);
@@ -65,12 +61,7 @@ if (root) {
 
       case 'unicode-inspect': return [...s].map(c=>`${c}  U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}  UTF-16: ${Array.from({length:c.length},(_,i)=>c.charCodeAt(i).toString(16).padStart(4,'0')).join(' ')}`).join('\n');
 
-
       case 'password-strength': {let score=0;if(s.length>=12)score++;if(s.length>=16)score++;if(/[a-z]/.test(s)&&/[A-Z]/.test(s))score++;if(/\d/.test(s))score++;if(/[^A-Za-z0-9]/.test(s))score++;return `长度：${s.length}\n强度估算：${['很弱','较弱','一般','较强','强','很强'][score]}\n提示：这是本地启发式估算，不代表密码绝对安全。`;}
-
-
-
-
 
       case 'base64url-codec': {
         if (dir() === 'decode') {
@@ -88,10 +79,6 @@ if (root) {
         return btoa(binary).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
       }
 
-
-
-
-
       case 'uuid-bulk': {
         const count = Number(v('uuid-count') || 10);
         if (!Number.isInteger(count) || count < 1 || count > 1000) throw Error('数量必须为 1 到 1000 之间的整数');
@@ -99,7 +86,6 @@ if (root) {
         return Array.from({length: count}, makeUuid).join('\n');
       }
       case 'unicode-codec': return dir() === 'decode' ? s.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex,16))) : [...s].map(ch => [...ch].map(unit => '\\u' + unit.charCodeAt(0).toString(16).padStart(4,'0')).join('')).join('');
-
 
       default: throw Error(`此工具尚未实现：${op}。请反馈此页面，避免输出看似成功的错误结果。`);
     }
@@ -117,7 +103,7 @@ if (root) {
     'querystring-build':'{"q":"hello world","page":2}',
   };
   if (examples[op] && input) input.placeholder = examples[op];
-  // A few controls used by advanced tools
+
   if (['hmac-sha256'].includes(op)) addInput('secret-key','HMAC 密钥');
   const inputStats=document.querySelector('#text-input-stats');
   const outputStats=document.querySelector('#text-output-stats');
@@ -156,7 +142,7 @@ if (root) {
   });
   document.querySelector('#clear-tool')?.addEventListener('click',()=>{input.value='';if(output)output.value='';status.textContent='等待输入';if(meta)meta.textContent='结果仅在本页显示';if(outputStats)outputStats.textContent='等待处理';updateTextStats();input.focus();});
   document.querySelector('#copy-tool')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='已复制';}catch{output.select();status.textContent='请手动复制';}});
-  // 编解码方向切换：点选编码/解码 chips。
+
   const setCodecDir = d => {
     const dirEl = document.querySelector('#codec-direction');
     if (dirEl) dirEl.value = d;
@@ -164,7 +150,6 @@ if (root) {
   };
   document.querySelectorAll?.('[data-codec-dir]')?.forEach(b => b.addEventListener('click', () => setCodecDir(b.dataset.codecDir)));
 
-  // 从 ?q= 参数带过来的内容（编解码交换方向、哈希切换在用）。
   try {
     const params = new URLSearchParams(location.search);
     const carried = params.get('q') || '';

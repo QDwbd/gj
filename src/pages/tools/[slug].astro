@@ -6,16 +6,16 @@ export function getStaticPaths() {
 }
 const { tool } = Astro.props;
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
-// 文件类工具：不走通用输入/输出引擎，各自用专属脚本。
+
 const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-image-codec','pdf-to-text','pdf-split','json-excel-codec','excel-to-html','csv-excel-codec','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser','file-editor'];
 const isFileTool = FILE_OPS.includes(tool.operation);
 const showGeneric = !isBarcode && !isFileTool;
 const op = tool.operation;
 const sameCat = tools.filter(t => t.slug !== tool.slug && t.category === tool.category);
 const related = [...sameCat, ...tools.filter(t => t.slug !== tool.slug && t.category !== tool.category)].slice(0, 3);
-// 这些页的参数输入框放在量身区域顶部，隐藏引擎的通用 #tool-controls 区（引擎去重后仍能读到量身输入框）。
+
 const hideControls = ['uuid-bulk','hmac-sha256'].includes(op);
-// 输出框冗余的工具：结果已有专属展示（哈希大字、JWT 卡片、参数表格、字符网格、强度条），只留输入框，输出面板不渲染。
+
 const NO_OUTPUT_OPS = ['hash-sha256','hash-sha1','hash-sha512','hmac-sha256','jwt-decode','url-parse','querystring-parse','querystring-build','unicode-inspect','password-strength'];
 const HINTS: Record<string, string> = {
   'jwt-decode': '粘贴 JWT（eyJ 开头），解码 Header 与 Payload；不验证签名。',
@@ -40,7 +40,7 @@ const HINTS: Record<string, string> = {
   'excel-to-html': '选 XLSX 文件，选工作表后转 HTML 表格。',
   'sqlite-browser': '打开本地 SQLite 数据库，执行 SQL 并导出。',
 };
-// 量身布局：编解码工具顶部的算法信息条文案。
+
 const CODEC_INFO: Record<string, string> = {
   'url-codec': 'URL · 百分号编码', 'base64-codec': 'BASE64 · RFC 4648', 'base64url-codec': 'BASE64URL · RFC 4648', 'hex-codec': 'HEX · 每字节两位', 'binary-codec': '二进制 · 每字节 8 位', 'unicode-codec': 'Unicode · \\uXXXX', 'html-codec': 'HTML · 实体编码',
 };
@@ -57,9 +57,6 @@ const CODEC_INFO: Record<string, string> = {
         <span>本地处理 · 不上传</span><span>Ctrl / ⌘ + Enter 运行</span>
       </div>
     </section>
-
-
-
 
     {isBarcode && <section id="barcode-workbench" class="workbench barcode-workbench" data-barcode-operation={tool.operation} style="display:block">
       <div class="bp-section-head"><span class="bp-section-icon">▦</span><div><strong>{tool.operation === 'qr-generator' ? '二维码生成' : '条码生成'}</strong><small>浏览器本地生成，支持前景色与渐变</small></div></div>
@@ -87,13 +84,7 @@ const CODEC_INFO: Record<string, string> = {
       <p id="barcode-status" role="status">生成在本地完成；条码数字格式会按所选标准校验。</p>
     </section>}
 
-
-
-
-
-
     {isFileTool && HINTS[op] && <p class="bespoke-hint">{HINTS[op]}</p>}
-
 
     {['image-base64-codec','svg-to-png'].includes(op) && <section id="media-workbench" class="workbench media-workbench" data-media-operation={op} style="display:block">
       <div class="bp-section-head"><span class="bp-section-icon">⇄</span><div><strong>{op === 'image-base64-codec' ? '图片与 Base64 互转' : 'SVG 转 PNG'}</strong><small>图片与 Base64、SVG 与 PNG 互转，本地浏览器处理</small></div></div>
@@ -460,7 +451,6 @@ const CODEC_INFO: Record<string, string> = {
       {['hash-sha256','hash-sha1','hash-sha512','hmac-sha256'].includes(op) && <div><div id="hash-big" class="hash-big"></div><div class="bp-action-row"><button id="copy-hash" class="secondary-button" type="button">复制哈希</button></div></div>}
     </section>}
 
-
     <section class="related-panel">
       <div class="section-heading"><div><span class="eyebrow">KEEP GOING</span><h2>相关工具</h2></div><button id="example-fill" class="secondary-button" type="button">✦ 填入示例</button></div>
       <div class="tool-grid">
@@ -481,7 +471,7 @@ const CODEC_INFO: Record<string, string> = {
         }
       } catch (e) {}
       var params = new URLSearchParams(location.search);
-      // 专业图片处理：模式切换不重载页面，只更新 ?labmode= 并通知 image-lab.js 刷新参数区，已上传的图片保留。
+
       (function () {
         var sel = document.getElementById('lab-smart-mode');
         if (!sel) return;
@@ -517,8 +507,7 @@ const CODEC_INFO: Record<string, string> = {
     })();
   </script>
   <script>
-    // 量身 UI（bespoke）：只做展示与参数同步，执行仍走引擎的 #run-tool。
-    // 在引擎模块脚本之前执行，靠监听 #tool-status 文案变化来刷新专属展示。
+
     (function () {
       var root = document.querySelector('.workbench[data-operation]');
       if (!root) return;
@@ -541,7 +530,7 @@ const CODEC_INFO: Record<string, string> = {
       }
       function fallbackCopy(text) { try { output.focus(); output.select(); document.execCommand('copy'); } catch (e) {} }
       function downloadFile(name, text) {
-        // TXT / PEM 用 octet-stream：iOS Safari 看到 text/plain 会直接打开预览而不是下载，文件名不变。
+
         var blob = new Blob([text], { type: 'application/octet-stream' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
@@ -696,7 +685,7 @@ const CODEC_INFO: Record<string, string> = {
     })();
   </script>
   {op === 'keypair-gen' && <script>
-    // 密钥对生成（bespoke）：Web Crypto 本地生成，不走通用输入/输出框，不上传私钥。
+
     (function () {
       var section = document.getElementById('keypair-bespoke');
       if (!section) return;
@@ -710,7 +699,7 @@ const CODEC_INFO: Record<string, string> = {
       var generateBtn = $('keypair-generate');
       function setStatus(t) { if (status) status.textContent = t; }
       function cryptoOk() { return !!(window.crypto && window.crypto.subtle && window.crypto.subtle.generateKey); }
-      // X25519 能力探测：不支持的浏览器隐藏该类型卡（避免点生成才报错）。
+
       try {
         if (cryptoOk()) {
           crypto.subtle.generateKey({ name: 'X25519' }, true, ['deriveKey']).then(function () {}, function () {
@@ -743,7 +732,7 @@ const CODEC_INFO: Record<string, string> = {
         else done();
       }
       function downloadFile(name, text) {
-        // TXT / PEM 用 octet-stream：iOS Safari 看到 text/plain 会直接打开预览而不是下载，文件名不变。
+
         var blob = new Blob([text], { type: 'application/octet-stream' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();

@@ -1,6 +1,4 @@
-// 文件编辑器：打开文本文件直接编辑，改完点保存下载（用原文件名或改名后的文件名）。
-// 浏览器无法直接改写电脑上的原文件，保存统一走 Blob 下载。
-// 纯函数不依赖 DOM（可在 Node 里单独验证）；DOM 接线在下方的 if (root) 块里。
+
 const escapeHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const FILE_TYPES = {
@@ -34,7 +32,7 @@ const FILE_TYPES = {
 };
 const EXT_TO_TYPE = {};
 Object.keys(FILE_TYPES).forEach(k => FILE_TYPES[k].exts.forEach(e => { EXT_TO_TYPE[e] = FILE_TYPES[k]; }));
-// 已知二进制后缀：直接拒绝，不尝试按文本读。
+
 const KNOWN_BINARY = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'gz', 'bz2', 'xz', 'rar', '7z', 'tar', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'ico', 'mp3', 'mp4', 'wav', 'avi', 'mov', 'mkv', 'exe', 'dmg', 'ttf', 'otf', 'woff', 'woff2', 'sqlite', 'db', 'bin', 'dat', 'so', 'dll', 'class']);
 
 const detectFileType = filename => {
@@ -43,7 +41,6 @@ const detectFileType = filename => {
   return { ext, type: EXT_TO_TYPE[ext] || null };
 };
 
-// 文本校验：含 NUL 或大量不可见字符即判定为非文本。
 const isTextContent = text => {
   if (text.includes('\0')) return false;
   let bad = 0;
@@ -60,7 +57,6 @@ const formatSize = bytes => {
   return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
 };
 
-// 保存用文件名：去掉路径分隔符与非法字符，空了就用默认名。
 const sanitizeFilename = name => {
   const cleaned = (name || '').replace(/[/\\:*?"<>|]/g, '').trim();
   return cleaned || '未命名.txt';
@@ -147,7 +143,7 @@ if (root) {
     if (!isDirty()) { setStatus(opened ? '内容没有改动，不需要保存。' : '请先打开或新建一个文件。'); return; }
     const name = sanitizeFilename(filenameInput.value);
     filenameInput.value = name;
-    // 保存下载用 octet-stream：iOS Safari 看到 text/plain 会直接打开预览而不是下载，文件名不变。
+
     const blob = new Blob([textarea.value], { type: 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

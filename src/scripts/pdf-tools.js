@@ -9,7 +9,7 @@ if (root) {
   let sourceDocument = null;
   let outputBlob = null;
   const saveBlob = (blob, filename) => {
-    // PDF 用 octet-stream：iOS Safari 看到 application/pdf 会直接打开预览而不是下载，文件名仍是 .pdf。
+
     const file = /\.pdf$/i.test(filename) ? new Blob([blob], { type: 'application/octet-stream' }) : blob;
     const url = URL.createObjectURL(file);
     const a = document.createElement('a');

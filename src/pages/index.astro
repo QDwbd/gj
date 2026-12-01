@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { tools } from '../data/tools';
 const categories = [...new Set(tools.map(t => t.category))];
 const groups = categories.map(cat => ({ category: cat, items: tools.filter(t => t.category === cat) }));
-// 图片处理单独列为一个大列：从分组里抽出“图片工具”，单独成区
+
 const visualGroup = groups.find(g => g.category === '图片工具');
 const otherGroups = groups.filter(g => g.category !== '图片工具');
 const meta: Record<string, { icon: string; chips: string[] }> = {
@@ -79,11 +79,11 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
 
   <script is:inline>
     (function () {
-      // 全部工具卡片：各组工具卡片
+
       var tools = Array.prototype.map.call(document.querySelectorAll('[data-slug]'), function (card) {
         return { slug: card.dataset.slug, name: (card.querySelector('strong') || {}).textContent || card.dataset.slug, href: '/tools/' + card.dataset.slug + '/' };
       });
-      // 搜索：覆盖每个工具（data-search 包含 name + description + category + slug）
+
       var search = document.querySelector('#tool-search');
       var cards = Array.prototype.slice.call(document.querySelectorAll('[data-search]'));
       var count = document.querySelector('#result-count');
@@ -99,7 +99,7 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
         empty.hidden = visible > 0;
       }
       search && search.addEventListener('input', doSearch);
-      // 收藏与最近使用（localStorage），覆盖全部工具
+
       function read(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; } catch (e) { return fallback; } }
       function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
       var favs = read('gj-favs', []);

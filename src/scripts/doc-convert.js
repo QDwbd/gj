@@ -8,7 +8,7 @@ if (root) {
   const MAX_FILE_SIZE = 20 * 1024 * 1024;
   const MAX_PDF_PAGES = 200;
   const saveBlob = (blob, filename) => {
-    // PDF / TXT / HTML 用 octet-stream：iOS Safari 看到可渲染的 MIME 类型会直接打开预览而不是下载，文件名不变。
+
     const file = /\.(pdf|txt|html)$/i.test(filename) ? new Blob([blob], { type: 'application/octet-stream' }) : blob;
     const url = URL.createObjectURL(file);
     const a = document.createElement('a');
@@ -30,7 +30,7 @@ if (root) {
     }
   };
   const baseName = name => name.replace(/\.[^.]+$/, '');
-  // 纯函数：把已换行的行数组按每页行数切成页（不依赖 DOM / canvas，可单独验证）。
+
   const paginateLines = (lines, linesPerPage) => {
     const pages = [];
     for (let i = 0; i < lines.length; i += linesPerPage) pages.push(lines.slice(i, i + linesPerPage));
@@ -138,7 +138,7 @@ if (root) {
       if (!text.trim()) { invalidate(); setStatus('请先输入、粘贴或上传文本'); return; }
       setStatus('正在生成 PDF…');
       try {
-        // A4（595.28 × 841.89 pt），canvas 按 2 倍缩放，浏览器字体可正常显示中文。
+
         const SCALE = 2;
         const PAGE_W = 595.28, PAGE_H = 841.89;
         const canvas = document.createElement('canvas');
@@ -151,7 +151,7 @@ if (root) {
         const maxWidth = canvas.width - MARGIN_X * 2;
         ctx.font = FONT_PX + 'px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif';
         ctx.textBaseline = 'top';
-        // 按 canvas 实测宽度换行（逐字累加，中文无空格也能正确断行）。
+
         const wrapLine = line => {
           const wrapped = [];
           let cur = '';

@@ -12,7 +12,7 @@ if (root) {
   let pdfDocument = null;
   let zipBlob = null;
   let objectUrls = [];
-  // 互转方向切换（PDF 与图片互转页）：两块 workbench 各是一面，切换时只显示一面
+
   const dirInput = document.querySelector('#pdf-image-direction');
   const toImagesPanel = document.querySelector('#pdf-image-workbench');
   const toPdfPanel = document.querySelector('#pdf-convert-workbench');

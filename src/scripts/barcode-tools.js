@@ -15,9 +15,7 @@ if (root) {
   };
   const gradientMode = () => document.querySelector('#gradient-mode')?.value || 'solid';
   const gradientType = () => document.querySelector('#gradient-type')?.value || 'linear-x';
-  // gradient 插值：按像素位置算出 0..1 的进度 t，再在起始色与结束色之间线性插值。
-  // linear-x 按 x；linear-y 按 y；linear-diag 按 (x+y)；linear-diag2 按 (x + (高-y))；
-  // radial 按到中心距离 / 到角落的最大距离；conic 按 atan2 角度 / 360°。
+
   const gradientT = (x, y, w, h, type) => {
     const cx = (w - 1) / 2, cy = (h - 1) / 2;
     switch (type) {
@@ -50,7 +48,7 @@ if (root) {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
-        // 深色模块：与背景色差异足够大的像素视为模块，按位置算渐变色；浅色像素保持背景色。
+
         const diff = Math.abs(data[i] - bg[0]) + Math.abs(data[i + 1] - bg[1]) + Math.abs(data[i + 2] - bg[2]);
         if (diff > 60) {
           const t = gradientT(x, y, w, h, type);
@@ -95,7 +93,7 @@ if (root) {
       scale,
       padding,
       backgroundcolor: document.querySelector('#barcode-background').value.replace('#',''),
-      // 渐变模式下先以纯黑渲染做底，再逐像素重着色；纯色模式保持原有前景色行为。
+
       barcolor: gradientMode() === 'gradient' ? '000000' : document.querySelector('#barcode-foreground').value.replace('#','')
     };
     if (bcid !== 'qrcode') {
@@ -105,7 +103,7 @@ if (root) {
     }
     try {
       bwipjs.toCanvas(canvas, options);
-      // 生成成功后、显示之前做渐变重着色；生成失败时不重着色。
+
       applyGradient();
       canvas.hidden = false;
       download.disabled = false;
@@ -126,7 +124,7 @@ if (root) {
     const humanReadable = document.querySelector('#barcode-human-readable'); if (humanReadable) humanReadable.checked = true;
     document.querySelector('#barcode-background').value = '#ffffff';
     document.querySelector('#barcode-foreground').value = '#000000';
-    // 渐变重置：模式回渐变、起始 #3A87FE、结束 #FF6250、格式回 linear-diag（线性对角）。
+
     const mode = document.querySelector('#gradient-mode'); if (mode) mode.value = 'gradient';
     const from = document.querySelector('#gradient-from'); if (from) from.value = '#3A87FE';
     const to = document.querySelector('#gradient-to'); if (to) to.value = '#FF6250';
@@ -137,14 +135,13 @@ if (root) {
   });
   download.addEventListener('click', () => {
     if (canvas.hidden || !canvas.width) return;
-    // iOS Safari 要求下载同步发生在点按手势里：toBlob 回调是异步的，点按后才点链接会被当作导航打开预览。
-    // 改成同步的 toDataURL → atob → Blob，全程在点击处理里完成。
+
     try {
       const dataUrl = canvas.toDataURL('image/png');
       const bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      // PNG 用 octet-stream：iOS Safari 看到 image/png 会直接打开预览而不是下载，文件名仍是 .png。
+
       const blob = new Blob([bytes], { type: 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -156,7 +153,7 @@ if (root) {
       setStatus('已导出 ' + a.download);
     } catch { setStatus('导出失败，请重试'); }
   });
-  // 渐变控制：改动即更新预览条；已生成过则重新渲染以应用新渐变。
+
   ['#gradient-mode', '#gradient-from', '#gradient-to', '#gradient-type', '#barcode-foreground'].forEach(sel => {
     const el = document.querySelector(sel);
     if (!el) return;

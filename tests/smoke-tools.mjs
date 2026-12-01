@@ -55,8 +55,6 @@ Object.assign(samples, {'uuid-bulk':'generate'});
 
 Object.assign(expectedContains, {'uuid-bulk':'-'});
 
-
-
 Object.assign(expectedContains, {"unicode-codec":"\\u0048\\u0069"});
 const catalogSlugs = [...toolText.matchAll(/"slug":\s*"([^"]+)"/g)].map(m => m[1]);
 const duplicateSlugs = catalogSlugs.filter((slug,index) => catalogSlugs.indexOf(slug) !== index);
@@ -84,7 +82,7 @@ if(unmapped.length) failures.push({op:'catalog coverage',status:'FAIL',detail:`M
 const allToolOps = new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]));
 const extraCases = [...cases].filter(c => !allToolOps.has(c));
 if (extraCases.length) failures.push({op:'dead engine cases',status:'FAIL',detail:`引擎里有无页面/下拉引用的 case：${extraCases.join(', ')}`});
-// 图片处理单独成大列：首页有图片专区
+
 if (!indexSource.includes('id="visual"') || !indexSource.includes('图片处理') || !indexSource.includes('otherGroups.map') || indexSource.includes('groups.map(g => <section') || indexSource.includes('图片与颜色处理') || indexSource.includes('智能颜色工作台') || indexSource.includes('color-workbench')) failures.push({op:'Image featured section',status:'FAIL',detail:'Missing dedicated image section on homepage or color tools still present'});
 for (const op of operations) {
   const elements = new Map();
@@ -124,7 +122,7 @@ for (const path of browserScripts) {
 }
 
 if (!pageSource.includes('id="keypair-generate"') || !pageSource.includes('id="keypair-bespoke"') || !pageSource.includes('keypair-type-card') || !pageSource.includes('keypair-private-card') || !toolText.includes('"slug": "keypair-gen"')) failures.push({op:'Keypair generator UI coverage',status:'FAIL',detail:'Missing bespoke keypair generation page, type cards, private key card, or security dropdown option'});
-// 图片 / 文件 / 数据库工具：9 个独立工具页必须存在，脚本与 UI 缺一不可
+
 const fileToolSlugs = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-image-codec','json-excel-codec','excel-to-html','sqlite-browser'];
 const missingFileTools = fileToolSlugs.filter(s => !toolText.includes(`"slug": "${s}"`));
 if (missingFileTools.length) failures.push({op:'file tools catalog',status:'FAIL',detail:'工具未出现在工具目录中：' + missingFileTools.join(', ')});
@@ -133,10 +131,10 @@ if (!sqliteSource.includes("from 'sql.js'") || !sqliteSource.includes('new SQL.D
 if (!pdfRenderSource.includes("from 'pdfjs-dist'") || !pdfRenderSource.includes("from 'jszip'") || !pdfRenderSource.includes('getDocument') || !pageSource.includes('id="pdf-image-workbench"')) failures.push({op:'PDF-to-image UI coverage',status:'FAIL',detail:'Missing PDF render UI or implementation'});
 if (!pdfSource.includes("import { PDFDocument, degrees } from 'pdf-lib'") || !pdfSource.includes('copyPages') || !pageSource.includes('id="pdf-workbench"')) failures.push({op:'PDF tools UI coverage',status:'FAIL',detail:'Missing PDF editor UI or implementation'});
 if (!imageLabSource.includes('async function process(file)') || !imageLabSource.includes('for(let i=0;i<files.length;i++)') || !imageLabSource.includes('toDataURL(type,quality)') || !pageSource.includes('id="image-lab-workbench"')) failures.push({op:'image tools UI coverage',status:'FAIL',detail:'Missing image processing, batch processing, export, or workbench UI'});
-if (!imageLabSource.includes("} else if(slug.includes('round')) {") || !imageLabSource.includes("drawRounded(c,num('lab-radius'))") || !imageLabSource.includes("Return the rounded canvas directly") || !imageLabSource.includes("return {canvas:c,name:file.name};")) failures.push({op:'rounded image transparent output',status:'FAIL',detail:'Rounded-corner canvas must be returned before the common pixel-buffer writeback'});
-if (!imageLabSource.includes("slug==='image-watermark-tile'") || !imageLabSource.includes("num('lab-opacity')") || !imageLabSource.includes("/100") || !imageLabSource.includes("return {canvas:c,name:file.name};") || !imageLabSource.includes("would otherwise overwrite the watermark") || !imageLabSource.includes("drawRounded = (c, radius)") || !imageLabSource.includes("x.quadraticCurveTo")) failures.push({op:'rounded image and tiled watermark',status:'FAIL',detail:'Missing composited tile watermark output, adjustable opacity, or transparent rounded-corner clipping'});
+if (!imageLabSource.includes("} else if(slug.includes('round')) {") || !imageLabSource.includes("drawRounded(c,num('lab-radius'))") || !imageLabSource.includes("return {canvas:c,name:file.name};")) failures.push({op:'rounded image transparent output',status:'FAIL',detail:'Rounded-corner canvas must be returned before the common pixel-buffer writeback'});
+if (!imageLabSource.includes("slug==='image-watermark-tile'") || !imageLabSource.includes("num('lab-opacity')") || !imageLabSource.includes("/100") || !imageLabSource.includes("return {canvas:c,name:file.name};") || !imageLabSource.includes("drawRounded = (c, radius)") || !imageLabSource.includes("x.quadraticCurveTo")) failures.push({op:'rounded image and tiled watermark',status:'FAIL',detail:'Missing composited tile watermark output, adjustable opacity, or transparent rounded-corner clipping'});
 if (!pageSource.includes('id="lab-transform-mode"') || !imageLabSource.includes("val('lab-transform-mode')==='horizontal'") || !imageLabSource.includes("val('lab-transform-mode')==='vertical'") || !imageLabSource.includes('boundsW=Math.ceil(w*cos+h*sin)')) failures.push({op:'image transform coverage',status:'FAIL',detail:'Missing transform mode selector, flip handlers, or rotation bounds handling'});
-// 专业图片处理：棕褐色效果与角落水印两个模式必须可选且有处理逻辑
+
 if (!pageSource.includes('value="image-sepia"') || !pageSource.includes('value="image-corner-mark"') || !imageLabSource.includes("slug.includes('sepia')") || !imageLabSource.includes("slug.includes('corner-mark')") || !imageLabSource.includes("rgba(255,255,255,.9)") || !imageLabSource.includes("amountLabel.textContent='棕褐色强度'")) failures.push({op:'image lab editor modes',status:'FAIL',detail:'Missing sepia or corner watermark mode in professional image processing'});
 if (!imageLabSource.includes("slug.includes('corner-mark')) amountLabel") || !imageLabSource.includes("slug==='image-watermark-tile'||slug.includes('corner-mark')")) failures.push({op:'corner watermark font size',status:'FAIL',detail:'Missing corner watermark amount slider wiring'});
 if (!pageSource.includes('id="lab-size-mode"') || !imageLabSource.includes('sourceDimensions=null') || !imageLabSource.includes('const ex=Math.max(sx+1,Math.min(w,Math.round(w*(xPercent+widthPercent)/100)))') || !imageLabSource.includes('requestedW>0&&requestedH>0')) failures.push({op:'image size and crop coverage',status:'FAIL',detail:'Missing size mode selector, source dimension handling, crop boundary math, or explicit resize dimensions'});
@@ -148,7 +146,7 @@ if (!pdfSource.includes("fileInput.addEventListener('change',()=>{outputBlob=nul
 if (!pdfRenderSource.includes('previous.destroy().catch(()=>{})')) failures.push({op:'PDF document lifecycle',status:'FAIL',detail:'PDF.js documents must be destroyed when replacing or resetting the source file'});
 if (!mediaSource.includes('actualMime=dataMime?dataMime[1].toLowerCase():mime.value') || !mediaSource.includes('ready=false;canvas.hidden=true;')) failures.push({op:'media output state and MIME',status:'FAIL',detail:'Base64 Data URL MIME and SVG conversion state must match the actual output'});
 if (!mediaSource.includes("op === 'image-base64-codec'") || !mediaSource.includes("op === 'svg-to-png'") || !pageSource.includes('id="media-workbench"') || !pageSource.includes('id="media-direction"') || !pageSource.includes('data-media-dir="encode"') || !pageSource.includes('data-media-dir="decode"') || !pageSource.includes('id="media-panel-encode"') || !pageSource.includes('id="media-panel-decode"')) failures.push({op:'media tools UI coverage',status:'FAIL',detail:'Missing browser-side media handlers, direction switch, or UI'});
-// 文件转换工具：目录、脚本与 UI 缺一不可
+
 if (['image-to-base64','base64-to-image'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'disallowed image-base64 tools',status:'FAIL',detail:'图片转 Base64 或 Base64 转图片不应出现在 tools.ts、tool-engine.js、工具页或首页中'});
 const fileConverterSlugs = ['pdf-to-text','pdf-split','docx-to-text','markdown-to-html','txt-to-pdf','pdf-image-codec','csv-excel-codec'];
 const missingFileConverters = fileConverterSlugs.filter(s => !toolText.includes(`"slug": "${s}"`));
@@ -169,15 +167,15 @@ if (!pageSource.includes('id="pdf-image-direction"') || !pageSource.includes('da
 if (!barcodeSource.includes("import bwipjs from 'bwip-js'") || !barcodeSource.includes('bwipjs.toCanvas') || !pageSource.includes('id="barcode-workbench"')) failures.push({op:'QR/barcode UI coverage',status:'FAIL',detail:'Missing barcode generator UI or implementation'});
 if (!pageSource.includes('gradient') || !barcodeSource.includes('gradient')) failures.push({op:'barcode gradient support',status:'FAIL',detail:'Missing gradient support in barcode generator page or script'});
 if (!barcodeSource.includes("input.addEventListener('input',()=>{canvas.hidden=true;download.disabled=true;})") || !barcodeSource.includes('canvas.hidden = true; download.disabled = true;')) failures.push({op:'barcode stale output guard',status:'FAIL',detail:'Changing input or encountering generation errors must invalidate the old barcode preview'});
-// 下载走 Blob object URL，不用 data: URL 作下载链接（WebKit 会忽略 data: URL 上的 download 属性，只打开预览）
+
 if (barcodeSource.includes('canvas.toBlob') || mediaSource.includes('canvas.toBlob') || mediaSource.includes('a.href = preview.src') || !barcodeSource.includes("toDataURL('image/png')") || !barcodeSource.includes('URL.createObjectURL') || !mediaSource.includes('URL.createObjectURL')) failures.push({op:'no preview-style downloads',status:'FAIL',detail:'下载处理仍在回调里转 Blob、仍用 data: URL 作链接，或未走 Blob object URL'});
-// 下载必须同步发生在点按手势里：点击处理里不能有 toBlob 回调 / generateAsync / await，否则 iOS Safari 会把下载当作导航打开预览。
+
 if (imageLabSource.includes('await blobOf(') || !pdfConvertSource.includes('let zipBlob = null') || !pdfConvertSource.includes("downloadAll.addEventListener('click', () => {") || !pdfConvertSource.includes('zipBlob = await zip.generateAsync') || !excelSource.includes('let jsonXlsx=null') || !excelSource.includes('let csvXlsx=null') || !excelSource.includes("jsonExportBtn.addEventListener('click',()=>{") || !excelSource.includes("csvExportBtn.addEventListener('click',()=>{")) failures.push({op:'sync download on tap',status:'FAIL',detail:'下载点击处理里仍有异步工作（toBlob 回调 / generateAsync / await writeBuffer），iOS 上会被当作导航打开预览'});
-// PDF 下载用 octet-stream：application/pdf 的 blob 链接会被 iOS Safari 直接打开预览而不是下载。
+
 if (!pdfSource.includes("new Blob([blob], { type: 'application/octet-stream' })") || !pdfConvertSource.includes("new Blob([blob], { type: 'application/octet-stream' })") || !docConvertSource.includes("new Blob([blob], { type: 'application/octet-stream' })")) failures.push({op:'pdf download as octet-stream',status:'FAIL',detail:'PDF 下载须以 application/octet-stream 送出，否则 iOS Safari 会直接打开 PDF 预览'});
-// 可渲染类型下载用 octet-stream：image/png、text/plain、text/csv、text/html 这类能被浏览器直接打开的类型，iOS Safari 会开预览而不是下载；SVG 载入 Image 渲染的 image/svg+xml Blob 不是下载，别动。
+
 if (!barcodeSource.includes("new Blob([bytes], { type: 'application/octet-stream' })") || (mediaSource.split("new Blob([bytes], { type: 'application/octet-stream' })").length - 1) < 2 || !mediaSource.includes("new Blob([svg], {type:'image/svg+xml;charset=utf-8'})") || !imageLabSource.includes("new Blob([blob],{type:'application/octet-stream'})") || !pdfConvertSource.includes("/\\.(pdf|txt)$/i") || !docConvertSource.includes("/\\.(pdf|txt|html)$/i") || !fileEditorSource.includes("new Blob([textarea.value], { type: 'application/octet-stream' })") || (pageSource.split("new Blob([text], { type: 'application/octet-stream' })").length - 1) < 2 || !excelSource.includes("result.value],{type:'application/octet-stream'}")) failures.push({op:'renderable download as octet-stream',status:'FAIL',detail:'可渲染类型（PNG/TXT/CSV/HTML）下载须以 application/octet-stream 送出，否则 iOS Safari 会直接打开预览'});
-// 下载触发：<a> 必须先加进文档再点，否则 iOS Safari 会忽略 download 属性、只打开 blob 预览。
+
 const downloadSources = [['barcode', barcodeSource], ['media', mediaSource], ['image-lab', imageLabSource], ['pdf-tools', pdfSource], ['pdf-render', pdfRenderSource], ['pdf-convert', pdfConvertSource], ['doc-convert', docConvertSource], ['excel', excelSource], ['sqlite', sqliteSource], ['file-editor', fileEditorSource], ['tool page', pageSource]];
 const detachedDownloads = downloadSources.filter(([, s]) => [...s.matchAll(/a\.click\(\)/g)].some(m => { const before = s.slice(Math.max(0, m.index - 400), m.index); const dl = before.lastIndexOf('.download'); return dl >= 0 && !before.slice(dl).includes('document.body.appendChild(a)'); })).map(([n]) => n);
 if (detachedDownloads.length) failures.push({op:'download anchor must be in document',status:'FAIL',detail:'以下下载入口未先把 <a> 加进文档就直接 click：' + detachedDownloads.join('、')});
@@ -187,19 +185,17 @@ if (!pageSource.includes('bp-')) failures.push({op:'bespoke layout markers',stat
 const bespokeMarkers = ['unicode-chars','qs-table-body','qs-build-body','jwt-signature','strength-verdict','data-hash-link'];
 const missingMarkers = bespokeMarkers.filter(m => !pageSource.includes(m));
 if (missingMarkers.length) failures.push({op:'bespoke per-op markers',status:'FAIL',detail:'缺少量身标记：' + missingMarkers.join(', ')});
-// 随机密码与批量 UUID：不渲染通用输入/输出框，点运行直接生成，结果经 lastResult 走列表展示
+
 if (!pageSource.includes("!['keypair-gen','password-gen','uuid-bulk'].includes(op)")) failures.push({op:'password/uuid no input-output boxes',status:'FAIL',detail:'随机密码或批量 UUID 页仍渲染通用输入/输出框'});
 if (!source.includes("run(input ? input.value : '')") || !source.includes('root.dataset.lastResult')) failures.push({op:'password/uuid lastResult',status:'FAIL',detail:'引擎未在无输入框时用空串运行，也未把结果写入 root.dataset.lastResult'});
 if (!pageSource.includes("data-copy=\"' + esc(u) + '\"")) failures.push({op:'uuid list row copy',status:'FAIL',detail:'UUID 列表行缺少单行复制按钮'});
-// 输出框冗余的 10 个工具：不渲染输出面板，输入区单列占满宽，结果用专属展示 + 复制按钮
+
 if (!pageSource.includes("const NO_OUTPUT_OPS = ['hash-sha256','hash-sha1','hash-sha512','hmac-sha256','jwt-decode','url-parse','querystring-parse','querystring-build','unicode-inspect','password-strength']") || !pageSource.includes("!NO_OUTPUT_OPS.includes(op) && <div class=\"bp-panel bp-result\">") || !pageSource.includes('bp-layout-single')) failures.push({op:'no-output-box pages',status:'FAIL',detail:'输出框冗余的工具页仍渲染输出面板，或输入区未单列占满'});
 if (!['copy-hash','copy-jwt','copy-url','copy-qs','copy-qs-build','copy-unicode','copy-strength'].every(id => pageSource.includes('id="' + id + '"'))) failures.push({op:'bespoke copy buttons',status:'FAIL',detail:'专属展示缺少复制结果按钮'});
 if (!pageSource.includes("bindCopyBtn('copy-hash', lastText)") || !pageSource.includes("bindCopyBtn('copy-strength', lastText)") || !pageSource.includes('这是本地启发式估算，不代表密码绝对安全。')) failures.push({op:'bespoke copy reads lastResult',status:'FAIL',detail:'复制按钮未读 lastResult，或强度页缺少估算提示文案'});
 if (!source.includes("if(output)output.value=''") || !source.includes("if(meta)meta.textContent='结果仅在本页显示'")) failures.push({op:'clear handler null guards',status:'FAIL',detail:'清空处理在输出框不存在时会抛错'});
 console.log(`Smoke test: ${passed}/${operations.length} operations returned success.`);
 if(failures.length) { console.log(JSON.stringify(failures,null,2)); process.exitCode=1; }
-
-
 
 const mathCategory = toolText.split(/\{\s*"slug":\s*"/).slice(1).map(block => ({slug:block.match(/^([^"]+)/)?.[1],category:block.match(/"category":\s*"([^"]+)"/)?.[1]})).filter(tool => tool.category === '数学与数字').map(tool => tool.slug);
 if (mathCategory.length) throw new Error('数学与数字分类中不应有工具：' + mathCategory.join(', '));
