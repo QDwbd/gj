@@ -3,25 +3,23 @@
 :root{
   font-family:"DM Sans","Noto Sans SC",system-ui,sans-serif;
   --ink:#2b2118; --muted:#7a6a58; --line:rgba(255,255,255,.55);
-  --brand:#d97706; --brand-2:#ea580c; --cyan:#0891b2;
-  --blue:#1d4ed8; --blue2:#2563eb;
+  --brand:#d97706;
   --grad:linear-gradient(115deg,#3A87FE,#8b5cf6,#FF7A45,#f59e0b);
   --grad-soft:linear-gradient(115deg,rgba(251,191,36,.20),rgba(244,114,182,.14));
-  --card:rgba(255,255,255,.55); --surface:rgba(255,255,255,.62); --surface-2:rgba(255,255,255,.74); --bg:#fde68a; --navy:#3b1d0a;
+  --card:rgba(255,255,255,.55); --surface:rgba(255,255,255,.62); --surface-2:rgba(255,255,255,.74);
   --glass:rgba(255,255,255,.55); --glass-border:rgba(255,255,255,.8);
   --shadow-soft:0 14px 40px rgba(120,53,15,.12);
   --shadow-glow:0 18px 44px rgba(234,88,12,.20);
-  --radius:16px; --radius-lg:20px; --radius-sm:12px;
+  --radius:16px; --radius-lg:20px;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
   color-scheme:light;
 }
 [data-theme="dark"]{
   --ink:#f6e8d8; --muted:#c9a98f; --line:rgba(255,255,255,.16);
-  --brand:#fbbf24; --brand-2:#fb923c; --cyan:#67e8f9;
-  --blue:#93c5fd; --blue2:#60a5fa;
+  --brand:#fbbf24;
   --grad:linear-gradient(115deg,#3A87FE,#8b5cf6,#FF7A45,#f59e0b);
   --grad-soft:linear-gradient(115deg,rgba(251,191,36,.16),rgba(244,114,182,.10));
-  --card:rgba(13,20,38,.62); --surface:rgba(13,20,38,.68); --surface-2:rgba(13,20,38,.76); --bg:#0d1426; --navy:#0a1120;
+  --card:rgba(13,20,38,.62); --surface:rgba(13,20,38,.68); --surface-2:rgba(13,20,38,.76);
   --glass:rgba(13,20,38,.62); --glass-border:rgba(255,255,255,.16);
   --shadow-soft:0 16px 44px rgba(0,0,0,.5);
   --shadow-glow:0 18px 44px rgba(234,88,12,.28);
@@ -63,10 +61,8 @@ main{min-height:70vh}
 .tool-copy small{display:block;color:var(--muted);font-size:11px;line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .card-arrow{color:var(--muted);font-size:15px;transition:transform .2s,color .2s}
 .tool-card:hover .card-arrow{transform:translateX(3px);color:var(--brand)}
-.tool-card-link{display:flex;align-items:center;gap:12px;min-width:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:10px;color:var(--muted);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-border);border-radius:20px;padding:5px 9px}
-.tool-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .empty-state{text-align:center;padding:35px;color:var(--muted)}
 
 .tool-page{max-width:1080px;margin:0 auto;padding:38px 26px 90px}
@@ -206,10 +202,6 @@ footer{border-top:1px solid var(--line);background:var(--glass);backdrop-filter:
 .gradient-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:16px 0 10px}
 .gradient-preview{height:26px;border-radius:8px;border:1px solid var(--line);background:#000;margin-bottom:6px}
 
-.hub-group .child-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.child-card{flex-direction:column;align-items:stretch}
-.child-card .tool-card-link{flex:1}
-
 
 .bp-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .bp-layout-single{grid-template-columns:minmax(0,1fr)}
@@ -254,11 +246,9 @@ footer{border-top:1px solid var(--line);background:var(--glass);backdrop-filter:
 .bp-section-head small{display:block;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
 
 @media(max-width:850px){
-  .hub-group .child-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .keypair-type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){
-  .hub-group .child-grid{grid-template-columns:1fr}
   .param-row{flex-direction:column;align-items:stretch}
   .param-field{min-width:0}
 }
@@ -430,7 +420,6 @@ footer{border-top:1px solid var(--line);background:var(--glass);backdrop-filter:
 .file-editor-gutter{flex:none;overflow:hidden;min-width:44px;padding:12px 10px 12px 12px;text-align:right;color:var(--muted);background:rgba(217,119,6,.05);border-right:1px solid var(--line);user-select:none;white-space:pre}
 .file-editor-textarea{flex:1;min-width:0;margin:0;padding:12px 14px;border:0;outline:none;resize:none;background:transparent;color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.65;white-space:pre;tab-size:2;overflow:auto}
 
-/* 1024 式版式 + 暖色大跨度动态渐变玻璃风 */
 @keyframes bg-drift{0%{background-position:0% 0%}50%{background-position:100% 50%}100%{background-position:0% 100%}}
 @keyframes grad-flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .primary-button,.primary-link,.bp-chip.is-active,.bp-hash-switch button.is-active,.bp-hash-switch .bp-chip.is-active,.brand-mark,.bp-section-head .bp-section-icon,.feedback-btn{background-size:300% 300%;animation:grad-flow 8s ease-in-out infinite}
