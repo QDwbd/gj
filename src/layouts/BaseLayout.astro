@@ -1,6 +1,10 @@
 ---
 const { title = 'AiMiの工具箱 · 实用在线工具', description = '免费、快速、注重隐私的在线工具集合。' } = Astro.props;
 import '../styles/global.css';
+import { tools } from '../data/tools';
+const categories = [...new Set(tools.map(t => t.category))];
+const groups = categories.map(cat => ({ category: cat, items: tools.filter(t => t.category === cat) }));
+const toolsJson = JSON.stringify(tools.map(t => ({ slug: t.slug, name: t.name, category: t.category, description: t.description })));
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -8,7 +12,7 @@ import '../styles/global.css';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#101827" />
+    <meta name="theme-color" content="#fde68a" />
     <title>{title}</title>
     <script is:inline>
       try { var t = localStorage.getItem('gj-theme'); if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -17,23 +21,83 @@ import '../styles/global.css';
   <body>
     <header class="topbar">
       <a class="brand" href="/" aria-label="AiMiの工具箱首页"><span class="brand-mark">✦</span><span>AiMiの工具箱<span class="brand-sub">SMART UTILITY HUB</span></span></a>
-      <nav><a href="/#all-tools">全部工具</a><a href="/about/">关于本站</a></nav>
+      <nav aria-label="工具分类">
+        {groups.map(g => (
+          <div class="nav-drop">
+            <button type="button" aria-haspopup="true" aria-expanded="false">{g.category} ▾</button>
+            <div class="nav-drop-panel">
+              <span class="nav-cat">{g.category}</span>
+              {g.items.map(t => <a href={`/tools/${t.slug}/`}>{t.name}</a>)}
+            </div>
+          </div>
+        ))}
+      </nav>
+      <div class="top-search">
+        <input id="tool-search" type="search" placeholder="试试快速导航" autocomplete="off" aria-label="搜索工具" />
+        <div class="top-suggest" id="top-suggest" hidden></div>
+      </div>
+      <a class="feedback-btn" href="/about/">意见反馈</a>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">◐ 深色</button>
     </header>
     <main><slot /></main>
     <footer><div class="footer-inner"><strong>AiMiの工具箱</strong><span>全部本地处理，不上传 · 免费使用</span><span>请勿将此站点用于违法用途。</span></div></footer>
-    <script is:inline>
+    <script is:inline define:vars={{ toolsJson }}>
       (function () {
         var btn = document.getElementById('theme-toggle');
-        if (!btn) return;
-        function sync() { var dark = document.documentElement.getAttribute('data-theme') === 'dark'; btn.textContent = dark ? '◑ 浅色' : '◐ 深色'; }
-        btn.addEventListener('click', function () {
-          var dark = document.documentElement.getAttribute('data-theme') !== 'dark';
-          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-          try { localStorage.setItem('gj-theme', dark ? 'dark' : 'light'); } catch (e) {}
+        if (btn) {
+          function sync() { var dark = document.documentElement.getAttribute('data-theme') === 'dark'; btn.textContent = dark ? '◑ 浅色' : '◐ 深色'; }
+          btn.addEventListener('click', function () {
+            var dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            try { localStorage.setItem('gj-theme', dark ? 'dark' : 'light'); } catch (e) {}
+            sync();
+          });
           sync();
+        }
+        document.querySelectorAll('.nav-drop > button').forEach(function (button) {
+          button.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var drop = button.parentElement;
+            var wasOpen = drop.classList.contains('open');
+            document.querySelectorAll('.nav-drop.open').forEach(function (d) { d.classList.remove('open'); d.querySelector('button').setAttribute('aria-expanded', 'false'); });
+            if (!wasOpen) { drop.classList.add('open'); button.setAttribute('aria-expanded', 'true'); }
+          });
         });
-        sync();
+        document.addEventListener('click', function () {
+          document.querySelectorAll('.nav-drop.open').forEach(function (d) { d.classList.remove('open'); d.querySelector('button').setAttribute('aria-expanded', 'false'); });
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            document.querySelectorAll('.nav-drop.open').forEach(function (d) { d.classList.remove('open'); d.querySelector('button').setAttribute('aria-expanded', 'false'); });
+            hideSuggest();
+          }
+        });
+        var tools = [];
+        try { tools = JSON.parse(toolsJson || '[]'); } catch (e) { tools = []; }
+        var search = document.getElementById('tool-search');
+        var suggest = document.getElementById('top-suggest');
+        function hideSuggest() { if (suggest) { suggest.hidden = true; suggest.classList.remove('open'); } }
+        function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        if (search && suggest) {
+          search.addEventListener('input', function () {
+            var q = (search.value || '').trim().toLowerCase();
+            if (!q) { hideSuggest(); return; }
+            var hits = tools.filter(function (t) { return (t.name + ' ' + t.description + ' ' + t.category + ' ' + t.slug).toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
+            if (!hits.length) { suggest.innerHTML = '<span class="suggest-empty">没有找到匹配的工具</span>'; }
+            else {
+              suggest.innerHTML = hits.map(function (t, i) { return '<a href="/tools/' + t.slug + '/"' + (i === 0 ? ' class="is-active"' : '') + '>' + esc(t.name) + '<small>' + esc(t.category) + ' · ' + esc(t.description) + '</small></a>'; }).join('');
+            }
+            suggest.hidden = false; suggest.classList.add('open');
+          });
+          search.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+              var first = suggest.querySelector('a');
+              if (first) { e.preventDefault(); window.location.href = first.getAttribute('href'); }
+            }
+          });
+          search.addEventListener('blur', function () { setTimeout(hideSuggest, 150); });
+          search.addEventListener('focus', function () { if (search.value) search.dispatchEvent(new Event('input')); });
+        }
       })();
     </script>
   </body>

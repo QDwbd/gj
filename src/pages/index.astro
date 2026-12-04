@@ -6,82 +6,98 @@ const groups = categories.map(cat => ({ category: cat, items: tools.filter(t => 
 
 const visualGroup = groups.find(g => g.category === '图片工具');
 const otherGroups = groups.filter(g => g.category !== '图片工具');
-const meta: Record<string, { icon: string; chips: string[] }> = {
-  'qr-generator': { icon: '⌘', chips: ['二维码', '渐变', 'PNG 下载'] },
-  'barcode-generator': { icon: '▥', chips: ['Code 128', 'EAN / UPC', '渐变'] },
-  'image-base64-codec': { icon: '⇄', chips: ['图片', 'Base64', '双向互转'] },
-  'svg-to-png': { icon: '⇄', chips: ['SVG', 'PNG', '指定宽高'] },
-  'image-lab': { icon: '▧', chips: ['批量处理', '16 种模式', '逐张下载'] },
-  'pdf-merge': { icon: '⧉', chips: ['合并 PDF', '2–20 个文件'] },
-  'pdf-page-editor': { icon: '⧉', chips: ['重排页面', '删除旋转'] },
-  'pdf-image-codec': { icon: '⇄', chips: ['PDF 与图片互转', 'PNG 打包', '多图合成'] },
-  'pdf-to-text': { icon: '▦', chips: ['PDF 提取文字', '复制文本', '本地解析'] },
-  'pdf-split': { icon: '⧉', chips: ['PDF 拆分', '按页拆分', '打包下载'] },
-  'json-excel-codec': { icon: '▤', chips: ['JSON 与 Excel', '双向互转'] },
-  'excel-to-html': { icon: '▤', chips: ['XLSX', 'HTML 表格'] },
-  'csv-excel-codec': { icon: '▤', chips: ['CSV 与 Excel', '双向互转'] },
-  'docx-to-text': { icon: '▤', chips: ['Word 转文本', 'DOCX', '提取文字'] },
-  'file-editor': { icon: '✎', chips: ['文件编辑器', '文本文件', '编辑保存'] },
-  'markdown-to-html': { icon: '⇄', chips: ['Markdown', 'HTML', '复制代码'] },
-  'txt-to-pdf': { icon: '⧉', chips: ['TXT 转 PDF', '纯文本', '导出 PDF'] },
-  'sqlite-browser': { icon: '◇', chips: ['SQL 查询', '表浏览', '导出数据库'] },
+const keywords: Record<string, string> = {
+  'url-codec': 'URL编码、URL解码、百分号编码、urlencode',
+  'url-parse': 'URL解析、协议、域名、路径、参数、锚点',
+  'querystring-parse': '查询参数解析、键值对、Query String',
+  'querystring-build': '查询参数拼接、键值对、Query String',
+  'base64-codec': 'Base64编码、Base64解码、文本互转',
+  'base64url-codec': 'Base64URL编码、Base64URL解码、URL安全',
+  'hex-codec': '十六进制编码、十六进制解码、文本互转',
+  'binary-codec': '二进制编码、二进制解码、0/1互转',
+  'unicode-inspect': 'Unicode查看、码点、字符编码',
+  'unicode-codec': 'Unicode转义、Unicode反转义、\\uXXXX',
+  'html-codec': 'HTML实体编码、HTML实体解码',
+  'jwt-decode': 'JWT解码、Token解析、头部、载荷',
+  'file-editor': '文件编辑器、文本编辑、保存下载',
+  'password-gen': '随机密码生成、密码生成器、高强度密码',
+  'uuid-bulk': 'UUID生成、批量UUID、UUID v4',
+  'keypair-gen': '密钥对生成、RSA、ECDSA、Ed25519、PEM',
+  'password-strength': '密码强度、密码评估、安全建议',
+  'hash-sha256': 'SHA-256、哈希计算、摘要',
+  'hash-sha1': 'SHA-1、哈希计算、摘要',
+  'hash-sha512': 'SHA-512、哈希计算、摘要',
+  'hmac-sha256': 'HMAC-SHA256、签名、密钥',
+  'qr-generator': '二维码生成、QR Code、PNG下载',
+  'barcode-generator': '条码生成、Code 128、EAN、UPC、PNG下载',
+  'image-base64-codec': '图片转Base64、Base64转图片、Data URL',
+  'svg-to-png': 'SVG转PNG、图片转换、指定宽高',
+  'image-lab': '图片处理、批量处理、裁切、滤镜、水印',
+  'pdf-merge': 'PDF合并、合并PDF、多文件',
+  'pdf-page-editor': 'PDF页面整理、重排、删除、旋转',
+  'pdf-image-codec': 'PDF转图片、图片转PDF、双向互转',
+  'pdf-to-text': 'PDF提取文字、PDF转文本、复制下载',
+  'pdf-split': 'PDF拆分、按页拆分、打包下载',
+  'docx-to-text': 'Word转文本、DOCX、提取文字',
+  'markdown-to-html': 'Markdown转HTML、预览、复制下载',
+  'txt-to-pdf': 'TXT转PDF、文本生成PDF、A4',
+  'json-excel-codec': 'JSON转Excel、Excel转JSON、XLSX互转',
+  'excel-to-html': 'Excel转HTML表格、XLSX、工作表',
+  'csv-excel-codec': 'CSV转Excel、Excel转CSV、XLSX互转',
+  'sqlite-browser': 'SQLite、数据库、SQL查询、导出',
 };
 ---
 <BaseLayout title="AiMiの工具箱 — 在线工具" description="量身定做的单功能工具：搜索直达，编解码、图片、安全、PDF、文档、表格、数据库，全部本地处理。">
-  <section class="hero">
-    <div class="hero-badge"><span class="pulse"></span> SMART UTILITY HUB · {tools.length} 个工具 · 全部本地处理</div>
+  <section class="page-head">
     <h1>AiMiの工具箱</h1>
-    <p>编解码、图片、安全、PDF、文档、表格、数据库——搜索直达，全部在浏览器本地处理，不上传。</p>
-
-    <label class="search-wrap"><span>⌕</span><input id="tool-search" type="search" placeholder="搜索工具，例如 Base64、密钥对、二维码…" autocomplete="off" /><kbd>⌕ 搜索</kbd></label>
-    <div class="hero-stats"><span><b>{tools.length}</b> 个工具</span><span><b>100%</b> 本地处理</span><span><b>0</b> 次安装</span></div>
+    <p>编解码、图片、安全、PDF、文档、表格、数据库——搜索直达，全部在浏览器本地处理，不上传。共 {tools.length} 个工具。</p>
   </section>
 
-  <section class="section" id="all-tools">
+  <section class="tool-table-wrap" id="all-tools">
     <div class="section-heading"><div><span class="eyebrow">ALL TOOLS</span><h2>全部工具</h2></div><span class="muted" id="result-count">共 {tools.length} 个工具</span></div>
     <div class="empty-state" id="empty-state" hidden>没有找到匹配的工具，试试其他关键词。</div>
+    <div class="tool-table-card">
+      <table class="tool-table">
+        <thead><tr><th class="col-num">#</th><th>Tool Name</th><th>Description</th><th>url</th></tr></thead>
+        <tbody>
+          {visualGroup && <tr class="group-row" id="visual"><td colspan="4">图片处理</td></tr>}
+          {visualGroup && visualGroup.items.map(t => <tr class="tool-row" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${keywords[t.slug] || ''}`} data-slug={t.slug}>
+            <td class="col-num">{tools.indexOf(t) + 1}</td>
+            <td class="col-name"><a href={`/tools/${t.slug}/`}>{t.name}</a><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button></td>
+            <td class="col-desc">{keywords[t.slug] || t.description}</td>
+            <td class="col-url">https://工具.肏.top/tools/{t.slug}/</td>
+          </tr>)}
+          {otherGroups.map(g => [<tr class="group-row"><td colspan="4">{g.category}</td></tr>, ...g.items.map(t => <tr class="tool-row" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${keywords[t.slug] || ''}`} data-slug={t.slug}>
+            <td class="col-num">{tools.indexOf(t) + 1}</td>
+            <td class="col-name"><a href={`/tools/${t.slug}/`}>{t.name}</a><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button></td>
+            <td class="col-desc">{keywords[t.slug] || t.description}</td>
+            <td class="col-url">https://工具.肏.top/tools/{t.slug}/</td>
+          </tr>)])}
+        </tbody>
+      </table>
+    </div>
   </section>
 
-  {visualGroup && <section class="section visual-feature hub-group" id="visual" data-category="图片工具">
-    <div class="section-heading"><div><span class="eyebrow">IMAGE · 图片处理</span><h2>图片处理</h2></div><span class="muted">{visualGroup.items.length} 个工具 · 全部本地处理</span></div>
-    <div class="tool-grid child-grid">
-      {visualGroup.items.map(t => <article class="tool-card child-card" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${(meta[t.slug]?.chips || []).join(' ')}`} data-slug={t.slug}>
-        <a class="tool-card-link" href={`/tools/${t.slug}/`}>
-          <span class="tool-symbol">{meta[t.slug]?.icon || t.name.slice(0,1)}</span>
-          <span class="tool-copy"><strong>{t.name}</strong><small>{t.description}</small></span>
-          <span class="card-arrow">→</span>
-        </a>
-        <div class="chips">{(meta[t.slug]?.chips || []).map(c => <span class="chip">{c}</span>)}</div>
-        <div class="tool-card-foot"><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button><span class="muted">{t.category}</span></div>
-      </article>)}
+  <section class="explore">
+    <div class="explore-card">
+      <div class="explore-head">深入探索</div>
+      <a class="explore-row" href="/about/"><span>关于本站</span><span>›</span></a>
+      <a class="explore-row" href="/#all-tools"><span>全部工具</span><span>›</span></a>
+      <a class="explore-row" href="/#visual"><span>图片处理</span><span>›</span></a>
     </div>
-  </section>}
-
-  {otherGroups.map(g => <section class="section hub-group" data-category={g.category}>
-    <div class="section-heading"><div><span class="eyebrow">{g.category}</span><h2>{g.category}</h2></div></div>
-    <div class="tool-grid child-grid">
-      {g.items.map(t => <article class="tool-card child-card" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${(meta[t.slug]?.chips || []).join(' ')}`} data-slug={t.slug}>
-        <a class="tool-card-link" href={`/tools/${t.slug}/`}>
-          <span class="tool-symbol">{meta[t.slug]?.icon || t.name.slice(0,1)}</span>
-          <span class="tool-copy"><strong>{t.name}</strong><small>{t.description}</small></span>
-          <span class="card-arrow">→</span>
-        </a>
-        <div class="tool-card-foot"><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button><span class="muted">{t.category}</span></div>
-      </article>)}
-    </div>
-  </section>)}
+  </section>
 
   <section class="section">
     <div class="section-heading"><div><span class="eyebrow">RECENT & FAVORITES</span><h2>最近使用与收藏</h2></div><span class="muted">保存在你的浏览器本地</span></div>
     <div id="recent-list" class="tool-grid"></div>
-    <p id="recent-empty" class="muted">还没有使用记录——打开任意工具后，这里会显示最近使用的入口；点卡片上的 ☆ 可以收藏。</p>
+    <p id="recent-empty" class="muted">还没有使用记录——打开任意工具后，这里会显示最近使用的入口；点表格里的 ☆ 可以收藏。</p>
   </section>
 
   <script is:inline>
     (function () {
 
-      var tools = Array.prototype.map.call(document.querySelectorAll('[data-slug]'), function (card) {
-        return { slug: card.dataset.slug, name: (card.querySelector('strong') || {}).textContent || card.dataset.slug, href: '/tools/' + card.dataset.slug + '/' };
+      var tools = Array.prototype.map.call(document.querySelectorAll('[data-slug]'), function (row) {
+        return { slug: row.dataset.slug, name: ((row.querySelector('.col-name a') || {}).textContent || row.dataset.slug).trim(), href: '/tools/' + row.dataset.slug + '/' };
       });
 
       var search = document.querySelector('#tool-search');
@@ -91,9 +107,11 @@ const meta: Record<string, { icon: string; chips: string[] }> = {
       function doSearch() {
         var q = (search.value || '').trim().toLowerCase(); var visible = 0;
         cards.forEach(function (card) { var show = !q || card.dataset.search.toLowerCase().indexOf(q) >= 0; card.hidden = !show; if (show) visible++; });
-        document.querySelectorAll('.hub-group').forEach(function (sec) {
-          var anyVisible = Array.prototype.some.call(sec.querySelectorAll('[data-search]'), function (c) { return !c.hidden; });
-          sec.hidden = q ? !anyVisible : false;
+        document.querySelectorAll('.group-row').forEach(function (row) {
+          if (!q) { row.hidden = false; return; }
+          var next = row.nextElementSibling, anyVisible = false;
+          while (next && !next.classList.contains('group-row')) { if (!next.hidden) { anyVisible = true; break; } next = next.nextElementSibling; }
+          row.hidden = !anyVisible;
         });
         count.textContent = q ? '找到 ' + visible + ' 个工具' : '共 ' + cards.length + ' 个工具';
         empty.hidden = visible > 0;
