@@ -15,18 +15,30 @@ if (root) {
     a.href = url; a.download = filename; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1200);
   };
+  const fallbackCopy = text => {
+    const tmp = document.createElement('textarea');
+    tmp.value = text;
+    tmp.setAttribute('readonly', '');
+    tmp.style.position = 'fixed'; tmp.style.top = '0'; tmp.style.left = '0';
+    tmp.style.width = '2em'; tmp.style.height = '2em'; tmp.style.padding = '0';
+    tmp.style.border = 'none'; tmp.style.outline = 'none'; tmp.style.boxShadow = 'none';
+    tmp.style.background = 'transparent'; tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.focus(); tmp.select();
+    try { tmp.setSelectionRange(0, tmp.value.length); } catch (e) {}
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(tmp);
+    return ok;
+  };
   const copyText = async (text, statusEl, setStatus) => {
     if (!text) { setStatus('没有可复制的内容'); return; }
     try {
       await navigator.clipboard.writeText(text);
       setStatus('已复制到剪贴板');
     } catch (e) {
-      try {
-        const tmp = document.createElement('textarea');
-        tmp.value = text; document.body.appendChild(tmp); tmp.select();
-        document.execCommand('copy'); document.body.removeChild(tmp);
-        setStatus('已复制到剪贴板');
-      } catch (err) { setStatus('复制失败：浏览器未授予剪贴板权限，请手动选择复制'); }
+      if (fallbackCopy(text)) setStatus('已复制到剪贴板');
+      else setStatus('复制失败：浏览器未授予剪贴板权限，请手动选择复制');
     }
   };
   const baseName = name => name.replace(/\.[^.]+$/, '');

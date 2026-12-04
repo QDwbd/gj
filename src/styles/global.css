@@ -445,7 +445,7 @@ footer{border-top:1px solid var(--line);background:var(--glass);backdrop-filter:
 .nav-drop{position:relative}
 .nav-drop>button{border:0;background:transparent;color:var(--ink);font-size:13px;font-weight:700;padding:9px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .nav-drop>button:hover,.nav-drop.open>button{background:rgba(255,255,255,.38)}
-.nav-drop-panel{position:absolute;left:0;top:calc(100% + 10px);min-width:220px;max-height:min(70vh,560px);overflow:auto;display:none;flex-direction:column;padding:8px;border:1px solid var(--glass-border);border-radius:16px;background:var(--glass);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);box-shadow:0 24px 60px rgba(120,53,15,.25)}
+.nav-drop-panel{position:absolute;left:0;top:100%;min-width:220px;max-height:min(70vh,560px);overflow:auto;display:none;flex-direction:column;padding:8px;border:1px solid var(--glass-border);border-radius:16px;background:var(--glass);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);box-shadow:0 24px 60px rgba(120,53,15,.25)}
 .nav-drop:hover .nav-drop-panel,.nav-drop:focus-within .nav-drop-panel{display:flex}
 .nav-drop-panel a{padding:9px 12px;border-radius:10px;font-size:13px;color:var(--ink)}
 .nav-drop-panel a:hover{background:rgba(255,255,255,.38)}
@@ -488,7 +488,7 @@ footer{border-top:1px solid var(--line);background:var(--glass);backdrop-filter:
   .topbar{flex-wrap:wrap;height:auto;gap:10px}
   .topbar nav{order:3;flex-basis:100%;flex-wrap:wrap;gap:6px;position:relative;overflow:visible}
   .nav-drop{position:static}
-  .nav-drop-panel{left:0;right:0;min-width:0;top:calc(100% + 8px)}
+  .nav-drop-panel{left:0;right:0;min-width:0;top:100%}
 }
 @media(max-width:900px){
   .top-search input{width:150px}

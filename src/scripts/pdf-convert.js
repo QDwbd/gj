@@ -138,8 +138,21 @@ if (root) {
         await navigator.clipboard.writeText(output.value);
         setStatus('已复制提取的文字。');
       } catch (e) {
-        try { output.focus(); output.select(); document.execCommand('copy'); setStatus('已复制提取的文字。'); }
-        catch (err) { setStatus('复制失败：请手动选中文本框内容复制。'); }
+        const ta = document.createElement('textarea');
+        ta.value = output.value;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0';
+        ta.style.width = '2em'; ta.style.height = '2em'; ta.style.padding = '0';
+        ta.style.border = 'none'; ta.style.outline = 'none'; ta.style.boxShadow = 'none';
+        ta.style.background = 'transparent'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        try { ta.setSelectionRange(0, ta.value.length); } catch (err) {}
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(ta);
+        if (ok) setStatus('已复制提取的文字。');
+        else { try { output.focus(); output.select(); } catch (err2) {} setStatus('复制失败：请手动选中文本框内容复制。'); }
       }
     });
     download.addEventListener('click', () => { if (output.value || pdfDocument) saveBlob(new Blob([output.value], { type: 'text/plain;charset=utf-8' }), sourceName); });

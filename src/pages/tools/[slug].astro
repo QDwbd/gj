@@ -506,10 +506,27 @@ const CODEC_INFO: Record<string, string> = {
       function debounceRun(ms) { clearTimeout(timer); timer = setTimeout(run, ms == null ? 250 : ms); }
       function copyText(text, btn, label) {
         var done = function () { if (!btn) return; btn.textContent = '已复制 ✓'; setTimeout(function () { btn.textContent = label; }, 1200); };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
-        else { fallbackCopy(text); done(); }
+        var fail = function () { if (!btn) return; btn.textContent = '复制失败，请长按手动复制'; setTimeout(function () { btn.textContent = label; }, 2000); };
+        if (!text) { fail(); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { if (fallbackCopy(text)) done(); else fail(); });
+        else if (fallbackCopy(text)) done(); else fail();
       }
-      function fallbackCopy(text) { try { output.focus(); output.select(); document.execCommand('copy'); } catch (e) {} }
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0';
+        ta.style.width = '2em'; ta.style.height = '2em'; ta.style.padding = '0';
+        ta.style.border = 'none'; ta.style.outline = 'none'; ta.style.boxShadow = 'none';
+        ta.style.background = 'transparent'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
       function downloadFile(name, text) {
 
         var blob = new Blob([text], { type: 'application/octet-stream' });
@@ -705,8 +722,26 @@ const CODEC_INFO: Record<string, string> = {
       function copyText(text, btn) {
         var label = btn.textContent;
         var done = function () { btn.textContent = '已复制 ✓'; setTimeout(function () { btn.textContent = label; }, 1200); };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { done(); });
-        else done();
+        var fail = function () { btn.textContent = '复制失败，请长按手动复制'; setTimeout(function () { btn.textContent = label; }, 2000); };
+        if (!text) { fail(); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { if (fallbackCopy(text)) done(); else fail(); });
+        else if (fallbackCopy(text)) done(); else fail();
+      }
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0';
+        ta.style.width = '2em'; ta.style.height = '2em'; ta.style.padding = '0';
+        ta.style.border = 'none'; ta.style.outline = 'none'; ta.style.boxShadow = 'none';
+        ta.style.background = 'transparent'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        return ok;
       }
       function downloadFile(name, text) {
 

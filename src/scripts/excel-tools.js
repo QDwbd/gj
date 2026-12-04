@@ -104,9 +104,10 @@ if(root){
         setStatus('转换完成：'+rows.length+' 行、'+headers.length+' 列。');
       }catch(e){result.value='';setStatus('转换失败：'+(e?.message||String(e)));}
     });
+    const fallbackCopy = text => { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.top='0'; ta.style.left='0'; ta.style.width='2em'; ta.style.height='2em'; ta.style.padding='0'; ta.style.border='none'; ta.style.outline='none'; ta.style.boxShadow='none'; ta.style.background='transparent'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); try { ta.setSelectionRange(0, ta.value.length); } catch (e) {} let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); return ok; };
     document.querySelector('#excel-copy').addEventListener('click',async()=>{
       try{await navigator.clipboard.writeText(result.value);setStatus('已复制结果');}
-      catch{result.select();setStatus('请手动复制结果');}
+      catch{if(fallbackCopy(result.value)){setStatus('已复制结果');}else{result.select();setStatus('请手动复制结果');}}
     });
   }
   if(op==='csv-excel-codec'){

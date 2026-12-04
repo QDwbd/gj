@@ -176,10 +176,11 @@ if (root) {
   });
   textarea.addEventListener('scroll', () => { gutter.scrollTop = textarea.scrollTop; });
   saveBtn.addEventListener('click', saveFile);
+  const fallbackCopy = text => { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.top='0'; ta.style.left='0'; ta.style.width='2em'; ta.style.height='2em'; ta.style.padding='0'; ta.style.border='none'; ta.style.outline='none'; ta.style.boxShadow='none'; ta.style.background='transparent'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); try { ta.setSelectionRange(0, ta.value.length); } catch (e) {} let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); return ok; };
   copyBtn.addEventListener('click', async () => {
     if (!opened) { setStatus('没有可复制的内容'); return; }
     try { await navigator.clipboard.writeText(textarea.value); setStatus('已复制到剪贴板'); }
-    catch (e) { setStatus('复制失败：浏览器未授予剪贴板权限，请手动选择复制'); }
+    catch (e) { if (fallbackCopy(textarea.value)) { setStatus('已复制到剪贴板'); } else { setStatus('复制失败：浏览器未授予剪贴板权限，请手动选择复制'); } }
   });
   newBtn.addEventListener('click', newFile);
   filenameInput.addEventListener('input', updateInfo);

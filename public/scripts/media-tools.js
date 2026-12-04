@@ -28,9 +28,10 @@ if (root) {
       reader.readAsDataURL(f);
     };
     document.querySelector('#media-convert-encode').addEventListener('click', runEncode);
+    const fallbackCopy = text => { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.top='0'; ta.style.left='0'; ta.style.width='2em'; ta.style.height='2em'; ta.style.padding='0'; ta.style.border='none'; ta.style.outline='none'; ta.style.boxShadow='none'; ta.style.background='transparent'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); try { ta.setSelectionRange(0, ta.value.length); } catch (e) {} let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); return ok; };
     document.querySelector('#media-copy').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(output.value); setStatus('已复制 Data URL'); }
-      catch { output.select(); setStatus('浏览器不允许自动复制，请手动复制'); }
+      catch { if (fallbackCopy(output.value)) { setStatus('已复制 Data URL'); } else { output.select(); setStatus('浏览器不允许自动复制，请手动复制'); } }
     });
     document.querySelector('#media-clear-encode').addEventListener('click', () => { file.value = ''; output.value = ''; setStatus('已清空'); });
 
