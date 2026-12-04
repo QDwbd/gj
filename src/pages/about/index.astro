@@ -10,10 +10,10 @@ import { tools } from '../../data/tools';
     {tools.map(t => <li><strong>{t.name}</strong>（{t.category}）：{t.description}</li>)}
   </ul>
   <h2>工具分类</h2>
-  <p>38 个工具分属 7 个分类：开发者工具 13 个、安全与生成器 8 个、图片工具 5 个、PDF 工具 5 个、文档转换 3 个、表格工具 3 个、数据库工具 1 个。</p>
+  <p>24 个工具分属 7 个分类：开发者工具 4 个、安全与生成器 3 个、图片工具 5 个、PDF 工具 5 个、文档转换 3 个、表格工具 3 个、数据库工具 1 个。</p>
   <ul>
-    <li><strong>开发者工具（13 个）</strong>：URL、Base64、Base64URL、十六进制、二进制、Unicode、HTML 编解码（每个都含编码与解码方向切换），以及 URL 解析、查询参数解析与拼接、Unicode 查看、JWT 解码、文件编辑器。</li>
-    <li><strong>安全与生成器（8 个）</strong>：随机密码、批量 UUID、密钥对生成、密码强度、SHA-256 / SHA-1 / SHA-512 哈希与 HMAC-SHA256。</li>
+    <li><strong>开发者工具（4 个）</strong>：Base64、Base64URL、二进制编解码（每个都含编码与解码方向切换），以及文件编辑器。</li>
+    <li><strong>安全与生成器（3 个）</strong>：随机密码、批量 UUID、密钥对生成。</li>
     <li><strong>图片工具（5 个）</strong>：二维码生成、条码生成、图片与 Base64 互转、SVG 转 PNG、专业图片处理。</li>
     <li><strong>PDF 工具（5 个）</strong>：合并 PDF、页面整理、PDF 与图片互转，以及 PDF 提取文字、PDF 拆分。</li>
     <li><strong>文档转换（3 个）</strong>：Word 转文本、Markdown 转 HTML、TXT 转 PDF。</li>
@@ -23,7 +23,7 @@ import { tools } from '../../data/tools';
   <h2>搜索直达</h2>
   <p>首页打开就是全部工具：搜索框输入关键词直达目标工具；也可以用 ?q= 参数把内容带进工具页，打开后直接处理。</p>
   <h2>隐私与安全</h2>
-  <p>全部本地处理，不上传。文本、图片、PDF、Excel、SQLite 都在你的浏览器里完成；密码与哈希用本地 Web Crypto 计算。请勿把工具结果当作专业法律、医疗、财务或安全审计建议，也不要把密码、私钥粘贴到不可信的网页。</p>
+  <p>全部本地处理，不上传。文本、图片、PDF、Excel、SQLite 都在你的浏览器里完成；密码与密钥用本地 Web Crypto 生成。请勿把工具结果当作专业法律、医疗、财务或安全审计建议，也不要把密码、私钥粘贴到不可信的网页。</p>
   <h2>反馈与改进</h2>
   <p>你可以通过项目 GitHub 仓库提交问题和建议。新增工具前请确认它有真实用途、清晰说明和可测试的结果。</p>
   <a class="primary-link" href="/">返回首页 →</a></section>

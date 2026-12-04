@@ -17,11 +17,6 @@ if (root) {
   if (op === 'uuid-bulk') addInput('uuid-count','生成数量','10','number');
   const b64encode = s => btoa(unescape(encodeURIComponent(s)));
   const b64decode = s => decodeURIComponent(escape(atob(s.trim())));
-  const toHex = s => [...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join(' ');
-  const fromHex = s => new TextDecoder().decode(new Uint8Array(s.trim().split(/[\s,:-]+/).filter(Boolean).map(x=>parseInt(x,16))));
-  const sha = async (s, alg) => [...new Uint8Array(await crypto.subtle.digest(alg,new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  const htmlEscape = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-  const htmlUnescape = s => { const d=document.createElement('textarea'); d.innerHTML=s; return d.value; };
 ;
 
   const dir = () => document.querySelector('#codec-direction')?.value === 'decode' ? 'decode' : 'encode';
@@ -29,9 +24,6 @@ if (root) {
     const v = id => document.querySelector('#'+id)?.value ?? '';
     switch(op) {
 
-      case 'html-codec': return dir() === 'decode' ? htmlUnescape(s) : htmlEscape(s);
-
-      case 'url-codec': return dir() === 'decode' ? decodeURIComponent(s.trim()) : encodeURIComponent(s);
       case 'base64-codec': return dir() === 'decode' ? b64decode(s) : b64encode(s);
       case 'password-gen': {
         const lenEl = document.querySelector('#pw-length');
@@ -48,20 +40,9 @@ if (root) {
         }
         return Array.from({length:5},()=>{const a=new Uint32Array(len);crypto.getRandomValues(a);return [...a].map(x=>chars[x%chars.length]).join('')}).join('\n');
       }
-      case 'hash-sha256': return await sha(s,'SHA-256');
-      case 'hash-sha1': return await sha(s,'SHA-1');
-      case 'hash-sha512': return await sha(s,'SHA-512');
-      case 'hmac-sha256': {if(!v('secret-key'))throw Error('请填写 HMAC 密钥');const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(v('secret-key')),{name:'HMAC',hash:'SHA-256'},false,['sign']);const sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(s));return [...new Uint8Array(sig)].map(b=>b.toString(16).padStart(2,'0')).join('');}
-      case 'jwt-decode': {const p=s.trim().split('.');if(p.length<2)throw Error('JWT 应包含至少两段');return JSON.stringify({header:JSON.parse(b64decode(p[0].replace(/-/g,'+').replace(/_/g,'/'))),payload:JSON.parse(b64decode(p[1].replace(/-/g,'+').replace(/_/g,'/'))),warning:'仅解码，不验证签名'},null,2);}
-      case 'url-parse': {const u=new URL(s.trim());return JSON.stringify({href:u.href,protocol:u.protocol,host:u.host,hostname:u.hostname,port:u.port,pathname:u.pathname,search:u.search,hash:u.hash},null,2);}
-      case 'querystring-parse': {let q=s.trim();if(/^https?:\/\//i.test(q)){q=new URL(q).search;}else{q=q.includes('?')?q.slice(q.indexOf('?')+1):q.replace(/^\?/,'');}return JSON.stringify(Object.fromEntries(new URLSearchParams(q)),null,2);}
-      case 'querystring-build': {const o=JSON.parse(s);return new URLSearchParams(o).toString();}
       case 'binary-codec': return dir() === 'decode' ? new TextDecoder().decode(new Uint8Array(s.trim().split(/\s+/).map(x=>parseInt(x,2)))) : [...new TextEncoder().encode(s)].map(b=>b.toString(2).padStart(8,'0')).join(' ');
-      case 'hex-codec': return dir() === 'decode' ? fromHex(s) : toHex(s);
 
-      case 'unicode-inspect': return [...s].map(c=>`${c}  U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}  UTF-16: ${Array.from({length:c.length},(_,i)=>c.charCodeAt(i).toString(16).padStart(4,'0')).join(' ')}`).join('\n');
 
-      case 'password-strength': {let score=0;if(s.length>=12)score++;if(s.length>=16)score++;if(/[a-z]/.test(s)&&/[A-Z]/.test(s))score++;if(/\d/.test(s))score++;if(/[^A-Za-z0-9]/.test(s))score++;return `长度：${s.length}\n强度估算：${['很弱','较弱','一般','较强','强','很强'][score]}\n提示：这是本地启发式估算，不代表密码绝对安全。`;}
 
       case 'base64url-codec': {
         if (dir() === 'decode') {
@@ -85,26 +66,17 @@ if (root) {
         const makeUuid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
         return Array.from({length: count}, makeUuid).join('\n');
       }
-      case 'unicode-codec': return dir() === 'decode' ? s.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex,16))) : [...s].map(ch => [...ch].map(unit => '\\u' + unit.charCodeAt(0).toString(16).padStart(4,'0')).join('')).join('');
 
       default: throw Error(`此工具尚未实现：${op}。请反馈此页面，避免输出看似成功的错误结果。`);
     }
   }
   const examples = {
-    'html-codec':'<div>hello</div>',
-    'url-codec':'hello world 你好',
     'base64-codec':'Hello, world!',
     'base64url-codec':'Hello, world!',
-    'hex-codec':'Hello',
     'binary-codec':'Hi',
-    'unicode-codec':'你好',
-    'url-parse':'https://example.com/path?a=1#top',
-    'querystring-parse':'?q=hello&page=2',
-    'querystring-build':'{"q":"hello world","page":2}',
   };
   if (examples[op] && input) input.placeholder = examples[op];
 
-  if (['hmac-sha256'].includes(op)) addInput('secret-key','HMAC 密钥');
   const inputStats=document.querySelector('#text-input-stats');
   const outputStats=document.querySelector('#text-output-stats');
   const updateTextStats=()=>{

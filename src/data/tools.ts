@@ -1,33 +1,6 @@
 export type Tool = { slug: string; name: string; category: string; description: string; operation: string };
 
-export const tools: Tool[] = [  {
-    "slug": "url-codec",
-    "name": "URL 编解码",
-    "category": "开发者工具",
-    "description": "URL 百分号编码与解码，可切换方向",
-    "operation": "url-codec"
-  },
-  {
-    "slug": "url-parse",
-    "name": "URL 解析",
-    "category": "开发者工具",
-    "description": "拆解网址的协议、域名、路径、参数与锚点",
-    "operation": "url-parse"
-  },
-  {
-    "slug": "querystring-parse",
-    "name": "查询参数解析",
-    "category": "开发者工具",
-    "description": "把查询字符串解析成键值对",
-    "operation": "querystring-parse"
-  },
-  {
-    "slug": "querystring-build",
-    "name": "查询参数拼接",
-    "category": "开发者工具",
-    "description": "把键值对拼成 URL 查询字符串",
-    "operation": "querystring-build"
-  },
+export const tools: Tool[] = [
   {
     "slug": "base64-codec",
     "name": "Base64 编解码",
@@ -43,13 +16,6 @@ export const tools: Tool[] = [  {
     "operation": "base64url-codec"
   },
   {
-    "slug": "hex-codec",
-    "name": "十六进制编解码",
-    "category": "开发者工具",
-    "description": "文本与十六进制互转，可切换方向",
-    "operation": "hex-codec"
-  },
-  {
     "slug": "binary-codec",
     "name": "二进制编解码",
     "category": "开发者工具",
@@ -57,39 +23,13 @@ export const tools: Tool[] = [  {
     "operation": "binary-codec"
   },
   {
-    "slug": "unicode-inspect",
-    "name": "Unicode 查看",
-    "category": "开发者工具",
-    "description": "逐字符查看 Unicode 码点与编码信息",
-    "operation": "unicode-inspect"
-  },
-  {
-    "slug": "unicode-codec",
-    "name": "Unicode 转义 / 反转义",
-    "category": "开发者工具",
-    "description": "字符与 \\uXXXX 转义序列互转，可切换方向",
-    "operation": "unicode-codec"
-  },
-  {
-    "slug": "html-codec",
-    "name": "HTML 编解码",
-    "category": "开发者工具",
-    "description": "HTML 实体编码与解码，可切换方向",
-    "operation": "html-codec"
-  },
-  {
-    "slug": "jwt-decode",
-    "name": "JWT 解码",
-    "category": "开发者工具",
-    "description": "解析 JSON Web Token 的头部与载荷，不校验签名",
-    "operation": "jwt-decode"
-  },  {
     "slug": "file-editor",
     "name": "文件编辑器",
     "category": "开发者工具",
     "description": "打开常见文本文件直接编辑，改完保存下载；未列出的后缀只要是纯文本也能打开",
     "operation": "file-editor"
-  },  {
+  },
+  {
     "slug": "password-gen",
     "name": "随机密码",
     "category": "安全与生成器",
@@ -111,40 +51,6 @@ export const tools: Tool[] = [  {
     "operation": "keypair-gen"
   },
   {
-    "slug": "password-strength",
-    "name": "密码强度",
-    "category": "安全与生成器",
-    "description": "评估密码强度并给出改进建议",
-    "operation": "password-strength"
-  },
-  {
-    "slug": "hash-sha256",
-    "name": "SHA-256 哈希",
-    "category": "安全与生成器",
-    "description": "计算文本的 SHA-256 摘要",
-    "operation": "hash-sha256"
-  },
-  {
-    "slug": "hash-sha1",
-    "name": "SHA-1 哈希",
-    "category": "安全与生成器",
-    "description": "计算文本的 SHA-1 摘要",
-    "operation": "hash-sha1"
-  },
-  {
-    "slug": "hash-sha512",
-    "name": "SHA-512 哈希",
-    "category": "安全与生成器",
-    "description": "计算文本的 SHA-512 摘要",
-    "operation": "hash-sha512"
-  },
-  {
-    "slug": "hmac-sha256",
-    "name": "HMAC-SHA256",
-    "category": "安全与生成器",
-    "description": "用密钥对文本做 HMAC-SHA256 签名",
-    "operation": "hmac-sha256"
-  },  {
     "slug": "qr-generator",
     "name": "二维码生成",
     "category": "图片工具",

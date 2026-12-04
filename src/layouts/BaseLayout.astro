@@ -36,9 +36,28 @@ const toolsJson = JSON.stringify(tools.map(t => ({ slug: t.slug, name: t.name, c
         <input id="tool-search" type="search" placeholder="试试快速导航" autocomplete="off" aria-label="搜索工具" />
         <div class="top-suggest" id="top-suggest" hidden></div>
       </div>
-      <a class="feedback-btn" href="/about/">意见反馈</a>
+      <a class="feedback-btn" href="/about/">关于工具</a>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">◐ 深色</button>
+      <button id="nav-menu-btn" class="nav-menu-btn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">☰</button>
     </header>
+    <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+      <div class="mobile-menu-head">
+        <a class="brand" href="/" aria-label="AiMiの工具箱首页"><span class="brand-mark">✦</span><span>AiMiの工具箱</span></a>
+        <button id="menu-close-btn" class="menu-close-btn" type="button" aria-label="关闭菜单">✕</button>
+      </div>
+      <div class="menu-search-slot" id="menu-search-slot"></div>
+      <div class="menu-cats">
+        {groups.map((g, i) => (
+          <div class={i === 0 ? 'menu-cat open' : 'menu-cat'}>
+            <button type="button" class="menu-cat-btn" aria-expanded={i === 0 ? 'true' : 'false'}><span>{g.category}</span><span class="menu-cat-arrow">▾</span></button>
+            <div class="menu-cat-panel">
+              {g.items.map(t => <a href={`/tools/${t.slug}/`}>{t.name}</a>)}
+            </div>
+          </div>
+        ))}
+      </div>
+      <a class="menu-about-btn" href="/about/">关于工具</a>
+    </div>
     <main><slot /></main>
     <footer><div class="footer-inner"><strong>AiMiの工具箱</strong><span>全部本地处理，不上传 · 免费使用</span><span>请勿将此站点用于违法用途。</span></div></footer>
     <script is:inline define:vars={{ toolsJson }}>
@@ -54,21 +73,52 @@ const toolsJson = JSON.stringify(tools.map(t => ({ slug: t.slug, name: t.name, c
           });
           sync();
         }
-        document.querySelectorAll('.nav-drop > button').forEach(function (button) {
-          button.addEventListener('click', function (e) {
-            e.stopPropagation();
-            var drop = button.parentElement;
-            var wasOpen = drop.classList.contains('open');
-            document.querySelectorAll('.nav-drop.open').forEach(function (d) { d.classList.remove('open'); d.querySelector('button').setAttribute('aria-expanded', 'false'); });
-            if (!wasOpen) { drop.classList.add('open'); button.setAttribute('aria-expanded', 'true'); }
+        document.querySelectorAll('.nav-drop').forEach(function (drop) {
+          var button = drop.querySelector('button');
+          button.addEventListener('click', function (e) { if (e.detail !== 0) button.blur(); });
+          drop.addEventListener('mouseenter', function () { button.setAttribute('aria-expanded', 'true'); });
+          drop.addEventListener('mouseleave', function () { button.setAttribute('aria-expanded', 'false'); });
+        });
+        var menuBtn = document.getElementById('nav-menu-btn');
+        var mobileMenu = document.getElementById('mobile-menu');
+        var menuCloseBtn = document.getElementById('menu-close-btn');
+        function setMenu(open) {
+          if (!mobileMenu || !menuBtn) return;
+          mobileMenu.classList.toggle('open', open);
+          mobileMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          document.body.style.overflow = open ? 'hidden' : '';
+        }
+        if (menuBtn) menuBtn.addEventListener('click', function (e) { e.stopPropagation(); setMenu(!mobileMenu.classList.contains('open')); });
+        if (menuCloseBtn) menuCloseBtn.addEventListener('click', function () { setMenu(false); });
+        document.querySelectorAll('.menu-cat-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var cat = btn.parentElement;
+            var wasOpen = cat.classList.contains('open');
+            document.querySelectorAll('.menu-cat.open').forEach(function (c) { c.classList.remove('open'); c.querySelector('.menu-cat-btn').setAttribute('aria-expanded', 'false'); });
+            if (!wasOpen) { cat.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
           });
         });
-        document.addEventListener('click', function () {
-          document.querySelectorAll('.nav-drop.open').forEach(function (d) { d.classList.remove('open'); d.querySelector('button').setAttribute('aria-expanded', 'false'); });
+        var topSearch = document.querySelector('.top-search');
+        var menuSearchSlot = document.getElementById('menu-search-slot');
+        var feedbackBtn = document.querySelector('.feedback-btn');
+        var topbarEl = document.querySelector('.topbar');
+        var mqMobile = window.matchMedia('(max-width: 760px)');
+        function placeSearch() {
+          if (!topSearch || !menuSearchSlot) return;
+          if (mqMobile.matches) { if (topSearch.parentElement !== menuSearchSlot) menuSearchSlot.appendChild(topSearch); }
+          else if (topbarEl && feedbackBtn && topSearch.parentElement !== topbarEl) topbarEl.insertBefore(topSearch, feedbackBtn);
+        }
+        if (mqMobile.addEventListener) mqMobile.addEventListener('change', placeSearch);
+        else if (mqMobile.addListener) mqMobile.addListener(placeSearch);
+        placeSearch();
+        document.addEventListener('click', function (e) {
+          if (mobileMenu && mobileMenu.classList.contains('open') && !mobileMenu.contains(e.target) && e.target !== menuBtn && !(menuBtn && menuBtn.contains(e.target))) setMenu(false);
         });
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
-            document.querySelectorAll('.nav-drop.open').forEach(function (d) { d.classList.remove('open'); d.querySelector('button').setAttribute('aria-expanded', 'false'); });
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+            setMenu(false);
             hideSuggest();
           }
         });

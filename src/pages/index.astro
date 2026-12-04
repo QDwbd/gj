@@ -7,27 +7,13 @@ const groups = categories.map(cat => ({ category: cat, items: tools.filter(t => 
 const visualGroup = groups.find(g => g.category === '图片工具');
 const otherGroups = groups.filter(g => g.category !== '图片工具');
 const keywords: Record<string, string> = {
-  'url-codec': 'URL编码、URL解码、百分号编码、urlencode',
-  'url-parse': 'URL解析、协议、域名、路径、参数、锚点',
-  'querystring-parse': '查询参数解析、键值对、Query String',
-  'querystring-build': '查询参数拼接、键值对、Query String',
   'base64-codec': 'Base64编码、Base64解码、文本互转',
   'base64url-codec': 'Base64URL编码、Base64URL解码、URL安全',
-  'hex-codec': '十六进制编码、十六进制解码、文本互转',
   'binary-codec': '二进制编码、二进制解码、0/1互转',
-  'unicode-inspect': 'Unicode查看、码点、字符编码',
-  'unicode-codec': 'Unicode转义、Unicode反转义、\\uXXXX',
-  'html-codec': 'HTML实体编码、HTML实体解码',
-  'jwt-decode': 'JWT解码、Token解析、头部、载荷',
   'file-editor': '文件编辑器、文本编辑、保存下载',
   'password-gen': '随机密码生成、密码生成器、高强度密码',
   'uuid-bulk': 'UUID生成、批量UUID、UUID v4',
   'keypair-gen': '密钥对生成、RSA、ECDSA、Ed25519、PEM',
-  'password-strength': '密码强度、密码评估、安全建议',
-  'hash-sha256': 'SHA-256、哈希计算、摘要',
-  'hash-sha1': 'SHA-1、哈希计算、摘要',
-  'hash-sha512': 'SHA-512、哈希计算、摘要',
-  'hmac-sha256': 'HMAC-SHA256、签名、密钥',
   'qr-generator': '二维码生成、QR Code、PNG下载',
   'barcode-generator': '条码生成、Code 128、EAN、UPC、PNG下载',
   'image-base64-codec': '图片转Base64、Base64转图片、Data URL',
@@ -58,17 +44,15 @@ const keywords: Record<string, string> = {
     <div class="empty-state" id="empty-state" hidden>没有找到匹配的工具，试试其他关键词。</div>
     <div class="tool-table-card">
       <table class="tool-table">
-        <thead><tr><th class="col-num">#</th><th>Tool Name</th><th>Description</th><th>url</th></tr></thead>
+        <thead><tr><th>Tool Name</th><th>Description</th><th>url</th></tr></thead>
         <tbody>
-          {visualGroup && <tr class="group-row" id="visual"><td colspan="4">图片处理</td></tr>}
+          {visualGroup && <tr class="group-row" id="visual"><td colspan="3">图片处理</td></tr>}
           {visualGroup && visualGroup.items.map(t => <tr class="tool-row" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${keywords[t.slug] || ''}`} data-slug={t.slug}>
-            <td class="col-num">{tools.indexOf(t) + 1}</td>
             <td class="col-name"><a href={`/tools/${t.slug}/`}>{t.name}</a><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button></td>
             <td class="col-desc">{keywords[t.slug] || t.description}</td>
             <td class="col-url">https://工具.肏.top/tools/{t.slug}/</td>
           </tr>)}
-          {otherGroups.map(g => [<tr class="group-row"><td colspan="4">{g.category}</td></tr>, ...g.items.map(t => <tr class="tool-row" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${keywords[t.slug] || ''}`} data-slug={t.slug}>
-            <td class="col-num">{tools.indexOf(t) + 1}</td>
+          {otherGroups.map(g => [<tr class="group-row"><td colspan="3">{g.category}</td></tr>, ...g.items.map(t => <tr class="tool-row" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${keywords[t.slug] || ''}`} data-slug={t.slug}>
             <td class="col-name"><a href={`/tools/${t.slug}/`}>{t.name}</a><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button></td>
             <td class="col-desc">{keywords[t.slug] || t.description}</td>
             <td class="col-url">https://工具.肏.top/tools/{t.slug}/</td>

@@ -14,12 +14,10 @@ const op = tool.operation;
 const sameCat = tools.filter(t => t.slug !== tool.slug && t.category === tool.category);
 const related = [...sameCat, ...tools.filter(t => t.slug !== tool.slug && t.category !== tool.category)].slice(0, 3);
 
-const hideControls = ['uuid-bulk','hmac-sha256'].includes(op);
+const hideControls = ['uuid-bulk'].includes(op);
 
 const NO_OUTPUT_OPS = ['hash-sha256','hash-sha1','hash-sha512','hmac-sha256','jwt-decode','url-parse','querystring-parse','querystring-build','unicode-inspect','password-strength'];
 const HINTS: Record<string, string> = {
-  'jwt-decode': '粘贴 JWT（eyJ 开头），解码 Header 与 Payload；不验证签名。',
-  'url-parse': '粘贴完整 URL，拆解协议、主机、路径与参数。',
   'password-gen': '拖动滑块调长度，勾选字符集，生成 5 条随机密码。',
   'uuid-bulk': '拖动滑块选数量，批量生成 UUID，可下载或一键复制。',
   'keypair-gen': '选密钥类型，点生成，公钥私钥以 PEM 格式呈现，可复制与下载；私钥只留在本页。',
@@ -42,7 +40,7 @@ const HINTS: Record<string, string> = {
 };
 
 const CODEC_INFO: Record<string, string> = {
-  'url-codec': 'URL · 百分号编码', 'base64-codec': 'BASE64 · RFC 4648', 'base64url-codec': 'BASE64URL · RFC 4648', 'hex-codec': 'HEX · 每字节两位', 'binary-codec': '二进制 · 每字节 8 位', 'unicode-codec': 'Unicode · \\uXXXX', 'html-codec': 'HTML · 实体编码',
+  'base64-codec': 'BASE64 · RFC 4648', 'base64url-codec': 'BASE64URL · RFC 4648', 'binary-codec': '二进制 · 每字节 8 位',
 };
 ---
 <BaseLayout title={`${tool.name} - AiMiの工具箱`} description={tool.description}>
@@ -360,11 +358,6 @@ const CODEC_INFO: Record<string, string> = {
         </div>
       </div>}
 
-      {op === 'hmac-sha256' && <div class="bp-panel">
-        <div class="bp-panel-head"><strong>密钥</strong><span>HMAC-SHA256 签名密钥</span></div>
-        <div class="param-row"><label class="param-field">HMAC 密钥<input id="secret-key" type="text" placeholder="输入密钥" /></label></div>
-      </div>}
-
       {op === 'keypair-gen' && <div class="bp-section-head"><span class="bp-section-icon">⚿</span><div><strong>密钥对生成</strong><small>选择密钥类型，公钥私钥均在本地生成，不上传、不写本地存储</small></div></div>}
 
       {op === 'keypair-gen' && <section id="keypair-bespoke" class="keypair-bespoke" aria-label="密钥对生成">
@@ -490,13 +483,9 @@ const CODEC_INFO: Record<string, string> = {
         else fill.addEventListener('click', function () {
           var op = (document.querySelector('.workbench') || {}).dataset ? document.querySelector('.workbench').dataset.operation : '';
           var samples = {
-            'url-codec': 'hello world 你好', 'base64-codec': 'Hello, world!', 'base64url-codec': 'Hello, world!', 'hex-codec': 'Hello',
-            'binary-codec': 'Hi', 'unicode-codec': '你好', 'unicode-inspect': '你好A',
-            'html-codec': '<div>hello</div>',
-            'jwt-decode': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
-            'url-parse': 'https://example.com/path?a=1#top', 'querystring-parse': '?q=hello&page=2', 'querystring-build': '{"q":"hello world","page":2}',
-            'password-gen': 'generate', 'password-strength': 'Tr0ub4dor&3x', 'uuid-bulk': 'generate',
-            'hash-sha256': 'hello', 'hash-sha1': 'hello', 'hash-sha512': 'hello', 'hmac-sha256': 'hello' };
+            'base64-codec': 'Hello, world!', 'base64url-codec': 'Hello, world!',
+            'binary-codec': 'Hi',
+            'password-gen': 'generate', 'uuid-bulk': 'generate' };
           input.value = samples[op] || 'Hello, world!';
           input.dispatchEvent(new Event('input', { bubbles: true }));
           input.focus();
@@ -536,7 +525,7 @@ const CODEC_INFO: Record<string, string> = {
         a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
       }
-      var AUTO_RUN = ['password-strength','hash-sha256','hash-sha1','hash-sha512','hmac-sha256'];
+      var AUTO_RUN = [];
       function renderBespoke() {
         var inVal = input ? input.value : '', outVal = output ? output.value : (root.dataset.lastResult || '');
         var done = status.textContent === '处理完成';
@@ -637,10 +626,6 @@ const CODEC_INFO: Record<string, string> = {
       }
       if (input) input.addEventListener('input', function () {
         if (AUTO_RUN.indexOf(op) >= 0) debounceRun();
-      });
-      ['secret-key'].forEach(function (id) {
-        var el = $(id);
-        if (el) el.addEventListener('input', function () { debounceRun(); });
       });
       var uuidCount = $('uuid-count');
       if (uuidCount) uuidCount.addEventListener('input', function () { $('uuid-count-value').textContent = uuidCount.value; debounceRun(); });
