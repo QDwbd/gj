@@ -67,10 +67,6 @@ main{min-height:70vh}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:10px;color:var(--muted);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-border);border-radius:20px;padding:5px 9px}
 .tool-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.fav-button{border:1px solid var(--glass-border);background:var(--glass);border-radius:20px;padding:6px 11px;font-size:11px;font-weight:700;cursor:pointer;color:var(--muted)}
-.fav-button:hover{border-color:var(--brand)}
-.fav-button.is-fav{color:#d99a00;border-color:#f0d48a;background:#fff8e1}
-[data-theme="dark"] .fav-button.is-fav{background:#3a2f10;color:#ffd75e}
 .empty-state{text-align:center;padding:35px;color:var(--muted)}
 
 .tool-page{max-width:1080px;margin:0 auto;padding:38px 26px 90px}
@@ -476,7 +472,6 @@ footer{border-top:1px solid var(--line);background:var(--glass);backdrop-filter:
 .tool-table tbody tr:hover{background:rgba(255,255,255,.45)}
 .tool-table .col-name a{color:#1d4ed8;font-weight:700}
 [data-theme="dark"] .tool-table .col-name a{color:#93c5fd}
-.tool-table .col-name .fav-button{margin-left:8px}
 .tool-table .col-desc{color:var(--muted);font-size:13px}
 .tool-table .col-url{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
 .group-row td{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--muted);background:rgba(255,255,255,.38);padding:10px 16px}
@@ -540,6 +535,5 @@ footer{border-top:1px solid var(--line);background:var(--glass);backdrop-filter:
   .tool-table th,.tool-table td{padding:11px 12px}
   .tool-table .col-desc{display:table-cell;font-size:12px;line-height:1.6}
   .tool-table .col-url{display:table-cell;white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.5}
-  .tool-table .col-name .fav-button{display:inline-block;margin:6px 0 0;padding:7px 11px;font-size:10px}
   .primary-button,.secondary-button{padding:13px 18px}
 }

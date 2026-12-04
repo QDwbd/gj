@@ -455,14 +455,6 @@ const CODEC_INFO: Record<string, string> = {
   </div>
   <script>
     (function () {
-      try {
-        var slug = (document.querySelector('.tool-page') || {}).dataset ? document.querySelector('.tool-page').dataset.slug : '';
-        if (slug) {
-          var recent = JSON.parse(localStorage.getItem('gj-recent') || '[]');
-          recent = [slug].concat(recent.filter(function (x) { return x !== slug; })).slice(0, 6);
-          localStorage.setItem('gj-recent', JSON.stringify(recent));
-        }
-      } catch (e) {}
       var params = new URLSearchParams(location.search);
 
       (function () {

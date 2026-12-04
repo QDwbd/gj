@@ -48,12 +48,12 @@ const keywords: Record<string, string> = {
         <tbody>
           {visualGroup && <tr class="group-row" id="visual"><td colspan="3">图片处理</td></tr>}
           {visualGroup && visualGroup.items.map(t => <tr class="tool-row" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${keywords[t.slug] || ''}`} data-slug={t.slug}>
-            <td class="col-name"><a href={`/tools/${t.slug}/`}>{t.name}</a><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button></td>
+            <td class="col-name"><a href={`/tools/${t.slug}/`}>{t.name}</a></td>
             <td class="col-desc">{keywords[t.slug] || t.description}</td>
             <td class="col-url">https://工具.肏.top/tools/{t.slug}/</td>
           </tr>)}
           {otherGroups.map(g => [<tr class="group-row"><td colspan="3">{g.category}</td></tr>, ...g.items.map(t => <tr class="tool-row" data-search={`${t.name} ${t.description} ${t.category} ${t.slug} ${keywords[t.slug] || ''}`} data-slug={t.slug}>
-            <td class="col-name"><a href={`/tools/${t.slug}/`}>{t.name}</a><button class="fav-button" type="button" data-fav={t.slug} aria-label={`收藏 ${t.name}`}>☆ 收藏</button></td>
+            <td class="col-name"><a href={`/tools/${t.slug}/`}>{t.name}</a></td>
             <td class="col-desc">{keywords[t.slug] || t.description}</td>
             <td class="col-url">https://工具.肏.top/tools/{t.slug}/</td>
           </tr>)])}
@@ -71,18 +71,8 @@ const keywords: Record<string, string> = {
     </div>
   </section>
 
-  <section class="section">
-    <div class="section-heading"><div><span class="eyebrow">RECENT & FAVORITES</span><h2>最近使用与收藏</h2></div><span class="muted">保存在你的浏览器本地</span></div>
-    <div id="recent-list" class="tool-grid"></div>
-    <p id="recent-empty" class="muted">还没有使用记录——打开任意工具后，这里会显示最近使用的入口；点表格里的 ☆ 可以收藏。</p>
-  </section>
-
   <script is:inline>
     (function () {
-
-      var tools = Array.prototype.map.call(document.querySelectorAll('[data-slug]'), function (row) {
-        return { slug: row.dataset.slug, name: ((row.querySelector('.col-name a') || {}).textContent || row.dataset.slug).trim(), href: '/tools/' + row.dataset.slug + '/' };
-      });
 
       var search = document.querySelector('#tool-search');
       var cards = Array.prototype.slice.call(document.querySelectorAll('[data-search]'));
@@ -101,42 +91,6 @@ const keywords: Record<string, string> = {
         empty.hidden = visible > 0;
       }
       search && search.addEventListener('input', doSearch);
-
-      function read(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; } catch (e) { return fallback; } }
-      function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
-      var favs = read('gj-favs', []);
-      function syncFavs() {
-        document.querySelectorAll('[data-fav]').forEach(function (btn) {
-          var on = favs.indexOf(btn.dataset.fav) >= 0;
-          btn.textContent = on ? '★ 已收藏' : '☆ 收藏';
-          btn.classList.toggle('is-fav', on);
-        });
-      }
-      document.querySelectorAll('[data-fav]').forEach(function (btn) {
-        btn.addEventListener('click', function (e) {
-          e.preventDefault(); e.stopPropagation();
-          var slug = btn.dataset.fav;
-          favs = favs.indexOf(slug) >= 0 ? favs.filter(function (x) { return x !== slug; }) : favs.concat([slug]);
-          write('gj-favs', favs); syncFavs(); renderRecent();
-        });
-      });
-      function renderRecent() {
-        var list = document.querySelector('#recent-list');
-        var recent = read('gj-recent', []);
-        var show = [];
-        favs.forEach(function (slug) { if (show.indexOf(slug) < 0) show.push(slug); });
-        recent.forEach(function (slug) { if (show.indexOf(slug) < 0) show.push(slug); });
-        show = show.slice(0, 6);
-        list.innerHTML = '';
-        document.querySelector('#recent-empty').hidden = show.length > 0;
-        show.forEach(function (slug) {
-          var t = tools.filter(function (x) { return x.slug === slug; })[0]; if (!t) return;
-          var a = document.createElement('a'); a.className = 'tool-card'; a.href = t.href;
-          a.innerHTML = '<span class="tool-symbol">' + t.name.slice(0, 1) + '</span><span class="tool-copy"><strong>' + t.name + '</strong><small>' + (favs.indexOf(slug) >= 0 ? '★ 已收藏' : '最近使用') + '</small></span><span class="card-arrow">→</span>';
-          list.appendChild(a);
-        });
-      }
-      syncFavs(); renderRecent();
     })();
   </script>
 </BaseLayout>
