@@ -47,9 +47,9 @@ const toolsJson = JSON.stringify(tools.map(t => ({ slug: t.slug, name: t.name, c
       </div>
       <div class="menu-search-slot" id="menu-search-slot"></div>
       <div class="menu-cats">
-        {groups.map((g, i) => (
-          <div class={i === 0 ? 'menu-cat open' : 'menu-cat'}>
-            <button type="button" class="menu-cat-btn" aria-expanded={i === 0 ? 'true' : 'false'}><span>{g.category}</span><span class="menu-cat-arrow">▾</span></button>
+        {groups.map((g) => (
+          <div class="menu-cat">
+            <button type="button" class="menu-cat-btn" aria-expanded="false"><span>{g.category}</span><span class="menu-cat-arrow">▾</span></button>
             <div class="menu-cat-panel">
               {g.items.map(t => <a href={`/tools/${t.slug}/`}>{t.name}</a>)}
             </div>
