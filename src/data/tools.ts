@@ -161,12 +161,5 @@ export const tools: Tool[] = [
     "category": "表格工具",
     "description": "CSV 与 XLSX 双向互转，可切换方向",
     "operation": "csv-excel-codec"
-  },
-  {
-    "slug": "sqlite-browser",
-    "name": "SQLite 数据库",
-    "category": "数据库工具",
-    "description": "在浏览器中打开 SQLite 数据库、执行 SQL 查询与修改并导出",
-    "operation": "sqlite-browser"
   }
 ];

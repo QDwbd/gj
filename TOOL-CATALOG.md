@@ -1,6 +1,6 @@
 # 工具目录
 
-本站共 **24 个工具**，全部是单独的量身定做页面。每个工具页负责一个具体功能，全部本地处理、不上传。
+本站共 **23 个工具**，全部是单独的量身定做页面。每个工具页负责一个具体功能，全部本地处理、不上传。
 
 - 每个功能页的链接格式均为 `/tools/<slug>/`。
 
@@ -48,12 +48,6 @@
 | JSON 与 Excel 互转 | `/tools/json-excel-codec/` | JSON 对象数组与 XLSX 工作表双向互转 |
 | Excel 转 HTML 表格 | `/tools/excel-to-html/` | XLSX 工作表转换成 HTML 表格 |
 | CSV 与 Excel 互转 | `/tools/csv-excel-codec/` | CSV 表格与 XLSX 工作表双向互转 |
-
-## 数据库工具（1 页）
-
-| 页面 | 路径 | 用途 |
-|---|---|---|
-| SQLite 数据库 | `/tools/sqlite-browser/` | 浏览器中打开 SQLite 数据库、执行 SQL 查询与修改并导出 |
 
 ## 安全与生成器（3 页）
 

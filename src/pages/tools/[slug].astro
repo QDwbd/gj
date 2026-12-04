@@ -7,7 +7,7 @@ export function getStaticPaths() {
 const { tool } = Astro.props;
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
 
-const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-image-codec','pdf-to-text','pdf-split','json-excel-codec','excel-to-html','csv-excel-codec','docx-to-text','markdown-to-html','txt-to-pdf','sqlite-browser','file-editor'];
+const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-image-codec','pdf-to-text','pdf-split','json-excel-codec','excel-to-html','csv-excel-codec','docx-to-text','markdown-to-html','txt-to-pdf','file-editor'];
 const isFileTool = FILE_OPS.includes(tool.operation);
 const showGeneric = !isBarcode && !isFileTool;
 const op = tool.operation;
@@ -36,7 +36,6 @@ const HINTS: Record<string, string> = {
   'csv-excel-codec': 'CSV 与 Excel 双向互转：选 XLSX 文件转 CSV，或选 CSV 文件生成 XLSX。',
   'json-excel-codec': 'JSON 与 Excel 双向互转：选 XLSX 文件转 JSON，或粘贴 JSON 对象数组生成 XLSX。',
   'excel-to-html': '选 XLSX 文件，选工作表后转 HTML 表格。',
-  'sqlite-browser': '打开本地 SQLite 数据库，执行 SQL 并导出。',
 };
 
 const CODEC_INFO: Record<string, string> = {
@@ -227,16 +226,6 @@ const CODEC_INFO: Record<string, string> = {
         <div class="action-row"><button id="csv-export" class="primary-button" type="button">下载 XLSX</button></div>
       </div>}
       {(op === 'json-excel-codec' || op === 'csv-excel-codec') && <p id="excel-status" role="status">请选择 XLSX 文件开始。</p>}
-    </section>}
-
-    {op === 'sqlite-browser' && <section id="sqlite-workbench" class="workbench sqlite-workbench" style="display:block">
-      <div class="bp-section-head"><span class="bp-section-icon">◇</span><div><strong>SQLite 数据库</strong><small>在浏览器中打开数据库、执行 SQL 查询与修改并导出</small></div></div>
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>SQLite 数据库</strong></div><span class="privacy-label">数据库在本地浏览器处理</span></div>
-      <label class="field-label" for="sqlite-file">选择 SQLite 数据库（最大 50 MB）</label><input id="sqlite-file" type="file" accept=".db,.sqlite,.sqlite3,application/x-sqlite3,application/vnd.sqlite3" />
-      <label class="field-label" for="sqlite-query">SQL 语句</label><textarea id="sqlite-query" rows="8" spellcheck="false" placeholder="打开数据库后输入 SQL，例如 SELECT name FROM sqlite_master;"></textarea>
-      <div class="action-row"><button id="sqlite-run" class="primary-button" type="button" disabled>执行 SQL</button><button id="sqlite-export" class="secondary-button" type="button" disabled>导出数据库</button><button id="sqlite-reset" class="secondary-button" type="button">关闭 / 重置</button></div>
-      <p id="sqlite-status" role="status">请选择本地数据库文件开始。</p>
-      <div id="sqlite-results" style="margin-top:16px"></div>
     </section>}
 
     {op === 'pdf-image-codec' && <section id="pdf-convert-workbench" class="workbench pdf-convert-workbench" data-pdf-operation="pdf-image-codec" style="display:none">
@@ -831,7 +820,6 @@ const CODEC_INFO: Record<string, string> = {
   {['pdf-to-text','pdf-split','pdf-image-codec'].includes(op) && <script src="../../scripts/pdf-convert.js"></script>}
   {['docx-to-text','markdown-to-html','txt-to-pdf'].includes(op) && <script src="../../scripts/doc-convert.js"></script>}
   {op === 'file-editor' && <script src="../../scripts/file-editor.js"></script>}
-  {op === 'sqlite-browser' && <script src="../../scripts/sqlite-browser.js"></script>}
   {['excel-to-html','json-excel-codec','csv-excel-codec'].includes(op) && <script src="../../scripts/excel-tools.js"></script>}
   {isBarcode && <script src="../../scripts/barcode-tools.js"></script>}
 </BaseLayout>

@@ -17,8 +17,7 @@
     "mammoth": "^1.13.0",
     "marked": "^18.3.0",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^4.10.38",
-    "sql.js": "^1.15.2"
+    "pdfjs-dist": "^4.10.38"
   },
   "overrides": {
     "exceljs": {
