@@ -123,6 +123,8 @@ if (root) {
   const ratioLocked=()=>root.querySelector('#lab-ratio-lock')?.checked!==false;
   sizeMode?.addEventListener('change',()=>{if(sizeMode.value==='crop'){widthField.value='';heightField.value='';}else if(sizeMode.value==='resize'&&sourceDimensions){widthField.value=sourceDimensions.width;heightField.value=sourceDimensions.height;}});
   const fitMode=()=>root.querySelector('#lab-fit-mode')?.value||'contain';
+  const centerKeepField=root.querySelector('#lab-center-keep');
+  root.querySelector('#lab-center-crop')?.addEventListener('click',()=>{const keep=Math.max(1,Math.min(100,Number(centerKeepField.value)||100));centerKeepField.value=keep;const start=(100-keep)/2;root.querySelector('#lab-crop-x').value=start;root.querySelector('#lab-crop-y').value=start;root.querySelector('#lab-crop-width').value=keep;root.querySelector('#lab-crop-height').value=keep;say('已按图片中心裁切：保留 '+keep+'%，四边各切 '+start+'%。再点“应用处理”。');});
 
   const dataUrlToBlob = url => { const bin = atob(url.slice(url.indexOf(',') + 1)); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new Blob([bytes], { type: url.slice(5, url.indexOf(';')) }); };
 

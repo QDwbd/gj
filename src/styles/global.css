@@ -323,6 +323,12 @@ footer{border-top:1px solid var(--line);background:var(--glass);backdrop-filter:
 
 .image-dimensions label{display:grid;gap:6px;font-size:10px;color:var(--muted)}
 
+.image-center-crop{grid-column:1/-1;display:flex;gap:8px;align-items:end}
+
+.image-center-crop label{flex:1}
+
+.image-center-crop .secondary-button{flex:none;padding:9px 16px}
+
 .image-lab-actions{display:flex;gap:8px;margin-top:20px}
 
 .image-lab-actions .primary-button{flex:1}
