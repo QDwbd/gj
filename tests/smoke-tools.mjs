@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 
 const toolText = fs.readFileSync(new URL('../src/data/tools.ts', import.meta.url), 'utf8');
 let passed=0; const failures=[];
-const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-image-codec','pdf-to-text','pdf-split','json-excel-codec','excel-to-html','csv-excel-codec','docx-to-text','markdown-to-html','txt-to-pdf','file-editor'];
+const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','image-overlay','pdf-merge','pdf-page-editor','pdf-image-codec','pdf-to-text','pdf-split','json-excel-codec','excel-to-html','csv-excel-codec','docx-to-text','markdown-to-html','txt-to-pdf','file-editor'];
 const excludedOps = ['qr-generator','barcode-generator','keypair-gen', ...FILE_OPS];
 const operations = [...new Set([...toolText.matchAll(/"operation": "([^"]+)"/g)].map(m => m[1]))].filter(op => !excludedOps.includes(op));
 const source = fs.readFileSync(new URL('../public/scripts/tool-engine.js', import.meta.url), 'utf8');
@@ -103,7 +103,7 @@ for (const path of browserScripts) {
 
 if (!pageSource.includes('id="keypair-generate"') || !pageSource.includes('id="keypair-bespoke"') || !pageSource.includes('keypair-type-card') || !pageSource.includes('keypair-private-card') || !toolText.includes('"slug": "keypair-gen"')) failures.push({op:'Keypair generator UI coverage',status:'FAIL',detail:'Missing bespoke keypair generation page, type cards, private key card, or security dropdown option'});
 
-const fileToolSlugs = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-image-codec','json-excel-codec','excel-to-html'];
+const fileToolSlugs = ['image-base64-codec','svg-to-png','image-lab','image-overlay','pdf-merge','pdf-page-editor','pdf-image-codec','json-excel-codec','excel-to-html'];
 const missingFileTools = fileToolSlugs.filter(s => !toolText.includes(`"slug": "${s}"`));
 if (missingFileTools.length) failures.push({op:'file tools catalog',status:'FAIL',detail:'工具未出现在工具目录中：' + missingFileTools.join(', ')});
 if (!excelSource.includes("from 'exceljs'") || !excelSource.includes('workbook.xlsx.load') || !excelSource.includes('book.xlsx.writeBuffer') || !pageSource.includes('id="excel-workbench"')) failures.push({op:'Excel tools UI coverage',status:'FAIL',detail:'Missing Excel converter UI or implementation'});
@@ -123,8 +123,9 @@ if (!imageLabSource.includes("const exportQuality=()=>slug.includes('quality')")
 if (!pdfSource.includes("fileInput.addEventListener('change',()=>{outputBlob=null;download.disabled=true;")) failures.push({op:'PDF merge stale output guard',status:'FAIL',detail:'Changing merge inputs must invalidate the previous merged PDF'});
 if (!pdfRenderSource.includes('previous.destroy().catch(()=>{})')) failures.push({op:'PDF document lifecycle',status:'FAIL',detail:'PDF.js documents must be destroyed when replacing or resetting the source file'});
 if (!mediaSource.includes('actualMime=dataMime?dataMime[1].toLowerCase():mime.value') || !mediaSource.includes('ready=false;canvas.hidden=true;')) failures.push({op:'media output state and MIME',status:'FAIL',detail:'Base64 Data URL MIME and SVG conversion state must match the actual output'});
-if (!mediaSource.includes("op === 'image-base64-codec'") || !mediaSource.includes("op === 'svg-to-png'") || !pageSource.includes('id="media-workbench"') || !pageSource.includes('id="media-direction"') || !pageSource.includes('data-media-dir="encode"') || !pageSource.includes('data-media-dir="decode"') || !pageSource.includes('id="media-panel-encode"') || !pageSource.includes('id="media-panel-decode"')) failures.push({op:'media tools UI coverage',status:'FAIL',detail:'Missing browser-side media handlers, direction switch, or UI'});
+if (!mediaSource.includes("op === 'image-base64-codec'") || !mediaSource.includes("op === 'svg-to-png'") || !mediaSource.includes("op === 'image-overlay'") || !pageSource.includes('id="overlay-top-file"') || !pageSource.includes('id="overlay-base-file"') || !pageSource.includes('id="overlay-canvas"') || !pageSource.includes('id="overlay-download"') || !pageSource.includes('id="media-workbench"') || !pageSource.includes('id="media-direction"') || !pageSource.includes('data-media-dir="encode"') || !pageSource.includes('data-media-dir="decode"') || !pageSource.includes('id="media-panel-encode"') || !pageSource.includes('id="media-panel-decode"')) failures.push({op:'media tools UI coverage',status:'FAIL',detail:'Missing browser-side media handlers, direction switch, or UI'});
 
+if (!mediaSource.includes('canvas.width = base.width') || !mediaSource.includes('canvas.height = base.height') || !mediaSource.includes('ctx.drawImage(base.img, 0, 0)') || !mediaSource.includes('Math.round((base.width - top.width) / 2)') || !mediaSource.includes('Math.round((base.height - top.height) / 2)') || !mediaSource.includes('ctx.drawImage(top.img, x, y)') || !mediaSource.includes("canvas.toDataURL('image/png')")) failures.push({op:'image overlay pixel-exact',status:'FAIL',detail:'叠放须以图二原始尺寸为画布、图一原尺寸整数偏移居中绘制并导出 PNG，不得缩放或拉伸'});
 if (['image-to-base64','base64-to-image'].some(s => toolText.includes(s) || source.includes(s) || pageSource.includes(s) || indexSource.includes(s))) failures.push({op:'disallowed image-base64 tools',status:'FAIL',detail:'图片转 Base64 或 Base64 转图片不应出现在 tools.ts、tool-engine.js、工具页或首页中'});
 const fileConverterSlugs = ['pdf-to-text','pdf-split','docx-to-text','markdown-to-html','txt-to-pdf','pdf-image-codec','csv-excel-codec'];
 const missingFileConverters = fileConverterSlugs.filter(s => !toolText.includes(`"slug": "${s}"`));

@@ -113,4 +113,99 @@ if (root) {
     });
     document.querySelector('#media-clear').addEventListener('click', () => { input.value = ''; canvas.hidden = true; ready = false; document.querySelector('#media-download').disabled = true; setStatus('已清空'); });
   }
+  if (op === 'image-overlay') {
+    const topFile = document.querySelector('#overlay-top-file');
+    const baseFile = document.querySelector('#overlay-base-file');
+    const topInfo = document.querySelector('#overlay-top-info');
+    const baseInfo = document.querySelector('#overlay-base-info');
+    const canvas = document.querySelector('#overlay-canvas');
+    const downloadBtn = document.querySelector('#overlay-download');
+    const MAX_BYTES = 25 * 1024 * 1024;
+    const TYPES = ['image/png','image/jpeg','image/webp','image/gif','image/avif'];
+    let top = null, base = null, outputBytes = null;
+    const loadSeq = { top: 0, base: 0 };
+    const invalidate = () => { outputBytes = null; downloadBtn.disabled = true; canvas.hidden = true; };
+    const loadImage = (file, label) => new Promise((resolve, reject) => {
+      if (!TYPES.includes(file.type)) { reject(new Error(label + '仅支持 PNG、JPEG、WebP、GIF、AVIF 图片')); return; }
+      if (file.size > MAX_BYTES) { reject(new Error(label + '超过 25 MB 限制')); return; }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({ file, img, url, width: img.naturalWidth, height: img.naturalHeight });
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(label + '无法读取，请换一张图片')); };
+      img.src = url;
+    });
+    const generate = () => {
+      invalidate();
+      if (!top || !base) { setStatus(!top && !base ? '请选择图一和图二' : !top ? '还差图一（上层）' : '还差图二（下层底图）'); return; }
+      try {
+        canvas.width = base.width;
+        canvas.height = base.height;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, base.width, base.height);
+        ctx.drawImage(base.img, 0, 0);
+        const x = Math.round((base.width - top.width) / 2);
+        const y = Math.round((base.height - top.height) / 2);
+        ctx.drawImage(top.img, x, y);
+        const dataUrl = canvas.toDataURL('image/png');
+        if (!dataUrl.startsWith('data:image/png;base64,') || dataUrl.length < 100) throw new Error('too-large');
+        const bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        outputBytes = bytes;
+        canvas.hidden = false;
+        downloadBtn.disabled = false;
+        const clipped = top.width > base.width || top.height > base.height;
+        const animated = top.file.type === 'image/gif' || base.file.type === 'image/gif';
+        setStatus('已生成：输出 ' + base.width + ' × ' + base.height + ' px（与图二相同），图一 ' + top.width + ' × ' + top.height + ' px 原尺寸居中叠放，PNG ' + Math.max(1, Math.round(bytes.length / 1024)) + ' KB' + (clipped ? '；图一超出图二的部分已裁掉' : '') + (animated ? '；动图只取第一帧' : ''));
+      } catch {
+        invalidate();
+        setStatus('生成失败：图片像素太大，浏览器无法生成原始尺寸的 PNG；为不改变清晰度，这里没有缩小处理，请换小一点的图');
+      }
+    };
+    const pick = async (slot, input, info, label) => {
+      const seq = ++loadSeq[slot];
+      const file = input.files && input.files[0];
+      invalidate();
+      if (!file) {
+        if (slot === 'top') { if (top) URL.revokeObjectURL(top.url); top = null; } else { if (base) URL.revokeObjectURL(base.url); base = null; }
+        info.textContent = '尚未选择' + label;
+        return;
+      }
+      info.textContent = '正在读取' + label + '…';
+      try {
+        const loaded = await loadImage(file, label);
+        if (seq !== loadSeq[slot]) { URL.revokeObjectURL(loaded.url); return; }
+        if (slot === 'top') { if (top) URL.revokeObjectURL(top.url); top = loaded; } else { if (base) URL.revokeObjectURL(base.url); base = loaded; }
+        info.textContent = label + '：' + file.name + ' · ' + loaded.width + ' × ' + loaded.height + ' px';
+        generate();
+      } catch (e) {
+        if (seq !== loadSeq[slot]) return;
+        info.textContent = '尚未选择' + label;
+        input.value = '';
+        setStatus(e.message);
+      }
+    };
+    topFile.addEventListener('change', () => pick('top', topFile, topInfo, '图一'));
+    baseFile.addEventListener('change', () => pick('base', baseFile, baseInfo, '图二'));
+    document.querySelector('#overlay-generate').addEventListener('click', generate);
+    downloadBtn.addEventListener('click', () => {
+      if (!outputBytes) return;
+      const blob = new Blob([outputBytes], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'overlay.png'; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+    });
+    document.querySelector('#overlay-clear').addEventListener('click', () => {
+      loadSeq.top++; loadSeq.base++;
+      if (top) URL.revokeObjectURL(top.url);
+      if (base) URL.revokeObjectURL(base.url);
+      top = null; base = null;
+      topFile.value = ''; baseFile.value = '';
+      topInfo.textContent = '尚未选择图一';
+      baseInfo.textContent = '尚未选择图二';
+      invalidate();
+      setStatus('已清空');
+    });
+  }
 }

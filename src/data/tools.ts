@@ -86,6 +86,13 @@ export const tools: Tool[] = [
     "operation": "image-lab"
   },
   {
+    "slug": "image-overlay",
+    "name": "图片叠放",
+    "category": "图片工具",
+    "description": "把图一原尺寸居中叠放到图二上面，不缩放、不拉伸，导出 PNG",
+    "operation": "image-overlay"
+  },
+  {
     "slug": "pdf-merge",
     "name": "合并 PDF",
     "category": "PDF 工具",

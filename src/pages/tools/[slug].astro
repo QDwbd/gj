@@ -7,7 +7,7 @@ export function getStaticPaths() {
 const { tool } = Astro.props;
 const isBarcode = tool.operation === 'qr-generator' || tool.operation === 'barcode-generator';
 
-const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','pdf-merge','pdf-page-editor','pdf-image-codec','pdf-to-text','pdf-split','json-excel-codec','excel-to-html','csv-excel-codec','docx-to-text','markdown-to-html','txt-to-pdf','file-editor'];
+const FILE_OPS = ['image-base64-codec','svg-to-png','image-lab','image-overlay','pdf-merge','pdf-page-editor','pdf-image-codec','pdf-to-text','pdf-split','json-excel-codec','excel-to-html','csv-excel-codec','docx-to-text','markdown-to-html','txt-to-pdf','file-editor'];
 const isFileTool = FILE_OPS.includes(tool.operation);
 const showGeneric = !isBarcode && !isFileTool;
 const op = tool.operation;
@@ -24,6 +24,7 @@ const HINTS: Record<string, string> = {
   'image-base64-codec': '图片与 Base64 双向互转：选图转 Data URL，或粘贴 Base64 解码预览下载。',
   'svg-to-png': '粘贴 SVG 源码，指定宽高后渲染为 PNG。',
   'image-lab': '批量导入图片，选处理模式调参数，逐张下载结果。',
+  'image-overlay': '选图一（上层）和图二（下层），图一按原尺寸居中叠放到图二上面，不缩放、不拉伸。',
   'pdf-merge': '选 2–20 个 PDF，按顺序合并成一个。',
   'pdf-page-editor': '选一个 PDF，填页码顺序重排、删除、旋转页面。',
   'pdf-image-codec': 'PDF 与图片双向互转：选 PDF 渲染 PNG 打包下载，或选图片合成 PDF。',
@@ -83,9 +84,9 @@ const CODEC_INFO: Record<string, string> = {
 
     {isFileTool && HINTS[op] && <p class="bespoke-hint">{HINTS[op]}</p>}
 
-    {['image-base64-codec','svg-to-png'].includes(op) && <section id="media-workbench" class="workbench media-workbench" data-media-operation={op} style="display:block">
-      <div class="bp-section-head"><span class="bp-section-icon">⇄</span><div><strong>{op === 'image-base64-codec' ? '图片与 Base64 互转' : 'SVG 转 PNG'}</strong><small>图片与 Base64、SVG 与 PNG 互转，本地浏览器处理</small></div></div>
-      <div class="workbench-head"><div><span class="status-dot"></span><strong>{op === 'image-base64-codec' ? '图片与 Base64 互转' : 'SVG 转 PNG'}</strong></div><span class="privacy-label">本地浏览器处理</span></div>
+    {['image-base64-codec','svg-to-png','image-overlay'].includes(op) && <section id="media-workbench" class="workbench media-workbench" data-media-operation={op} style="display:block">
+      <div class="bp-section-head"><span class="bp-section-icon">⇄</span><div><strong>{op === 'image-base64-codec' ? '图片与 Base64 互转' : op === 'svg-to-png' ? 'SVG 转 PNG' : '图片叠放'}</strong><small>{op === 'image-overlay' ? '图一原尺寸居中叠放到图二上面，不缩放、不拉伸，本地浏览器处理' : '图片与 Base64、SVG 与 PNG 互转，本地浏览器处理'}</small></div></div>
+      <div class="workbench-head"><div><span class="status-dot"></span><strong>{op === 'image-base64-codec' ? '图片与 Base64 互转' : op === 'svg-to-png' ? 'SVG 转 PNG' : '图片叠放'}</strong></div><span class="privacy-label">本地浏览器处理</span></div>
       {op === 'image-base64-codec' && <div class="bp-hash-switch" role="group" aria-label="切换互转方向">
         <input id="media-direction" type="hidden" value="encode" />
         <button type="button" class="bp-chip is-active" data-media-dir="encode">图片→Base64</button>
@@ -110,7 +111,18 @@ const CODEC_INFO: Record<string, string> = {
         <div class="action-row"><button id="media-convert" class="primary-button" type="button">渲染 PNG</button><button id="media-download" class="secondary-button" type="button" disabled>下载 PNG</button><button id="media-clear" class="secondary-button" type="button">清空</button></div>
         <canvas id="media-svg-canvas" hidden style="max-width:100%;height:auto;margin:16px auto"></canvas>
       </div>}
-      <p id="media-status" role="status">选择文件或输入内容开始转换。数据不会主动上传到服务器。</p>
+      {op === 'image-overlay' && <div>
+        <label class="field-label" for="overlay-top-file">图一（上层，叠在上面，PNG / JPEG / WebP / GIF / AVIF，最大 25 MB）</label>
+        <input id="overlay-top-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" />
+        <p id="overlay-top-info" class="muted">尚未选择图一</p>
+        <label class="field-label" for="overlay-base-file">图二（下层底图，输出尺寸与图二相同，PNG / JPEG / WebP / GIF / AVIF，最大 25 MB）</label>
+        <input id="overlay-base-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" />
+        <p id="overlay-base-info" class="muted">尚未选择图二</p>
+        <p class="muted">两张图都按原始像素尺寸绘制：不缩放、不拉伸，图一居中叠放；图一比图二大的部分会被裁掉。导出为无损 PNG，不压缩清晰度。预览只是缩小显示，下载的图是原始尺寸。</p>
+        <div class="action-row"><button id="overlay-generate" class="primary-button" type="button">生成叠放图</button><button id="overlay-download" class="secondary-button" type="button" disabled>下载 PNG</button><button id="overlay-clear" class="secondary-button" type="button">清空</button></div>
+        <div style="margin-top:18px;overflow:auto;text-align:center"><canvas id="overlay-canvas" hidden style="max-width:100%;height:auto"></canvas></div>
+      </div>}
+      <p id="media-status" role="status">{op === 'image-overlay' ? '选择图一和图二后自动生成叠放图。图片不会主动上传到服务器。' : '选择文件或输入内容开始转换。数据不会主动上传到服务器。'}</p>
     </section>}
 
     {op === 'image-lab' && <section id="image-lab-workbench" class="workbench image-lab-workbench" data-image-slug="image-size" style="display:block">
@@ -814,7 +826,7 @@ const CODEC_INFO: Record<string, string> = {
   </script>}
   {showGeneric && <script type="module" src="/scripts/tool-engine.js"></script>}
   {op === 'image-lab' && <script type="module" src="/scripts/image-lab.js"></script>}
-  {['image-base64-codec','svg-to-png'].includes(op) && <script type="module" src="/scripts/media-tools.js"></script>}
+  {['image-base64-codec','svg-to-png','image-overlay'].includes(op) && <script type="module" src="/scripts/media-tools.js"></script>}
   {['pdf-merge','pdf-page-editor'].includes(op) && <script src="../../scripts/pdf-tools.js"></script>}
   {op === 'pdf-image-codec' && <script src="../../scripts/pdf-render.js"></script>}
   {['pdf-to-text','pdf-split','pdf-image-codec'].includes(op) && <script src="../../scripts/pdf-convert.js"></script>}
